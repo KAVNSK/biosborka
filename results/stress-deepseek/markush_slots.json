@@ -1,0 +1,94 @@
+[
+  {
+    "slot": "conservative",
+    "status": "ready",
+    "models": [],
+    "message": "Узкая формула не получена: ни одна модель не прошла точную проверку."
+  },
+  {
+    "slot": "balanced",
+    "status": "ready",
+    "models": [],
+    "refusals": [
+      {
+        "cluster_id": "CLUSTER_001",
+        "status": "no_valid_markush",
+        "molecule_count": 5,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_002",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_003",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_004",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_005",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_006",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_007",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_008",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_009",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_010",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_011",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_012",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      }
+    ],
+    "breadth_gain": 0
+  },
+  {
+    "slot": "broad",
+    "status": "module_not_connected",
+    "models": [],
+    "message": "Файл классов пуст или отсутствует. Широкая формула не строится."
+  }
+]

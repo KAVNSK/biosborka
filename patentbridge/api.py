@@ -22,12 +22,24 @@ class RunRequest(BaseModel):
     language: str = Field(default="ru", pattern="^(ru|en)$")
     provider: str = "deepseek"
     model: str = "deepseek-chat"
+    scheme_path: str | None = None
+    approve_markush: bool = False
+    markush_id: str | None = None
+    ocsr_path: str | None = None
 
 
 @app.post("/runs")
 def create_run(body: RunRequest) -> dict:
     run_id = uuid.uuid4().hex[:12]
-    settings = Settings(language=body.language, provider=body.provider, model=body.model)
+    settings = Settings(
+        language=body.language,
+        provider=body.provider,
+        model=body.model,
+        scheme_path=Path(body.scheme_path) if body.scheme_path else None,
+        approve_markush=body.approve_markush,
+        markush_id=body.markush_id,
+        ocsr_path=Path(body.ocsr_path) if body.ocsr_path else None,
+    )
     try:
         report = run(Path(body.input_dir), Path(body.output_dir), settings)
     except (FileNotFoundError, FileExistsError) as exc:

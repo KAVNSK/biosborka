@@ -1,0 +1,30 @@
+{
+  "status": "ok",
+  "compounds": 14,
+  "cspe_status": "PARTIAL",
+  "selected_markush_models": 0,
+  "markush_slots": {
+    "conservative": "ready",
+    "balanced": "ready",
+    "broad": "module_not_connected"
+  },
+  "validation_errors": [],
+  "unknown_numbers": [],
+  "claims_status": "BLOCKED",
+  "language": "ru",
+  "provider": "deepseek",
+  "model": "deepseek-chat",
+  "draft_polished": true,
+  "model_procedures": [
+    2
+  ],
+  "provider_errors": [],
+  "ocsr": "OCSR_NOT_CONFIGURED",
+  "images": 14,
+  "balanced_breadth_gain": 0,
+  "outputs": {
+    "bundle": "results\\stress-deepseek\\bundle.json",
+    "docx": "results\\stress-deepseek\\application.docx",
+    "findings": "results\\stress-deepseek\\findings.json"
+  }
+}

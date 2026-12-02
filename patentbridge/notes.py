@@ -6,15 +6,33 @@ import re
 from pathlib import Path
 
 from docx import Document
+from docx.oxml.ns import qn
+from docx.table import Table
+from docx.text.paragraph import Paragraph
 
 
 def read_docx(path: Path) -> str:
+    """Read paragraphs and tables in the order they appear on the page."""
+
     document = Document(str(path))
-    return "\n".join(p.text.strip() for p in document.paragraphs if p.text.strip())
+    lines = []
+    for child in document.element.body:
+        if child.tag == qn("w:p"):
+            text = Paragraph(child, document).text.strip()
+            if text:
+                lines.append(text)
+        elif child.tag == qn("w:tbl"):
+            for row in Table(child, document).rows:
+                cells = [cell.text.strip() for cell in row.cells if cell.text.strip()]
+                if cells:
+                    lines.append(" | ".join(cells))
+    return "\n".join(lines)
 
 
 def split_synthesis(text: str) -> dict[int, str]:
-    parts = re.split(r"Соединени[ея]\s+(\d+)", text)
+    """Split a notebook on 'Соединение N' or 'Образец N'. Lower case in the body does not start a section."""
+
+    parts = re.split(r"(?:Соединени[ея]|Образец)\s*№?\s*(\d+)", text)
     found = {}
     for index in range(1, len(parts) - 1, 2):
         found[int(parts[index])] = parts[index + 1].strip()
@@ -22,10 +40,19 @@ def split_synthesis(text: str) -> dict[int, str]:
 
 
 def lcms_mass(block: str) -> float | None:
-    found = re.findall(r"\[M\+H\]\D{0,3}\s*([0-9]+[,.][0-9]+)", block)
+    """Last protonated mass in the block. Notebooks write it as [M+H]+ or as m/z (M+H)."""
+
+    patterns = (
+        re.compile(r"\[M\+H\][⁺+]?\D{0,4}\s*([0-9]+[,.][0-9]+)"),
+        re.compile(r"m/z\s*([0-9]+[,.][0-9]+)\s*(?:\(|\[)?\s*M\+H", re.IGNORECASE),
+    )
+    found = []
+    for pattern in patterns:
+        for match in pattern.finditer(block):
+            found.append((match.end(), match.group(1)))
     if not found:
         return None
-    return float(found[-1].replace(",", "."))
+    return float(sorted(found)[-1][1].replace(",", "."))
 
 
 def proton_sum(block: str) -> int | None:

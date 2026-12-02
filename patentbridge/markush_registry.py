@@ -37,20 +37,25 @@ class ConservativeMarkush:
                 continue
             covered = _covered_ids(model, by_mol)
             accepted.append(_copy_model(model, self.slot, covered, validation))
-        return {"slot": self.slot, "status": "ready", "models": accepted}
+        report = {"slot": self.slot, "status": "ready", "models": accepted}
+        if not accepted:
+            report["message"] = "Узкая формула не получена: ни одна модель не прошла точную проверку."
+        return report
 
 
 class BalancedMarkush:
     slot = "balanced"
 
-    def build(self, models: list[dict], molecules: list[dict], mcs_report=None, accepted=None) -> dict:
+    def build(self, models: list[dict], molecules: list[dict], mcs_report=None, accepted=None, clusters=None) -> dict:
         by_mol = {item["molecule_id"]: item for item in molecules}
         source = accepted if accepted is not None else ConservativeMarkush().build(models, molecules)["models"]
         validator = _validator()
         built = []
         for model in source:
             built.append(_expand_observed(model, by_mol, validator))
-        refusals = _core_refusals(mcs_report or [], {item["cluster_id"] for item in source})
+        covered = {item["cluster_id"] for item in source}
+        refusals = _core_refusals(mcs_report or [], covered)
+        refusals.extend(_uncovered_clusters(clusters or [], covered, refusals))
         return {
             "slot": self.slot,
             "status": "ready",
@@ -95,9 +100,12 @@ def registry() -> list:
     return [ConservativeMarkush(), BalancedMarkush(), BroadMarkush()]
 
 
-def build_slots(models: list[dict], molecules: list[dict], mcs_report=None, classes_path: Path | None = None) -> list[dict]:
+def build_slots(models: list[dict], molecules: list[dict], mcs_report=None, classes_path: Path | None = None, clusters=None) -> list[dict]:
+    models = list(models) + _recover_observed(molecules, mcs_report, models)
     conservative = ConservativeMarkush().build(models, molecules)
-    balanced = BalancedMarkush().build(models, molecules, mcs_report=mcs_report, accepted=conservative["models"])
+    balanced = BalancedMarkush().build(
+        models, molecules, mcs_report=mcs_report, accepted=conservative["models"], clusters=clusters
+    )
     broad = BroadMarkush().build(balanced, classes_path=classes_path)
     return [conservative, balanced, broad]
 
@@ -145,6 +153,137 @@ def _expand_observed(model: dict, by_mol: dict, validator) -> dict:
     }
 
 
+def _recover_observed(molecules: list[dict], mcs_report, existing: list[dict]) -> list[dict]:
+    """When the common core is large and CSPE found no cut, keep only the R groups that are really there.
+
+    One of the molecules may be the core itself, with hydrogen where the others have a substituent.
+    The formula is accepted only if every member is rebuilt and nothing else appears.
+    """
+
+    covered = {item.get("cluster_id") for item in existing}
+    grouped: dict[str, list[dict]] = {}
+    for molecule in molecules:
+        cluster_id = molecule.get("cluster_id")
+        if cluster_id:
+            grouped.setdefault(cluster_id, []).append(molecule)
+    mcs_by = {row.get("cluster_id"): row for row in mcs_report or []}
+    recovered = []
+    for cluster_id, group in grouped.items():
+        if cluster_id in covered or len(group) < 2:
+            continue
+        row = mcs_by.get(cluster_id) or {}
+        fraction = row.get("mean_core_fraction")
+        if fraction is None or fraction < CORE_FRACTION_LIMIT:
+            continue
+        if row.get("substructure_coverage") not in (None, 1, 1.0):
+            continue
+        model = _rgroup_model(cluster_id, group)
+        if model is not None:
+            recovered.append(model)
+    return recovered
+
+
+def _rgroup_model(cluster_id: str, group: list[dict]) -> dict | None:
+    from rdkit import Chem
+    from rdkit.Chem import rdRGroupDecomposition
+
+    parsed = []
+    for molecule in group:
+        mol = Chem.MolFromSmiles(molecule.get("canonical_smiles") or "")
+        if mol is None:
+            return None
+        parsed.append(mol)
+    core = _smallest_common_core(parsed)
+    if core is None:
+        return None
+    points = _attachment_points(core, parsed)
+    if not points:
+        return None
+    editable = Chem.RWMol(core)
+    for number, atom_index in enumerate(points, start=1):
+        dummy = Chem.Atom(0)
+        dummy.SetAtomMapNum(number)
+        dummy_index = editable.AddAtom(dummy)
+        editable.AddBond(atom_index, dummy_index, Chem.BondType.SINGLE)
+    try:
+        core_smiles = Chem.MolToSmiles(editable)
+        core_mol = Chem.MolFromSmiles(core_smiles)
+    except Exception:
+        return None
+    if core_mol is None:
+        return None
+    try:
+        rows, failed = rdRGroupDecomposition.RGroupDecompose([core_mol], parsed, asSmiles=True)
+    except Exception:
+        return None
+    if failed or len(rows) != len(parsed):
+        return None
+    validator = _validator()
+    variants = {}
+    rebuilt = []
+    for row in rows:
+        pieces = []
+        for number in range(1, len(points) + 1):
+            piece = row.get(f"R{number}")
+            if not piece:
+                return None
+            pieces.append(piece)
+        variant = ".".join(pieces)
+        try:
+            smiles = validator.reconstruct([core_smiles, variant])
+        except Exception:
+            return None
+        rebuilt.append(smiles)
+        if variant not in variants.values():
+            variants[f"R{len(variants) + 1}"] = variant
+    observed = set()
+    for molecule in group:
+        try:
+            observed.add(validator.canonicalize(molecule["canonical_smiles"]))
+        except Exception:
+            return None
+    if set(rebuilt) != observed:
+        return None
+    return {
+        "cluster_id": cluster_id,
+        "strategy": "OBSERVED_RGROUP",
+        "fragment_a": core_smiles,
+        "r_variants": variants,
+        "source_molecules": [molecule["molecule_id"] for molecule in group],
+        "visualization_smiles": core_smiles,
+        "validation": {
+            "exact_set_match": True,
+            "missing_molecules": [],
+            "extra_molecules": [],
+            "provenance_errors": [],
+        },
+    }
+
+
+def _smallest_common_core(mols: list) -> object | None:
+    from rdkit import Chem
+
+    for index in sorted(range(len(mols)), key=lambda item: mols[item].GetNumHeavyAtoms()):
+        core = mols[index]
+        if all(mol.HasSubstructMatch(core) for mol in mols):
+            return Chem.Mol(core)
+    return None
+
+
+def _attachment_points(core, mols: list) -> list[int]:
+    points = []
+    for core_index in range(core.GetNumAtoms()):
+        for mol in mols:
+            match = mol.GetSubstructMatch(core)
+            if len(match) != core.GetNumAtoms():
+                return []
+            outside = [neighbor for neighbor in mol.GetAtomWithIdx(match[core_index]).GetNeighbors() if neighbor.GetIdx() not in match]
+            if outside:
+                points.append(core_index)
+                break
+    return points
+
+
 def _core_refusals(mcs_report: list[dict], covered_clusters: set[str]) -> list[dict]:
     refusals = []
     for row in mcs_report:
@@ -163,6 +302,30 @@ def _core_refusals(mcs_report: list[dict], covered_clusters: set[str]) -> list[d
                     "manual_substituents": False,
                 }
             )
+    return refusals
+
+
+def _uncovered_clusters(clusters: list[dict], covered: set[str], already: list[dict]) -> list[dict]:
+    seen = {item.get("cluster_id") for item in already}
+    refusals = []
+    for cluster in clusters:
+        cluster_id = cluster.get("cluster_id")
+        if not cluster_id or cluster_id in covered or cluster_id in seen:
+            continue
+        count = cluster.get("molecule_count")
+        status = cluster.get("status") or ""
+        if status == "SINGLETON_NO_MARKUSH" or count == 1:
+            kind = "singleton"
+        else:
+            kind = "no_valid_markush"
+        refusals.append(
+            {
+                "cluster_id": cluster_id,
+                "status": kind,
+                "molecule_count": count,
+                "manual_substituents": False,
+            }
+        )
     return refusals
 
 
@@ -232,6 +395,8 @@ def _apply_classes(model: dict, expansions: list[dict], validator) -> tuple[dict
 
 def _product(model: dict) -> list[dict]:
     strategy = model.get("strategy")
+    if strategy == "OBSERVED_RGROUP":
+        return [{"r": key} for key in model.get("r_variants") or {}]
     if strategy == "VARIABLE_LINKER":
         return [{"linker": item["linker_smiles"]} for item in model.get("allowed_linkers") or []]
     if strategy == "MULTI_REGION":
@@ -249,6 +414,8 @@ def _product(model: dict) -> list[dict]:
 
 def _fragments(model: dict, choice: dict) -> list[str]:
     strategy = model.get("strategy")
+    if strategy == "OBSERVED_RGROUP":
+        return [model["fragment_a"], model["r_variants"][choice["r"]]]
     if strategy == "VARIABLE_LINKER":
         return [model["fragment_a"], choice["linker"], model["fragment_b"]]
     if strategy == "MULTI_REGION":
@@ -392,5 +559,8 @@ def _representation(model: dict) -> str:
             parts.append(f"{key}={model[key]}")
     combos = model.get("allowed_combinations") or model.get("allowed_linkers") or []
     parts.append("allowed=" + str(combos))
+    variants = list((model.get("r_variants") or {}).values())
+    if variants:
+        parts.append("r=" + ",".join(variants))
     parts.append("cartesian_product_forbidden=true")
     return "; ".join(parts)

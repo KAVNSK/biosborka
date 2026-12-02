@@ -8,3 +8,6 @@ archive/
 *.pdf
 *.zip
 ~$*
+ocsr.json
+weights/*
+!weights/.gitkeep

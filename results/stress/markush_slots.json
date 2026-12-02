@@ -1,0 +1,171 @@
+[
+  {
+    "slot": "conservative",
+    "status": "ready",
+    "models": [
+      {
+        "id": "M-CLUSTER_001",
+        "cluster_id": "CLUSTER_001",
+        "slot": "conservative",
+        "strategy": "OBSERVED_RGROUP",
+        "representation": "strategy=OBSERVED_RGROUP; cluster=CLUSTER_001; fragment_a=O=C(O)c1ccc(-c2ccc([*:1])cc2)cc1; allowed=[]; r=[H][*:1],C[*:1],CO[*:1],Cl[*:1],F[*:1]; cartesian_product_forbidden=true",
+        "covered_compound_ids": [
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16"
+        ],
+        "approval": "DRAFT",
+        "validation": {
+          "exact_set_match": true,
+          "missing_molecules": [],
+          "extra_molecules": [],
+          "provenance_errors": []
+        },
+        "visualization_smiles": "O=C(O)c1ccc(-c2ccc([*:1])cc2)cc1",
+        "visualization_file": null,
+        "allowed_combinations": [],
+        "fragment_a": "O=C(O)c1ccc(-c2ccc([*:1])cc2)cc1",
+        "fragment_b": null,
+        "fragment_c": null,
+        "x_variants": {},
+        "y_variants": {},
+        "r_variants": {
+          "R1": "[H][*:1]",
+          "R2": "C[*:1]",
+          "R3": "CO[*:1]",
+          "R4": "Cl[*:1]",
+          "R5": "F[*:1]"
+        },
+        "allowed_linkers": [],
+        "source_molecules": [
+          "MOL_0010",
+          "MOL_0011",
+          "MOL_0012",
+          "MOL_0013",
+          "MOL_0014"
+        ]
+      }
+    ]
+  },
+  {
+    "slot": "balanced",
+    "status": "ready",
+    "models": [
+      {
+        "id": "M-CLUSTER_001",
+        "cluster_id": "CLUSTER_001",
+        "slot": "balanced",
+        "strategy": "OBSERVED_RGROUP",
+        "covered_compound_ids": [
+          "C12",
+          "C13",
+          "C14",
+          "C15",
+          "C16"
+        ],
+        "observed_count": 5,
+        "missing_observed": [],
+        "hypothetical": [],
+        "breadth_gain": 0,
+        "discarded": 0,
+        "fragment_a": "O=C(O)c1ccc(-c2ccc([*:1])cc2)cc1",
+        "fragment_b": null,
+        "fragment_c": null,
+        "x_variants": {},
+        "y_variants": {},
+        "r_variants": {
+          "R1": "[H][*:1]",
+          "R2": "C[*:1]",
+          "R3": "CO[*:1]",
+          "R4": "Cl[*:1]",
+          "R5": "F[*:1]"
+        },
+        "allowed_linkers": [],
+        "source_molecules": [
+          "MOL_0010",
+          "MOL_0011",
+          "MOL_0012",
+          "MOL_0013",
+          "MOL_0014"
+        ]
+      }
+    ],
+    "refusals": [
+      {
+        "cluster_id": "CLUSTER_002",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_003",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_004",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_005",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_006",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_007",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_008",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_009",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_010",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_011",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      },
+      {
+        "cluster_id": "CLUSTER_012",
+        "status": "singleton",
+        "molecule_count": 1,
+        "manual_substituents": false
+      }
+    ],
+    "breadth_gain": 0
+  },
+  {
+    "slot": "broad",
+    "status": "module_not_connected",
+    "models": [],
+    "message": "Файл классов пуст или отсутствует. Широкая формула не строится."
+  }
+]

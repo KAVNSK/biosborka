@@ -40,22 +40,87 @@ def extract_structure_images(xlsx: Path, output_dir: Path) -> list[dict]:
     return images
 
 
-def prepare_ocsr(path: Path, sdf_present: bool = True) -> dict | None:
-    """Return a CSPE config only when every interpreter and the checkpoint exist."""
+def inspect_ocsr(path: Path, sdf_present: bool = True) -> dict:
+    """Check a user config. Relative files are looked up in weights_dir, then next to the config."""
 
+    path = Path(path)
     if not path.is_file():
-        return None
-    data = json.loads(path.read_text(encoding="utf-8"))
+        return {"status": "OCSR_NOT_CONFIGURED", "reason": "Файл настроек не найден.", "missing": [str(path)], "config": None}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return {"status": "OCSR_NOT_CONFIGURED", "reason": "Файл настроек не читается как JSON.", "missing": [str(path)], "config": None}
     if not isinstance(data, dict):
-        return None
+        return {"status": "OCSR_NOT_CONFIGURED", "reason": "В файле настроек нужен объект JSON.", "missing": [], "config": None}
+    weights_dir = _resolve_dir(data.get("weights_dir"), path)
+    missing = []
+    resolved = {}
     for key in OCSR_KEYS:
         value = data.get(key)
-        if not value or not Path(value).is_file():
-            return None
-    prepared = dict(data)
+        if not value:
+            missing.append(key)
+            continue
+        found = _resolve_file(str(value), path, weights_dir)
+        if found is None:
+            missing.append(f"{key}: {value}")
+            continue
+        resolved[key] = str(found)
+    if missing:
+        return {
+            "status": "OCSR_NOT_CONFIGURED",
+            "reason": "Не найдены программы или веса: " + ", ".join(missing),
+            "missing": missing,
+            "config": None,
+        }
+    config = dict(resolved)
+    if "excel_single_structure" in data:
+        config["excel_single_structure"] = bool(data["excel_single_structure"])
     if sdf_present:
-        prepared["accept_consensus"] = False
-    return prepared
+        config["accept_consensus"] = False
+    note = data.get("decimer_weights")
+    if note:
+        config["decimer_weights_note"] = str(note)
+    return {"status": "configured", "reason": "Пути к программам и весам найдены.", "missing": [], "config": config}
+
+
+def prepare_ocsr(path: Path, sdf_present: bool = True) -> dict | None:
+    """Return a CSPE config only when every interpreter and the MolScribe checkpoint exist."""
+
+    report = inspect_ocsr(path, sdf_present=sdf_present)
+    config = report.get("config")
+    if not config:
+        return None
+    return {key: value for key, value in config.items() if key != "decimer_weights_note"}
+
+
+def _resolve_dir(value, config_path: Path) -> Path | None:
+    if not value:
+        return None
+    raw = Path(str(value))
+    if raw.is_absolute() and raw.is_dir():
+        return raw
+    beside = config_path.parent / raw
+    if beside.is_dir():
+        return beside
+    if raw.is_dir():
+        return raw
+    return None
+
+
+def _resolve_file(value: str, config_path: Path, weights_dir: Path | None) -> Path | None:
+    raw = Path(value)
+    if raw.is_absolute() and raw.is_file():
+        return raw
+    candidates = []
+    if weights_dir is not None:
+        candidates.append(weights_dir / raw.name)
+        candidates.append(weights_dir / raw)
+    candidates.append(config_path.parent / raw)
+    candidates.append(raw)
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return None
 
 
 def annotate_images(images: list[dict], molecules: list[dict], cspe_dir: Path, approve_image: bool = False) -> list[dict]:

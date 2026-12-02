@@ -1,0 +1,114 @@
+[
+  {
+    "cluster_id": "CLUSTER_001",
+    "molecule_ids": [
+      "MOL_0014",
+      "MOL_0010",
+      "MOL_0011",
+      "MOL_0012",
+      "MOL_0013"
+    ],
+    "molecule_count": 5,
+    "centroid": "MOL_0014",
+    "status": "NO_VALID_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_002",
+    "molecule_ids": [
+      "MOL_0016"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0016",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_003",
+    "molecule_ids": [
+      "MOL_0015"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0015",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_004",
+    "molecule_ids": [
+      "MOL_0009"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0009",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_005",
+    "molecule_ids": [
+      "MOL_0008"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0008",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_006",
+    "molecule_ids": [
+      "MOL_0007"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0007",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_007",
+    "molecule_ids": [
+      "MOL_0006"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0006",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_008",
+    "molecule_ids": [
+      "MOL_0005"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0005",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_009",
+    "molecule_ids": [
+      "MOL_0004"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0004",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_010",
+    "molecule_ids": [
+      "MOL_0003"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0003",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_011",
+    "molecule_ids": [
+      "MOL_0002"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0002",
+    "status": "SINGLETON_NO_MARKUSH"
+  },
+  {
+    "cluster_id": "CLUSTER_012",
+    "molecule_ids": [
+      "MOL_0001"
+    ],
+    "molecule_count": 1,
+    "centroid": "MOL_0001",
+    "status": "SINGLETON_NO_MARKUSH"
+  }
+]

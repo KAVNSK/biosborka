@@ -1,0 +1,89 @@
+{
+  "structures": "PubChem 2D SDF and PNG, saved under tests/fixtures/pubchem by CID.",
+  "notes": "Written notebook text in tests/fixtures/stress_notes.py, not a sentence per parser slot.",
+  "compounds": [
+    {
+      "number": 1,
+      "cid": 1140,
+      "name": "toluene"
+    },
+    {
+      "number": 2,
+      "cid": 996,
+      "name": "phenol"
+    },
+    {
+      "number": 3,
+      "cid": 7519,
+      "name": "anisole"
+    },
+    {
+      "number": 4,
+      "cid": 241,
+      "name": "benzene"
+    },
+    {
+      "number": 5,
+      "cid": 136177,
+      "name": "3-hydrazinylpropanenitrile"
+    },
+    {
+      "number": 6,
+      "cid": 2244,
+      "name": "aspirin"
+    },
+    {
+      "number": 7,
+      "cid": 2519,
+      "name": "caffeine"
+    },
+    {
+      "number": 8,
+      "cid": 3672,
+      "name": "ibuprofen"
+    },
+    {
+      "number": 9,
+      "cid": 1983,
+      "name": "paracetamol"
+    },
+    {
+      "number": 12,
+      "cid": 66724,
+      "name": "biphenyl-4-carboxylic acid"
+    },
+    {
+      "number": 13,
+      "cid": 2063421,
+      "name": "4-methyl-biphenyl-4-carboxylic acid"
+    },
+    {
+      "number": 14,
+      "cid": 2759552,
+      "name": "4-methoxy-biphenyl-4-carboxylic acid"
+    },
+    {
+      "number": 15,
+      "cid": 616002,
+      "name": "4-chloro-biphenyl-4-carboxylic acid"
+    },
+    {
+      "number": 16,
+      "cid": 2782689,
+      "name": "4-fluoro-biphenyl-4-carboxylic acid"
+    }
+  ],
+  "also_in_sdf": [
+    {
+      "number": 2,
+      "cid": 2879,
+      "name": "p-cresol",
+      "role": "second structure with the same number"
+    },
+    {
+      "cid": 931,
+      "name": "naphthalene",
+      "role": "PubChem record without Compound_No"
+    }
+  ]
+}

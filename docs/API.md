@@ -1,18 +1,18 @@
-# API и контракт
+# Команда и HTTP
 
-Командная строка и HTTP вызывают `patentbridge.pipeline.run`.
-
-## Команда
+Оба пути вызывают `patentbridge.pipeline.run`.
 
 ```bash
-python -m patentbridge.cli run --input inputs --output work/run1 --language ru --provider deepseek --model deepseek-chat
+python -m patentbridge.cli run --input inputs --output work/run1 --language ru --provider deepseek --model deepseek-chat --scheme patentbridge/data/activity_scheme.json --ocsr ocsr.json
 ```
 
-`--language` принимает `ru` или `en`. Это язык черновика. Бланк при обоих значениях остаётся русским: схема участника 5 требует `language = ru` и `jurisdiction = RU`.
+`--approve-markush` утверждает единственную узкую формулу. `--markush-id` выбирает одну из нескольких. Без этого `claims_status` остаётся `BLOCKED`.
 
-`--provider` принимает `deepseek`, `openai`, `grok`, `claude`, `local`. Для `local` адрес задаётся переменной `PATENTBRIDGE_BASE_URL`.
+`--language` — это `ru` или `en`, язык черновика. Бланк в обоих случаях русский: схема требует `language = ru` и `jurisdiction = RU`.
 
-Код выхода 0 означает, что валидатор молчит и в четырёх разделах нет числа вне бланка. Иначе код 1, причина лежит в `run_report.json`.
+`--provider` — `deepseek`, `openai`, `grok`, `claude` или `local`. Для `local` адрес задаётся переменной `PATENTBRIDGE_BASE_URL`.
+
+Код выхода 0 значит: бланк прошёл проверку и в тексте заявки нет числа, которого не было в бланке или в карточках уровня техники. Иначе код 1, причина в `run_report.json`.
 
 ## HTTP
 
@@ -23,59 +23,32 @@ python -m uvicorn patentbridge.api:app --host 127.0.0.1 --port 8080
 | Метод | Путь | Что делает |
 | --- | --- | --- |
 | GET | `/health` | Ответ `{"status": "ok"}` |
-| POST | `/runs` | Запускает прогон и возвращает `run_id` и отчёт |
+| POST | `/runs` | Запускает прогон, возвращает номер и отчёт |
 | GET | `/runs/{run_id}` | Тот же отчёт |
-| GET | `/runs/{run_id}/bundle` | Файл бланка |
+| GET | `/runs/{run_id}/bundle` | Бланк |
 | GET | `/runs/{run_id}/docx` | Файл заявки |
 
-Тело `POST /runs`:
-
-```json
-{
-  "input_dir": "C:/Users/alexk/Desktop/biosborka/inputs",
-  "output_dir": "C:/Users/alexk/Desktop/biosborka/work/api-run",
-  "language": "ru",
-  "provider": "deepseek",
-  "model": "deepseek-chat"
-}
-```
-
-`output_dir` должен быть пустым по части каталога CSPE. Повтор в ту же папку вернёт ошибку 400, пока её не очистят. Состояние хранится в памяти процесса: после перезапуска uvicorn старые `run_id` пропадают, файлы на диске остаются.
+Тело запроса: `input_dir`, `output_dir`, `language`, `provider`, `model`. Необязательно: `scheme_path`, `approve_markush`, `markush_id`, `ocsr_path`. Повтор в ту же папку даёт ошибку 400, пока каталог химии не очистят. Номера прогонов живут в памяти процесса: после перезапуска сервера они пропадают, файлы на диске остаются.
 
 ## Файлы прогона
 
-| Файл | Смысл |
+| Файл | Что это |
 | --- | --- |
-| `bundle.json` | Бланк участника 5 |
-| `findings.json` | Находки 15 правил участника 4 в их исходном виде |
-| `markush_slots.json` | Три слота формулы |
-| `draft.json` | Technical Field, Background, Summary, Detailed Description, Examples, Claims и научный комментарий |
-| `application.docx` | Те же разделы, таблица и рисунок |
-| `figures/` | PNG узкой формулы и SVG, который отдал CSPE |
+| `bundle.json` | Бланк |
+| `findings.json` | Замечания правил, как их вернул модуль биологии |
+| `markush_slots.json` | Три варианта формулы |
+| `draft.json` | Область техники, уровень техники, краткое описание, подробное описание, примеры, формула и научный комментарий |
+| `application.docx` | То же плюс таблица и рисунок |
+| `figures/` | Рисунок формулы |
 | `cspe/` | Полный вывод химического движка |
-| `run_report.json` | Статус, ошибки валидатора, какие методики сжала модель |
+| `run_report.json` | Статус, ошибки, пункт формулы, распознавание, сколько картинок, вызывалась ли модель |
 
-`draft_polished: true` значит, что ответ модели на текст разделов принят. `model_procedures` — номера соединений, у которых сжатая методика прошла проверку чисел. Если модель добавила число, в отчёте этого номера нет и в бланке остаётся текст записки.
+`draft_polished: true` значит, что правка модели принята. `model_procedures` — номера, у которых сжатая методика прошла проверку чисел. `images` — сколько картинок привязано к номерам. `balanced_breadth_gain` — сколько новых структур добавил средний вариант формулы. Статус слота `ready` значит, что модуль отработал. Пустой список моделей значит, что формулы нет. `module_not_connected` значит, что широкий вариант выключен, потому что файл классов пуст.
 
-## Контракт бланка
+## Бланк
 
-Схема: `vendor/prompts/PatentBridge_Prompts_v0.2/schemas/prompt_input_contract_v0.2.0.json`. Проверка: `validate_bundle` из того же пакета. Она смотрит и схему, и перекрёстные ссылки: источник доказательства существует, соединение и методика существуют, кандидат в неразрешённой связи указывает на известный объект.
+Схема: `vendor/prompts/PatentBridge_Prompts_v0.2/schemas/prompt_input_contract_v0.2.0.json`. Проверка смотрит и схему, и ссылки: источник существует, соединение существует, неразобранная связь не указывает в пустоту.
 
-Корень бланка:
+В этом проекте `project_id` равен `USP1`, страна `RU`, язык бланка `ru`. `selected_markush_id` и `markush_handoff` пустые, пока человек не выбрал формулу. После выбора у handoff статус `APPROVED`, а у пункта формулы `DRAFT`. У соединения `original_ids` начинается с лабораторного номера. Если патентный номер другой, он стоит вторым. Если измерения нет, у результата `availability` равен `NOT_TESTED`.
 
-| Поле | В этом прогоне |
-| --- | --- |
-| `project_id`, `generation_id` | `USP1`, `USP1-RUN` |
-| `jurisdiction`, `language`, `generation_mode` | `RU`, `ru`, `FULL` |
-| `assistance_mode` | `ASSISTED` |
-| `selected_markush_id` | `null`, пока человек не выбрал формулу |
-| `markush_handoff` | `null`. Схема принимает объект только со статусом `APPROVED` и `selected_by_user: true` |
-| `scientific_data` | Соединения, доказательства, методики, анализы, результаты, узкий Маркуш со статусом `DRAFT` |
-| `unresolved_relationships` | Конфликт массы или числа IC50 |
-| `validation_feedback` | Те же находки, переложенные в формат issue: `issue_id`, `severity`, `status`, `description`, `required_action` |
-| `task_context.output_pair` | `PATENT_DRAFT` и `SCIENTIFIC_REVIEW` |
-| `run_metadata.prompt_pack_version` | `0.2.0` |
-
-Внутри `scientific_data` у каждого соединения id вида `C1`…`C15` и `original_ids` с патентным номером. Результат указывает на соединение и на одну из методик: `usp1_enzymatic` или `cell_proliferation`. Если измерения нет, `availability` равен `NOT_TESTED`, а значение пустое.
-
-Узкая формула в этом комплекте покрывает соединения 10, 11 и 15. Кластер из двенадцати молекул CSPE оставил без валидной формулы. Это честный статус `PARTIAL`, а не ошибка сборки бланка.
+На файлах организаторов узкая формула покрывает соединения 10, 11 и 15. Остальные двенадцать молекул без формулы: общее ядро слишком маленькое. Если ядро крупное, а движок разреза не нашёл, в бланк может попасть формула только из уже виденных заместителей. На файлах организаторов такого кластера нет. Это честный промежуточный статус, а не сломанная сборка.

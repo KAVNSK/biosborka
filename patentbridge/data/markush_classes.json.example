@@ -1,0 +1,10 @@
+{
+  "expansions": [
+    {
+      "id": "replace-observed-methoxy",
+      "variant_smiles": "CO[*:1]",
+      "class_smarts": "[#8][#6]",
+      "replacement_smiles": ["C[*:1]"]
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "strategy": "MULTI_REGION",
+    "cluster_id": "CLUSTER_002",
+    "constant_atoms": 29,
+    "constant_fraction_pct": 72.53022722534918,
+    "variable_regions": 1,
+    "original_molecules": 3,
+    "generated_molecules": 3,
+    "covered_molecules": 3,
+    "missing_molecules": 0,
+    "extra_molecules": 0,
+    "coverage_pct": 100.0,
+    "exact_set_match": true,
+    "missing_smiles": [],
+    "extra_smiles": [],
+    "errors": [],
+    "provenance_errors": []
+  },
+  {
+    "strategy": "RECURSIVE_MULTI_REGION",
+    "cluster_id": "CLUSTER_002",
+    "constant_atoms": 33,
+    "constant_fraction_pct": 82.53439649781113,
+    "variable_regions": 1,
+    "original_molecules": 3,
+    "generated_molecules": 3,
+    "covered_molecules": 3,
+    "missing_molecules": 0,
+    "extra_molecules": 0,
+    "coverage_pct": 100.0,
+    "exact_set_match": true,
+    "missing_smiles": [],
+    "extra_smiles": [],
+    "errors": [],
+    "provenance_errors": []
+  }
+]

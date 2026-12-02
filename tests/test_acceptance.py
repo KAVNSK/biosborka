@@ -1,13 +1,16 @@
+import json
 import shutil
 import unittest
 from pathlib import Path
 
 from docx import Document
 
-from patentbridge.bundle import discover_inputs, load_activity_table
+from patentbridge.bundle import apply_markush_choice, discover_inputs, load_activity_table, validate_with_role5
 from patentbridge.config import INPUTS_DIR, Settings, default_scheme
+from patentbridge.docx_export import heading_texts
 from patentbridge.draft import numbers_outside_bundle, write_draft
 from patentbridge.pipeline import run
+from patentbridge.prior_art import load_cards
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -101,6 +104,33 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(downloaded.status_code, 200)
         self.assertEqual(downloaded.json()["scientific_data"]["compounds"].__len__(), 15)
         self.assertEqual(client.get("/runs/demo/docx").status_code, 200)
+        outline = json.loads((ROOT / "materials" / "sample_outline.json").read_text(encoding="utf-8"))
+        headings = heading_texts(OUTPUT / "application.docx")
+        for title in outline["ru"]:
+            self.assertIn(title, headings)
+        findings = json.loads((OUTPUT / "findings.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(item["rule_id"] == "R13" for item in findings))
+        self.assertIn("Гипотеза", draft_file["scientific_review"])
+        self.assertIn("общее ядро слишком мало", draft_file["detailed_description"])
+        self.assertEqual(compounds["1"]["original_ids"], ["1"])
+        chosen = json.loads(json.dumps(bundle))
+        error = apply_markush_choice(chosen, slots, Settings(approve_markush=True, api_key=""))
+        self.assertIsNone(error)
+        self.assertEqual(validate_with_role5(chosen), [])
+        approved = write_draft(chosen, "ru", slots)
+        self.assertEqual(approved["claims_status"], "DRAFT")
+        for number in ("10", "11", "15"):
+            self.assertIn(number, approved["claims"])
+        self.assertNotIn("не сформирован", approved["claims"])
+        card_text = [f"{card['patent_id']}, {card['locator']}: {card['quote']}" for card in load_cards()]
+        approved_text = "\n".join(
+            approved[key]
+            for key in ("technical_field", "background", "summary", "detailed_description", "examples", "claims")
+        )
+        self.assertEqual(numbers_outside_bundle(approved_text, chosen, card_text), [])
+        missed = json.loads(json.dumps(bundle))
+        self.assertIsNotNone(apply_markush_choice(missed, slots, Settings(markush_id="NO-SUCH", api_key="")))
+        self.assertIsNone(missed["selected_markush_id"])
 
 
 if __name__ == "__main__":

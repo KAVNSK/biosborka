@@ -1,0 +1,89 @@
+[
+  {
+    "cluster_id": "CLUSTER_002",
+    "markush_type": "CONSERVATIVE",
+    "strategy": "MULTI_REGION",
+    "fragment_a": "COc1ncnc(C2CC2)c1-c1ncc2cnn([*:1])c2n1",
+    "fragment_b": "C12C3C4C5C(C1C35[*:3])C24[*:2]",
+    "source_molecules": [
+      "MOL_0015",
+      "MOL_0010",
+      "MOL_0011"
+    ],
+    "x_variants": {
+      "X1": "C([*:1])[*:2]"
+    },
+    "r_variants": {
+      "R1": "CC(C)n1cc(C(F)(F)F)nc1[*:3]",
+      "R2": "CCn1cc(C(F)(F)F)nc1[*:3]",
+      "R3": "Cc1cc(C(F)(F)F)nn1[*:3]"
+    },
+    "allowed_combinations": [
+      {
+        "x_id": "X1",
+        "r_id": "R1",
+        "source_molecules": [
+          "MOL_0011"
+        ]
+      },
+      {
+        "x_id": "X1",
+        "r_id": "R2",
+        "source_molecules": [
+          "MOL_0015"
+        ]
+      },
+      {
+        "x_id": "X1",
+        "r_id": "R3",
+        "source_molecules": [
+          "MOL_0010"
+        ]
+      }
+    ]
+  },
+  {
+    "cluster_id": "CLUSTER_002",
+    "markush_type": "CONSERVATIVE",
+    "strategy": "RECURSIVE_MULTI_REGION",
+    "fragment_a": "COc1ncnc(C2CC2)c1-c1ncc2cnn([*:1])c2n1",
+    "fragment_b": "C12C3C4C5C(C1C35[*:3])C24[*:2]",
+    "source_molecules": [
+      "MOL_0015",
+      "MOL_0010",
+      "MOL_0011"
+    ],
+    "x_variants": {
+      "X1": "C([*:1])[*:2]"
+    },
+    "fragment_c": "FC(F)(F)[*:4]",
+    "y_variants": {
+      "Y1": "CC(C)n1cc([*:4])nc1[*:3]",
+      "Y2": "CCn1cc([*:4])nc1[*:3]",
+      "Y3": "Cc1cc([*:4])nn1[*:3]"
+    },
+    "allowed_combinations": [
+      {
+        "x_id": "X1",
+        "y_id": "Y1",
+        "source_molecules": [
+          "MOL_0011"
+        ]
+      },
+      {
+        "x_id": "X1",
+        "y_id": "Y2",
+        "source_molecules": [
+          "MOL_0015"
+        ]
+      },
+      {
+        "x_id": "X1",
+        "y_id": "Y3",
+        "source_molecules": [
+          "MOL_0010"
+        ]
+      }
+    ]
+  }
+]

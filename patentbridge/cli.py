@@ -19,8 +19,20 @@ def main(argv: list[str] | None = None) -> int:
     run_parser.add_argument("--language", choices=("ru", "en"), default="ru")
     run_parser.add_argument("--provider", default="deepseek")
     run_parser.add_argument("--model", default="deepseek-chat")
+    run_parser.add_argument("--scheme", type=Path, help="JSON со своими границами IC50.")
+    run_parser.add_argument("--approve-markush", action="store_true", help="Утвердить единственную узкую формулу.")
+    run_parser.add_argument("--markush-id", default=None, help="Идентификатор узкой формулы, которую выбирает человек.")
+    run_parser.add_argument("--ocsr", type=Path, help="JSON с путями к своим программам и весам распознавания.")
     args = parser.parse_args(argv)
-    settings = Settings(language=args.language, provider=args.provider, model=args.model)
+    settings = Settings(
+        language=args.language,
+        provider=args.provider,
+        model=args.model,
+        scheme_path=args.scheme,
+        approve_markush=args.approve_markush,
+        markush_id=args.markush_id,
+        ocsr_path=args.ocsr,
+    )
     report = run(args.input, args.output, settings)
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0 if report["status"] == "ok" else 1

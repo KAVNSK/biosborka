@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import openpyxl
+from rdkit import Chem
 
 from patentbridge.config import ROLE4_DIR, PROMPTS_DIR, Settings, default_scheme
 from patentbridge.markush_registry import build_slots
@@ -33,21 +34,42 @@ STATUS_TO_AVAILABILITY = {
 
 
 def load_activity_table(path: Path) -> dict[int, dict]:
+    """Read IC50 by header names. Column positions follow the header, not a fixed layout."""
+
     book = openpyxl.load_workbook(path, read_only=True, data_only=True)
     sheet = book.active
-    rows = list(sheet.iter_rows(min_row=4, values_only=True))
-    table = {}
-    for row in rows:
-        if not row or row[0] is None:
+    rows = list(sheet.iter_rows(values_only=True))
+    number_col, usp1_col, cell_col = 0, 2, 3
+    start = 0
+    for index, row in enumerate(rows[:15]):
+        texts = [_cell_text(cell) for cell in row]
+        if not any("соединен" in text or text in {"id", "compound", "compound no", "compound id"} for text in texts):
             continue
-        number = int(row[0])
-        table[number] = {"usp1": row[2], "cell": row[3]}
+        start = index + 1
+        for column, text in enumerate(texts):
+            if "соединен" in text or text in {"id", "compound", "compound no", "compound id"}:
+                number_col = column
+            if "usp1" in text:
+                usp1_col = column
+            if "436" in text or "mda" in text:
+                cell_col = column
+        break
+    table = {}
+    for row in rows[start:]:
+        if not row or len(row) <= number_col or row[number_col] is None:
+            continue
+        number = _as_int(row[number_col])
+        if number is None:
+            continue
+        table[number] = {
+            "usp1": row[usp1_col] if len(row) > usp1_col else None,
+            "cell": row[cell_col] if len(row) > cell_col else None,
+        }
     return table
 
 
 def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dict | None = None, provider=None, image_records=None) -> dict:
     scheme = scheme or default_scheme()
-    molecules = sorted(cspe["molecules"], key=lambda item: _number(item) or 10**9)
     bio_text = read_docx(source_files["bio"])
     synth_text = read_docx(source_files["synth"])
     sections = split_synthesis(synth_text)
@@ -63,6 +85,8 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
     role4_compounds = []
     role4_results = []
     model_procedures = []
+    sdf_index = _sdf_index(Path(source_files["sdf"]))
+    molecules = _select_molecules(cspe["molecules"], sdf_index["first"])
 
     for molecule in molecules:
         number = _number(molecule)
@@ -84,9 +108,13 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         exact_mass = float(molecule.get("exact_mass") or 0)
         block = sections.get(number, "")
         mass = lcms_mass(block) if block else None
-        mass_ok = mass is None or abs(mass - (exact_mass + 1.0078)) <= 1.0
+        mass_ok = mass is not None and abs(mass - (exact_mass + 1.0078)) <= 1.0
         described = bool(block) and mass_ok
         if block and not mass_ok:
+            if mass is None:
+                question = "В методике нет [M+H]+, поэтому она не подтверждает структуру."
+            else:
+                question = "Масса LC-MS не сходится с массой структуры из SDF."
             unresolved.append(
                 _unresolved(
                     f"U-SYN-{number}",
@@ -94,7 +122,7 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
                     f"Соединение {number}",
                     block[:500],
                     [cid],
-                    "Масса LC-MS не сходится с массой структуры из SDF.",
+                    question,
                 )
             )
         elif block:
@@ -148,8 +176,21 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         sheet_row = table.get(number, {})
         for assay_id, field, label, _kind, _target in ASSAYS:
             raw = _sdf_value(molecule, field)
-            excel_value = sheet_row.get("usp1" if "USP1" in field else "cell")
-            if raw is not None and excel_value is not None and abs(float(raw) - float(excel_value)) > 0.05:
+            excel_raw = sheet_row.get("usp1" if "USP1" in field else "cell")
+            excel_value, unreadable = _parse_measurement(excel_raw)
+            if unreadable:
+                unresolved.append(
+                    _unresolved(
+                        f"U-XLS-{assay_id}-{number}",
+                        "XLS",
+                        f"compound {number} {label}",
+                        str(excel_raw),
+                        [cid],
+                        "Число в Excel не прочитано. В бланк записано число из SDF, если оно есть.",
+                    )
+                )
+                excel_value = None
+            if excel_value is not None and raw is not None and abs(float(raw) - excel_value) > 0.05:
                 unresolved.append(
                     _unresolved(
                         f"U-ACT-{assay_id}-{number}",
@@ -160,7 +201,9 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
                         "Число в SDF и Excel различается. В бланк записано число из Excel.",
                     )
                 )
-                raw = float(excel_value)
+                raw = excel_value
+            elif excel_value is not None and raw is None:
+                raw = excel_value
             status = "measured" if raw is not None else "not_measured"
             category = categorize(raw, scheme) if raw is not None else None
             result_evidence = f"E-ACT-{assay_id}-{number}"
@@ -207,6 +250,63 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
                 }
             )
 
+    present = {int(item["original_ids"][0]) for item in compounds}
+    for item in sdf_index["missing"]:
+        unresolved.append(
+            _unresolved(
+                f"U-NOID-{item['index']}",
+                "SDF",
+                f"record {item['index']}",
+                item["smiles"] or "structure not readable",
+                [],
+                "У структуры нет Compound_No, поэтому она не связана с таблицей и записками.",
+                record_type="COMPOUND",
+            )
+        )
+    for item in sdf_index["duplicates"]:
+        unresolved.append(
+            _unresolved(
+                f"U-DUP-{item['number']}-{item['index']}",
+                "SDF",
+                f"Compound_No {item['number']}",
+                item["smiles"] or f"duplicate {item['number']}",
+                [f"C{item['number']}"] if item["number"] in present else [],
+                "Повторный Compound_No пропущен. В бланке оставлена первая структура с этим номером.",
+                record_type="COMPOUND",
+            )
+        )
+    for number in sorted(table):
+        if number in present:
+            continue
+        row = table[number]
+        unresolved.append(
+            _unresolved(
+                f"U-XLS-ROW-{number}",
+                "XLS",
+                f"compound {number}",
+                f"USP1 {row.get('usp1')}; cell {row.get('cell')}",
+                [],
+                "Номер есть в Excel, но среди структур SDF с таким Compound_No его нет.",
+                record_type="COMPOUND",
+            )
+        )
+    for number in sorted(sections):
+        if number in present:
+            continue
+        unresolved.append(
+            _unresolved(
+                f"U-NOTE-{number}",
+                "SYN",
+                f"Соединение {number}",
+                sections[number][:500] or f"Соединение {number}",
+                [],
+                "В записке есть номер, которого нет среди структур SDF.",
+                record_type="SYNTHESIS",
+            )
+        )
+
+    _assign_patent_numbers(compounds, evidence)
+    known_ids = {item["id"] for item in compounds}
     for image in image_records or []:
         number = image.get("compound_number")
         if number is None:
@@ -229,7 +329,7 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
                     "XLS",
                     image.get("locator") or f"compound {number} image",
                     image.get("conflict") or "Граф с картинки не принят. В бланке оставлен граф SDF.",
-                    [f"C{number}"],
+                    [f"C{number}"] if f"C{number}" in known_ids else [],
                     "Картинка не заменяет подтверждённый граф SDF.",
                     record_type="COMPOUND",
                 )
@@ -256,7 +356,9 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
             }
         )
 
-    slot_reports = build_slots(cspe["models"], cspe["molecules"], cspe.get("mcs") or [])
+    slot_reports = build_slots(
+        cspe["models"], cspe["molecules"], cspe.get("mcs") or [], clusters=cspe.get("clusters") or []
+    )
     conservative = next(item for item in slot_reports if item["slot"] == "conservative")
     markush_records = []
     for model in conservative["models"]:
@@ -284,7 +386,7 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
     from build import PARAMETER_DICTIONARY  # noqa: E402
 
     role4_dataset["parameter_dictionary"] = PARAMETER_DICTIONARY
-    findings = check(role4_dataset, rules)
+    findings = _scope_protocol_findings(check(role4_dataset, rules), bio_text)
     issues = [_issue(index, item) for index, item in enumerate(findings, start=1)]
 
     snapshot = json.dumps(
@@ -355,13 +457,99 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         "validation_feedback": issues,
         "retry_state": None,
     }
+    selection_error = apply_markush_choice(bundle, slot_reports, settings)
     return {
         "bundle": bundle,
         "markush_slots": slot_reports,
         "findings": findings,
         "role4_dataset": role4_dataset,
         "model_procedures": model_procedures,
+        "selection_error": selection_error,
     }
+
+
+def _assign_patent_numbers(compounds: list[dict], evidence: list[dict]) -> None:
+    """Keep the laboratory Compound_No and add a gap-free patent number 1…N for structures that have a graph."""
+
+    compounds.sort(key=lambda item: int(item["original_ids"][0]))
+    for index, compound in enumerate(compounds, start=1):
+        lab = str(compound["original_ids"][0])
+        patent = str(index)
+        if patent != lab and patent not in compound["original_ids"]:
+            compound["original_ids"] = [lab, patent]
+        evidence_id = f"E-NUM-{lab}"
+        evidence.append(
+            _evidence(
+                evidence_id,
+                "SDF",
+                f"Compound_No {lab}",
+                f"лабораторный номер {lab}, патентный номер {patent}",
+                "CALCULATED",
+                None,
+            )
+        )
+        if evidence_id not in compound["evidence_ids"]:
+            compound["evidence_ids"].append(evidence_id)
+
+
+def _scope_protocol_findings(findings: list[dict], bio_text: str) -> list[dict]:
+    """R13 cites WO 2023/083285. It stays when the note retells that cell-assay step, and drops on another journal."""
+
+    if re.search(r"орбитальн\w*\s+шейкер|WO\s*2023/083285|400\s*g", bio_text, re.IGNORECASE):
+        return findings
+    return [item for item in findings if item.get("rule_id") != "R13"]
+
+
+def apply_markush_choice(bundle: dict, slots: list[dict], settings: Settings) -> str | None:
+    """Open claims only after a person names a narrow model that is already in this bundle."""
+
+    if not settings.approve_markush and not settings.markush_id:
+        return None
+    conservative = next(item for item in slots if item["slot"] == "conservative")
+    models = list(conservative.get("models") or [])
+    records = {item["id"]: item for item in bundle["scientific_data"]["markush"]}
+    if settings.markush_id:
+        model = next((item for item in models if item["id"] == settings.markush_id), None)
+        if model is None or model["id"] not in records:
+            return f"Формула {settings.markush_id} не найдена среди узких моделей этого прогона."
+    elif len(models) == 1:
+        model = models[0]
+    elif not models:
+        return "Узкая формула не выбрана: в прогоне нет модели, которую можно утвердить."
+    else:
+        names = ", ".join(item["id"] for item in models)
+        return f"Укажите markush_id: узких формул больше одной ({names})."
+    record = records[model["id"]]
+    record["approval"] = "APPROVED"
+    variables = {}
+    for key in ("r_variants", "x_variants", "y_variants"):
+        values = []
+        for value in (model.get(key) or {}).values():
+            text = str(value)
+            if text and text not in values:
+                values.append(text)
+        if values:
+            variables[key] = values
+    bundle["selected_markush_id"] = model["id"]
+    bundle["markush_handoff"] = {
+        "markush_id": model["id"],
+        "approval": "APPROVED",
+        "selected_by_user": True,
+        "mode": "FINITE_INDEPENDENT",
+        "representation": record["representation"],
+        "variables": variables,
+        "covered_compound_ids": list(record["covered_compound_ids"]),
+        "evidence_ids": list(record["evidence_ids"]),
+        "constraints": [
+            {
+                "constraint_id": "observed-only",
+                "description": "Пункт покрывает только структуры, которые формула собирает обратно. Новые заместители не входят.",
+                "machine_expression": "exact_set_match",
+                "evidence_ids": list(record["evidence_ids"]),
+            }
+        ],
+    }
+    return None
 
 
 def validate_with_role5(bundle: dict) -> list[str]:
@@ -393,6 +581,95 @@ def _doc(folder: Path, needle: str) -> Path | None:
         if needle in path.name.lower():
             return path
     return None
+
+
+def _cell_text(value) -> str:
+    if value is None:
+        return ""
+    return str(value).replace("\n", " ").strip().lower()
+
+
+def _as_int(value):
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return value
+    if isinstance(value, float) and value == int(value):
+        return int(value)
+    if isinstance(value, str) and re.fullmatch(r"\d+", value.strip()):
+        return int(value.strip())
+    return None
+
+
+def _parse_measurement(value):
+    """Return (number, unreadable). Empty and explicit not-measured tokens are empty, not errors."""
+
+    if value is None or value == "":
+        return None, False
+    if isinstance(value, bool):
+        return None, True
+    if isinstance(value, (int, float)):
+        return float(value), False
+    text = str(value).strip()
+    if text.lower() in {"н/д", "n/a", "na", "nd", "-", "—", "нет", "not measured", "none"}:
+        return None, False
+    try:
+        return float(text.replace(",", ".")), False
+    except ValueError:
+        return None, True
+
+
+def _sdf_index(path: Path) -> dict:
+    """First structure for each Compound_No, plus records that cannot be joined."""
+
+    supplier = Chem.SDMolSupplier(str(path), removeHs=True)
+    first = {}
+    missing = []
+    duplicates = []
+    seen = set()
+    for index, mol in enumerate(supplier, start=1):
+        if mol is None:
+            missing.append({"index": index, "smiles": ""})
+            continue
+        try:
+            smiles = Chem.MolToSmiles(mol, isomericSmiles=True)
+        except Exception:
+            smiles = ""
+        raw = mol.GetProp("Compound_No") if mol.HasProp("Compound_No") else ""
+        number = _as_int(str(raw).strip()) if str(raw).strip() else None
+        if number is None:
+            missing.append({"index": index, "smiles": smiles})
+            continue
+        try:
+            inchikey = Chem.MolToInchiKey(mol)
+        except Exception:
+            inchikey = ""
+        if number in seen:
+            duplicates.append({"index": index, "number": number, "smiles": smiles})
+            continue
+        seen.add(number)
+        first[number] = {"inchikey": inchikey, "smiles": smiles}
+    return {"first": first, "missing": missing, "duplicates": duplicates}
+
+
+def _select_molecules(molecules: list[dict], first: dict) -> list[dict]:
+    grouped = {}
+    for molecule in molecules:
+        number = _number(molecule)
+        if number is None:
+            continue
+        grouped.setdefault(number, []).append(molecule)
+    chosen = []
+    for number in sorted(grouped):
+        group = grouped[number]
+        wanted = first.get(number) or {}
+        match = None
+        if wanted.get("inchikey"):
+            match = next((item for item in group if item.get("inchikey") == wanted["inchikey"]), None)
+        if match is None and wanted.get("smiles"):
+            match = next((item for item in group if item.get("canonical_smiles") == wanted["smiles"]), None)
+        chosen.append(match or group[0])
+    return chosen
 
 
 def _number(molecule: dict) -> int | None:

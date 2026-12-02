@@ -40,6 +40,9 @@ class Settings:
     api_key: str | None = None
     approve_markush: bool = False
     approve_image: bool = False
+    markush_id: str | None = None
+    scheme_path: Path | None = None
+    ocsr_path: Path | None = None
     temperature: float = 0.0
 
     def resolved_key(self) -> str | None:
@@ -50,7 +53,23 @@ class Settings:
         return os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("PATENTBRIDGE_API_KEY")
 
 
-def default_scheme() -> dict:
+def load_scheme(path: Path | None = None) -> dict:
+    """Activity bins. The default file is used when the run does not pass another one."""
+
     import json
 
-    return json.loads(SCHEME_PATH.read_text(encoding="utf-8"))
+    source = Path(path) if path else SCHEME_PATH
+    if not source.is_file():
+        raise FileNotFoundError(f"Нет файла схемы активности: {source}")
+    scheme = json.loads(source.read_text(encoding="utf-8"))
+    bins = scheme.get("bins") if isinstance(scheme, dict) else None
+    if not isinstance(bins, list) or not bins or "boundary_rule" not in scheme:
+        raise ValueError("В схеме активности нужны boundary_rule и непустой список bins.")
+    for row in bins:
+        if not isinstance(row, dict) or "label" not in row or "max" not in row:
+            raise ValueError("У каждой границы схемы нужны label и max.")
+    return scheme
+
+
+def default_scheme() -> dict:
+    return load_scheme(SCHEME_PATH)

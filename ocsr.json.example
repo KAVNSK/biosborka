@@ -1,6 +1,9 @@
 {
+  "weights_dir": "weights",
   "molscribe_python": "C:/path/to/molscribe_env/python.exe",
-  "molscribe_checkpoint": "C:/path/to/swin_base_char_aux_1m.pth",
+  "molscribe_checkpoint": "swin_base_char_aux_1m.pth",
   "decimer_python": "C:/path/to/decimer_env/python.exe",
-  "segmentation_python": "C:/path/to/segmentation_env/python.exe"
+  "segmentation_python": "C:/path/to/segmentation_env/python.exe",
+  "decimer_weights": "C:/path/to/decimer_env",
+  "excel_single_structure": true
 }

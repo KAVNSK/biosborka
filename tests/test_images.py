@@ -11,6 +11,30 @@ class ImageDecisionTests(unittest.TestCase):
     def test_missing_config_stays_unconfigured(self):
         self.assertIsNone(prepare_ocsr(Path("ocsr.json")))
 
+    def test_checkpoint_can_sit_in_a_weights_directory(self):
+        from patentbridge.images import inspect_ocsr
+
+        folder = Path("work") / "weights_cfg"
+        weights = folder / "weights"
+        weights.mkdir(parents=True, exist_ok=True)
+        checkpoint = weights / "swin_base_char_aux_1m.pth"
+        checkpoint.write_bytes(b"weights")
+        payload = {"weights_dir": "weights", "decimer_weights": "weights"}
+        for name in ("molscribe_python", "decimer_python", "segmentation_python"):
+            path = folder / name
+            path.write_text("x", encoding="utf-8")
+            payload[name] = name
+        payload["molscribe_checkpoint"] = checkpoint.name
+        config = folder / "ocsr.json"
+        config.write_text(json.dumps(payload), encoding="utf-8")
+        prepared = prepare_ocsr(config, sdf_present=True)
+        self.assertEqual(Path(prepared["molscribe_checkpoint"]).resolve(), checkpoint.resolve())
+        self.assertNotIn("decimer_weights_note", prepared)
+        self.assertFalse(prepared["accept_consensus"])
+        report = inspect_ocsr(config)
+        self.assertEqual(report["status"], "configured")
+        self.assertIn("decimer_weights_note", report["config"])
+
     def test_sdf_run_does_not_accept_image_consensus(self):
         folder = Path("work") / "ocsr_cfg"
         folder.mkdir(parents=True, exist_ok=True)

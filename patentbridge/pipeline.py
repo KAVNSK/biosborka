@@ -6,11 +6,11 @@ import json
 from pathlib import Path
 
 from patentbridge.bundle import build_bundle, discover_inputs, validate_with_role5
-from patentbridge.config import ROOT, Settings, default_scheme
+from patentbridge.config import ROOT, Settings, load_scheme
 from patentbridge.cspe_runner import run_cspe
 from patentbridge.docx_export import write_docx
 from patentbridge.draft import numbers_outside_bundle, write_draft
-from patentbridge.images import annotate_images, extract_structure_images, prepare_ocsr
+from patentbridge.images import annotate_images, extract_structure_images, prepare_ocsr, inspect_ocsr
 from patentbridge.prior_art import load_cards
 from patentbridge.providers import build_provider
 
@@ -22,7 +22,9 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
     output_dir.mkdir(parents=True, exist_ok=True)
     sources = discover_inputs(input_dir)
     cspe_dir = output_dir / "cspe"
-    ocsr = prepare_ocsr(ROOT / "ocsr.json", sdf_present=True)
+    ocsr_path = Path(settings.ocsr_path) if settings.ocsr_path else ROOT / "ocsr.json"
+    ocsr_report = inspect_ocsr(ocsr_path, sdf_present=True)
+    ocsr = prepare_ocsr(ocsr_path, sdf_present=True)
     cspe = run_cspe(
         sources["sdf"],
         cspe_dir,
@@ -40,11 +42,13 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         cspe,
         sources,
         settings,
-        scheme=default_scheme(),
+        scheme=load_scheme(settings.scheme_path),
         provider=provider if settings.resolved_key() else None,
         image_records=images,
     )
     errors = validate_with_role5(built["bundle"])
+    if built.get("selection_error"):
+        errors.append(built["selection_error"])
     text_provider = provider if settings.resolved_key() else None
     cards = load_cards()
     draft = write_draft(built["bundle"], settings.language, built["markush_slots"], provider=text_provider, cards=cards)
@@ -80,7 +84,8 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         "draft_polished": bool(draft.get("polished")),
         "model_procedures": built.get("model_procedures", []),
         "provider_errors": list(getattr(provider, "errors", [])),
-        "ocsr": "configured" if ocsr else "OCSR_NOT_CONFIGURED",
+        "ocsr": ocsr_report["status"],
+        "ocsr_detail": ocsr_report["reason"],
         "images": len(images),
         "balanced_breadth_gain": next(item["breadth_gain"] for item in built["markush_slots"] if item["slot"] == "balanced"),
         "outputs": {

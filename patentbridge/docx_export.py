@@ -49,11 +49,11 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
         covered = []
         for model in next(item for item in markush_slots if item["slot"] == "conservative")["models"]:
             covered.extend(model["covered_compound_ids"])
-        numbers = ", ".join(item.removeprefix("C") for item in covered)
+        labels = ", ".join(_patent_label(bundle, item) for item in covered)
         if draft["language"] == "en":
-            caption = f"The narrow formula covers compounds {numbers}. The other numbers are outside this formula."
+            caption = f"The narrow formula covers compounds {labels}. The other numbers are outside this formula."
         else:
-            caption = f"Узкая формула покрывает соединения {numbers}. Остальные номера в эту формулу не входят."
+            caption = f"Узкая формула покрывает соединения {labels}. Остальные номера в эту формулу не входят: одного скелета на все структуры нет."
         document.add_paragraph(caption)
     document.add_heading(titles["review"], level=1)
     document.add_paragraph(draft["scientific_review"])
@@ -61,20 +61,40 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
     document.save(str(path))
 
 
+def heading_texts(path: Path) -> list[str]:
+    document = Document(str(path))
+    return [paragraph.text for paragraph in document.paragraphs if paragraph.style and paragraph.style.name.startswith("Heading")]
+
+
 def _activity_table(document: Document, bundle: dict, language: str) -> None:
     results = bundle["scientific_data"]["results"]
-    numbers = [int(item["original_ids"][0]) for item in bundle["scientific_data"]["compounds"]]
-    table = document.add_table(rows=1 + len(numbers), cols=3)
+    compounds = bundle["scientific_data"]["compounds"]
+    table = document.add_table(rows=1 + len(compounds), cols=4)
     header = table.rows[0].cells
-    header[0].text = "N"
-    header[1].text = "USP1 IC50, nM"
-    header[2].text = "MDA-MB-436 IC50, nM"
+    header[0].text = "Патентный N" if language == "ru" else "Patent N"
+    header[1].text = "Лабораторный N" if language == "ru" else "Laboratory N"
+    header[2].text = "USP1 IC50, nM"
+    header[3].text = "MDA-MB-436 IC50, nM"
     by_key = {(item["compound_id"], item["assay_id"]): item for item in results}
-    for index, number in enumerate(numbers, start=1):
+    for index, compound in enumerate(compounds, start=1):
+        lab = str(compound["original_ids"][0])
+        patent = str(compound["original_ids"][1]) if len(compound["original_ids"]) > 1 else lab
         cells = table.rows[index].cells
-        cells[0].text = str(number)
-        cells[1].text = _cell(by_key.get((f"C{number}", "usp1_enzymatic")))
-        cells[2].text = _cell(by_key.get((f"C{number}", "cell_proliferation")))
+        cells[0].text = patent
+        cells[1].text = lab
+        cells[2].text = _cell(by_key.get((compound["id"], "usp1_enzymatic")))
+        cells[3].text = _cell(by_key.get((compound["id"], "cell_proliferation")))
+
+
+def _patent_label(bundle: dict, compound_id: str) -> str:
+    compound = next((item for item in bundle["scientific_data"]["compounds"] if item["id"] == compound_id), None)
+    if compound is None:
+        return compound_id.removeprefix("C")
+    lab = str(compound["original_ids"][0])
+    patent = str(compound["original_ids"][1]) if len(compound["original_ids"]) > 1 else lab
+    if patent == lab:
+        return patent
+    return f"{patent} (лаб. {lab})"
 
 
 def _cell(result: dict | None) -> str:
