@@ -1,0 +1,23 @@
+test_bad_labels (test_pipeline.TestPipeline.test_bad_labels) ... ok
+test_image_without_models (test_pipeline.TestPipeline.test_image_without_models) ... ok
+test_invalid_duplicate_singleton (test_pipeline.TestPipeline.test_invalid_duplicate_singleton) ... [05:44:50] SMILES Parse Error: syntax error while parsing: not_smiles
+[05:44:50] SMILES Parse Error: check for mistakes around position 3:
+[05:44:50] not_smiles
+[05:44:50] ~~^
+[05:44:50] SMILES Parse Error: Failed parsing SMILES 'not_smiles' for input: 'not_smiles'
+ok
+test_recovered_benchmark (test_pipeline.TestPipeline.test_recovered_benchmark) ... [05:44:50] WARNING: Omitted undefined stereo
+
+[05:44:50] WARNING: Omitted undefined stereo
+
+[05:44:51] Incomplete atom labelling, cannot make bond
+[05:44:51] Incomplete atom labelling, cannot make bond
+[05:44:51] Incomplete atom labelling, cannot make bond
+ok
+test_sdf_input (test_pipeline.TestPipeline.test_sdf_input) ... ok
+test_stereo_not_deduplicated (test_pipeline.TestPipeline.test_stereo_not_deduplicated) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.944s
+
+OK

@@ -1,0 +1,14 @@
+{
+  "version":"0.1", "extends":"Point4 RU v0.3; no replacement of CV-01..10", "priority":["BLOCK","REVIEW","WARN","ALLOW"],
+  "rules":[
+    {"id":"EV-01","maps_to":["CV-06","CV-07"],"rule":"Каждое фактическое утверждение связано с существующим проектным Evidence ID и первоисточником; внешние и референсные данные не являются собственным экспериментом","on_failure":"BLOCK if false link; REVIEW if missing/unverified","implementation":"partial: frozen benchmark lookup; provenance in point 3"},
+    {"id":"EV-02","maps_to":["CV-02","CV-05"],"rule":"Идентичность соединения, структура, номер и соответствие образца проверяются раздельно","on_failure":"BLOCK known mismatch; REVIEW unresolved","implementation":"canonical string equality; chemistry and batch external"},
+    {"id":"EV-03","maps_to":["CV-07"],"rule":"Число, единица, отношение, показатель, соединение и assay совпадают с записью; допустима точная конверсия","on_failure":"BLOCK mismatch; WARN missing replicates","implementation":"tested exact comparison for nM/uM/mM/M"},
+    {"id":"EV-04","maps_to":["CV-07","CV-08"],"rule":"Пробел не равен нулю или неактивности; категории и оценочные значения сохраняют квалификаторы","on_failure":"BLOCK invented fact; REVIEW unsupported representation","implementation":"partial: missing record blocked; qualitative semantics external"},
+    {"id":"EV-05","maps_to":["CV-06","RU-06"],"rule":"Процедуры, реагенты, условия, аналитика, выходы — только из раскрытых данных; номер синтеза не подтверждает структуру","on_failure":"BLOCK changed source quote; REVIEW unresolved linkage","implementation":"exact excerpts only; paraphrases external"},
+    {"id":"EV-06","maps_to":["CV-08"],"rule":"Прогноз, расчет и гипотеза не выдаются за измерение; расчеты хранят формулу и исходные ссылки","on_failure":"BLOCK substitution; REVIEW proposal","implementation":"typed origin check; calculations beyond unit conversion external"},
+    {"id":"EV-07","maps_to":["CV-07","RU-05"],"rule":"Механизм, селективность, in vivo и клиническая эффективность требуют соответствующих данных; новое применение только Review Report","on_failure":"BLOCK unsupported factual assertion; REVIEW proposed use","implementation":"semantic review required"},
+    {"id":"EV-08","maps_to":["CV-03","CV-04","CV-09"],"rule":"Структурное покрытие не доказывает свойства; расширения и осуществимость ряда проверяются отдельно","on_failure":"BLOCK unauthorized change; REVIEW unsupported scope","implementation":"point 4 validator and regulatory gate; chemistry external"},
+    {"id":"EV-09","maps_to":["CV-10"],"rule":"После генерации проверяются атомарные факты всех разделов; правки аннулируют прежние подтверждения; неподдержанный текст не экспортируется","on_failure":"REVIEW/BLOCK affected block","implementation":"point 4 release gate; semantic decomposition not implemented"}
+  ]
+}

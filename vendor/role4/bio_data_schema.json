@@ -1,0 +1,195 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://biosborka.local/schema/bio_data_schema.json",
+  "title": "Биологические данные для патентной заявки",
+  "description": "Единая структура хранения протоколов, результатов и их привязки к источникам. Главный принцип: ни одно значение не хранится без ссылки на место, откуда оно взято.",
+  "type": "object",
+  "required": ["project", "assays", "compounds", "results", "activity_classification"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "sources"],
+      "properties": {
+        "name": {"type": "string"},
+        "target": {"type": "string", "description": "основная мишень проекта"},
+        "sources": {
+          "type": "array",
+          "description": "все исходные файлы, на которые потом ссылаются данные",
+          "items": {
+            "type": "object",
+            "required": ["source_id", "file", "kind"],
+            "properties": {
+              "source_id": {"type": "string", "description": "короткий ключ для ссылок, например bio-doc"},
+              "file": {"type": "string"},
+              "kind": {"enum": ["sdf", "docx", "xlsx", "csv", "pdf", "txt", "image"]},
+              "sha256": {"type": "string"},
+              "note": {"type": "string"}
+            }
+          }
+        }
+      }
+    },
+
+    "assays": {
+      "type": "array",
+      "description": "описания методик. Параметры, помеченные в required_parameters, обязательны для интерпретации результата",
+      "items": {
+        "type": "object",
+        "required": ["assay_id", "name", "assay_type", "endpoint", "unit", "parameters", "provenance"],
+        "properties": {
+          "assay_id": {"type": "string"},
+          "name": {"type": "string"},
+          "assay_type": {"enum": ["biochemical", "cell_based", "binding", "in_vivo", "admet", "selectivity"]},
+          "endpoint": {"enum": ["IC50", "EC50", "Ki", "Kd", "GI50", "percent_inhibition", "MIC", "other"]},
+          "unit": {"enum": ["nM", "uM", "mM", "percent", "other"]},
+          "direction": {"enum": ["lower_is_better", "higher_is_better"], "default": "lower_is_better"},
+          "parameters": {
+            "type": "object",
+            "description": "фактические значения параметров методики; ключи из словаря parameter_dictionary",
+            "additionalProperties": {
+              "type": "object",
+              "required": ["value", "provenance"],
+              "properties": {
+                "value": {"type": ["string", "number", "null"]},
+                "unit": {"type": "string"},
+                "provenance": {"$ref": "#/definitions/provenance"}
+              }
+            }
+          },
+          "provenance": {"$ref": "#/definitions/provenance"}
+        }
+      }
+    },
+
+    "parameter_dictionary": {
+      "type": "object",
+      "description": "какие параметры считаются обязательными для каждого типа методики. Используется правилами R07-R10",
+      "additionalProperties": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    },
+
+    "compounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["compound_id", "structure"],
+        "properties": {
+          "compound_id": {"type": "integer", "description": "сквозной номер 1..N для патентной заявки"},
+          "aliases": {
+            "type": "array",
+            "description": "все обозначения этого соединения в исходниках: внутренние коды, номера в таблицах, подписи к картинкам",
+            "items": {
+              "type": "object",
+              "required": ["alias", "source_id"],
+              "properties": {
+                "alias": {"type": "string"},
+                "source_id": {"type": "string"},
+                "match_method": {
+                  "enum": ["explicit_number", "exact_structure", "calculated_mass", "nmr_proton_count", "image_recognition", "manual"],
+                  "description": "чем именно доказано, что это то же соединение"
+                },
+                "match_confidence": {"enum": ["high", "medium", "low"]}
+              }
+            }
+          },
+          "structure": {
+            "type": "object",
+            "required": ["smiles", "inchikey", "provenance"],
+            "properties": {
+              "smiles": {"type": "string"},
+              "inchikey": {"type": "string"},
+              "molecular_formula": {"type": "string"},
+              "exact_mass": {"type": "number"},
+              "provenance": {"$ref": "#/definitions/provenance"}
+            }
+          },
+          "synthesis": {
+            "type": "object",
+            "properties": {
+              "described": {"type": "boolean"},
+              "yield_percent": {"type": ["number", "null"]},
+              "analytics": {
+                "type": "object",
+                "properties": {
+                  "lcms_mh_plus": {"type": ["number", "null"]},
+                  "nmr_proton_sum": {"type": ["integer", "null"]}
+                }
+              },
+              "provenance": {"$ref": "#/definitions/provenance"}
+            }
+          }
+        }
+      }
+    },
+
+    "results": {
+      "type": "array",
+      "description": "одна запись = одно измерение одного соединения в одной методике",
+      "items": {
+        "type": "object",
+        "required": ["compound_id", "assay_id", "provenance"],
+        "properties": {
+          "compound_id": {"type": "integer"},
+          "assay_id": {"type": "string"},
+          "value": {"type": ["number", "null"], "description": "null означает, что измерение не проводилось или значение не сообщено"},
+          "unit": {"type": ["string", "null"]},
+          "operator": {"enum": ["=", ">", "<", ">=", "<="], "default": "="},
+          "category": {"type": ["string", "null"], "description": "категория активности для патентного формата"},
+          "n_replicates": {"type": ["integer", "null"]},
+          "concentration_range": {"type": ["string", "null"]},
+          "control": {"type": ["string", "null"], "description": "референсный ингибитор или контроль в этом измерении"},
+          "status": {"enum": ["measured", "not_measured", "not_reported", "failed"], "default": "measured"},
+          "provenance": {"$ref": "#/definitions/provenance"}
+        }
+      }
+    },
+
+    "activity_classification": {
+      "type": "object",
+      "description": "схема перевода чисел в категории для патентного формата",
+      "required": ["scheme_id", "assay_id", "unit", "bins", "boundary_rule"],
+      "properties": {
+        "scheme_id": {"type": "string"},
+        "assay_id": {"type": "string", "description": "к какой методике применяется, или * для всех с тем же unit"},
+        "unit": {"type": "string"},
+        "boundary_rule": {
+          "enum": ["upper_inclusive", "lower_inclusive"],
+          "description": "какая граница включена. Хранить обязательно: в исходной заявке это место неоднозначно"
+        },
+        "bins": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["label", "min", "max"],
+            "properties": {
+              "label": {"type": "string"},
+              "min": {"type": ["number", "null"]},
+              "max": {"type": ["number", "null"], "description": "null означает бесконечность"},
+              "wording": {"type": "string", "description": "как эта категория называется в тексте заявки"}
+            }
+          }
+        }
+      }
+    }
+  },
+
+  "definitions": {
+    "provenance": {
+      "type": "object",
+      "description": "откуда взято значение. Без этого блока значение считается непроверяемым и в текст заявки не попадает",
+      "required": ["source_id"],
+      "properties": {
+        "source_id": {"type": "string"},
+        "page": {"type": ["integer", "null"]},
+        "paragraph": {"type": ["string", "null"]},
+        "sheet": {"type": ["string", "null"]},
+        "cell": {"type": ["string", "null"]},
+        "sdf_field": {"type": ["string", "null"]},
+        "quote": {"type": ["string", "null"], "description": "дословный фрагмент источника"},
+        "extracted_by": {"enum": ["rule", "llm", "manual", "rdkit", "image_recognition"]}
+      }
+    }
+  }
+}

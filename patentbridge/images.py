@@ -1,0 +1,167 @@
+"""Excel structure images. A configured OCSR stack may read them. It does not replace an SDF graph."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from patentbridge.config import CSPE_DIR
+from patentbridge.sre import load_scaffold_library, recover
+
+OCSR_KEYS = ("molscribe_python", "molscribe_checkpoint", "decimer_python", "segmentation_python")
+
+
+def extract_structure_images(xlsx: Path, output_dir: Path) -> list[dict]:
+    if str(CSPE_DIR) not in sys.path:
+        sys.path.insert(0, str(CSPE_DIR))
+    from cspe.parsers.excel_image_parser import ExcelImageParser
+
+    records = ExcelImageParser(output_dir).parse(xlsx)
+    images = []
+    seen = set()
+    for record in records:
+        data = record.to_dict()
+        number = _number(data.get("original_compound_id"))
+        if number is None:
+            number = _number_from_row(xlsx, (data.get("metadata") or {}).get("excel_row"))
+        if number is None or number in seen:
+            continue
+        seen.add(number)
+        images.append(
+            {
+                "compound_number": number,
+                "path": data.get("image_path"),
+                "locator": data.get("source_location") or f"compound {number} image",
+                "recognition": "OCSR_NOT_CONFIGURED",
+                "unresolved": False,
+            }
+        )
+    return images
+
+
+def prepare_ocsr(path: Path, sdf_present: bool = True) -> dict | None:
+    """Return a CSPE config only when every interpreter and the checkpoint exist."""
+
+    if not path.is_file():
+        return None
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, dict):
+        return None
+    for key in OCSR_KEYS:
+        value = data.get(key)
+        if not value or not Path(value).is_file():
+            return None
+    prepared = dict(data)
+    if sdf_present:
+        prepared["accept_consensus"] = False
+    return prepared
+
+
+def annotate_images(images: list[dict], molecules: list[dict], cspe_dir: Path, approve_image: bool = False) -> list[dict]:
+    smiles = _smiles_by_number(molecules)
+    predictions = _predictions(cspe_dir)
+    annotated = []
+    for image in images:
+        number = image["compound_number"]
+        decision = decide_image(
+            smiles.get(number),
+            predictions.get(number),
+            approve_image=approve_image,
+            image_name=image.get("path"),
+        )
+        updated = dict(image)
+        updated.update(decision)
+        annotated.append(updated)
+    return annotated
+
+
+def decide_image(sdf_smiles: str | None, prediction: dict | None, approve_image: bool = False, image_name=None) -> dict:
+    prediction = prediction or {}
+    status = str(prediction.get("validation_status") or "").upper()
+    selected = prediction.get("predicted_smiles") or prediction.get("selected_smiles")
+    if not status and not selected:
+        return {"recognition": "OCSR_NOT_CONFIGURED", "unresolved": False, "review_required": False}
+
+    if sdf_smiles:
+        if status in {"VALID", "CONSENSUS"} and selected and _same(selected, sdf_smiles):
+            return {"recognition": "MATCHES_SDF", "unresolved": False, "review_required": False, "smiles": sdf_smiles}
+        recovered = None
+        if status in {"INVALID", "REVIEW_REQUIRED"} or not selected:
+            recovered = recover(image_name, {"validation_status": "INVALID", "predicted_smiles": selected}, load_scaffold_library())
+        return {
+            "recognition": "CONFLICT" if selected else "INVALID",
+            "unresolved": True,
+            "review_required": True,
+            "smiles": sdf_smiles,
+            "recovery": recovered,
+            "conflict": f"SDF kept; image prediction {selected or 'missing'}",
+        }
+
+    if status in {"INVALID", "REVIEW_REQUIRED"} or not selected:
+        recovered = recover(image_name, {"validation_status": "INVALID", "predicted_smiles": selected}, load_scaffold_library())
+        candidate = recovered.get("selected_smiles")
+        if approve_image and candidate:
+            return {"recognition": "RECOVERED", "unresolved": False, "review_required": False, "smiles": candidate, "recovery": recovered}
+        return {"recognition": "INVALID", "unresolved": True, "review_required": True, "smiles": None, "recovery": recovered}
+
+    if approve_image and selected:
+        return {"recognition": status, "unresolved": False, "review_required": False, "smiles": selected}
+    return {"recognition": status, "unresolved": True, "review_required": True, "smiles": None}
+
+
+def _predictions(cspe_dir: Path) -> dict[int, dict]:
+    path = Path(cspe_dir) / "ocsr_validation.json"
+    if not path.is_file():
+        return {}
+    found = {}
+    for row in json.loads(path.read_text(encoding="utf-8")):
+        record = row.get("record") or {}
+        number = _number(record.get("original_compound_id"))
+        if number is None:
+            continue
+        found[number] = row
+    return found
+
+
+def _smiles_by_number(molecules: list[dict]) -> dict[int, str]:
+    found = {}
+    for molecule in molecules:
+        for source in molecule.get("sources") or []:
+            props = ((source.get("metadata") or {}).get("original_properties") or {})
+            number = _number(props.get("Compound_No"))
+            if number is not None:
+                found[number] = molecule.get("canonical_smiles")
+    return found
+
+
+def _number(value) -> int | None:
+    if value in (None, ""):
+        return None
+    try:
+        return int(str(value).strip())
+    except ValueError:
+        return None
+
+
+def _number_from_row(xlsx: Path, excel_row) -> int | None:
+    if excel_row in (None, ""):
+        return None
+    import openpyxl
+
+    book = openpyxl.load_workbook(xlsx, read_only=True, data_only=True)
+    sheet = book.active
+    raw = sheet.cell(int(excel_row), 1).value
+    return _number(raw)
+
+
+def _same(left: str, right: str) -> bool:
+    from rdkit import Chem
+
+    def canonical(smiles: str) -> str | None:
+        molecule = Chem.MolFromSmiles(smiles)
+        if molecule is None:
+            return None
+        return Chem.MolToSmiles(molecule)
+
+    return canonical(left) is not None and canonical(left) == canonical(right)

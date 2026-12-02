@@ -1,0 +1,11 @@
+PASS: required files = 19
+PASS: JSON parsing and Draft 2020-12 schema checks
+PASS: self-contained Input/Output schema bindings match participant schemas exactly
+PASS: synthetic input, Markush handoff gates, evidence gate and output envelope
+PASS: immutable participant schema hashes
+PASS: behavior scenarios = 25
+PASS: pipeline steps = 12
+PASS: Prompt Builder smoke test (message construction only; no API call)
+LIMIT: static validation only; no LLM API calls or semantic quality test performed.
+
+PASS: USP1 input, planning messages, staged synthesis and invalid references.

@@ -1,0 +1,769 @@
+[
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:2",
+    "record_id": "58c5b379856f474faa361b64c5888a28",
+    "content": "{\"Compound ID\": \"POOL_0001\", \"SMILES\": \"CCc1cc2ncc(CN3C4CCC3CN(c3ccc(C(=O)NC)nc3)C4)cc2[nH]c1=O\", \"recovery_basis\": \"notebook cell 149 exact fragments POOL_0001\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0001",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 2,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0001"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:2/column:SMILES",
+    "record_id": "1093739a2c914ce0bec1c74a0480d8c4",
+    "content": "CCc1cc2ncc(CN3C4CCC3CN(c3ccc(C(=O)NC)nc3)C4)cc2[nH]c1=O",
+    "image_path": null,
+    "original_compound_id": "POOL_0001",
+    "metadata": {
+      "parent_record_id": "58c5b379856f474faa361b64c5888a28",
+      "sheet_name": "Sheet1",
+      "row_number": 2,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "CCc1cc2ncc(CN3C4CCC3CN(c3ccc(C(=O)NC)nc3)C4)cc2[nH]c1=O"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:2/column:recovery_basis",
+    "record_id": "5520b1b1580b42b3b71841ca542374c4",
+    "content": "notebook cell 149 exact fragments POOL_0001",
+    "image_path": null,
+    "original_compound_id": "POOL_0001",
+    "metadata": {
+      "parent_record_id": "58c5b379856f474faa361b64c5888a28",
+      "sheet_name": "Sheet1",
+      "row_number": 2,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 149 exact fragments POOL_0001"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:3",
+    "record_id": "17258f711ea048c1845dcc7e5b1154d4",
+    "content": "{\"Compound ID\": \"POOL_0002\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1\", \"recovery_basis\": \"notebook cell 122 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0002",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 3,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0002"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:3/column:SMILES",
+    "record_id": "412a71ca3dd345a0af0bfd4f28cb80f1",
+    "content": "COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1",
+    "image_path": null,
+    "original_compound_id": "POOL_0002",
+    "metadata": {
+      "parent_record_id": "17258f711ea048c1845dcc7e5b1154d4",
+      "sheet_name": "Sheet1",
+      "row_number": 3,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:3/column:recovery_basis",
+    "record_id": "3fb1a0e1ee6242cab1074978f1b106f3",
+    "content": "notebook cell 122 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0002",
+    "metadata": {
+      "parent_record_id": "17258f711ea048c1845dcc7e5b1154d4",
+      "sheet_name": "Sheet1",
+      "row_number": 3,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 122 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:4",
+    "record_id": "e5c70433287449768fed02a39fa00a95",
+    "content": "{\"Compound ID\": \"POOL_0003\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1\", \"recovery_basis\": \"notebook cell 141 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0003",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 4,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0003"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:4/column:SMILES",
+    "record_id": "465909a55f864a1a815e7d880ff4aee6",
+    "content": "COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+    "image_path": null,
+    "original_compound_id": "POOL_0003",
+    "metadata": {
+      "parent_record_id": "e5c70433287449768fed02a39fa00a95",
+      "sheet_name": "Sheet1",
+      "row_number": 4,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:4/column:recovery_basis",
+    "record_id": "a94fc7f17e7b41708966b7044ef81950",
+    "content": "notebook cell 141 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0003",
+    "metadata": {
+      "parent_record_id": "e5c70433287449768fed02a39fa00a95",
+      "sheet_name": "Sheet1",
+      "row_number": 4,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 141 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:5",
+    "record_id": "ede4659d64a149e0adffd3dc8cab5f56",
+    "content": "{\"Compound ID\": \"POOL_0004\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1\", \"recovery_basis\": \"notebook cell 141 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0004",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 5,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0004"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:5/column:SMILES",
+    "record_id": "8d9576bc72d04587af69caca47e3088a",
+    "content": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+    "image_path": null,
+    "original_compound_id": "POOL_0004",
+    "metadata": {
+      "parent_record_id": "ede4659d64a149e0adffd3dc8cab5f56",
+      "sheet_name": "Sheet1",
+      "row_number": 5,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:5/column:recovery_basis",
+    "record_id": "a085528a2a264835af6a6510ba421deb",
+    "content": "notebook cell 141 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0004",
+    "metadata": {
+      "parent_record_id": "ede4659d64a149e0adffd3dc8cab5f56",
+      "sheet_name": "Sheet1",
+      "row_number": 5,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 141 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:6",
+    "record_id": "0a8e4733c92843bea0efad53673fc909",
+    "content": "{\"Compound ID\": \"POOL_0005\", \"SMILES\": \"CCc1cc2ncc(CN3CCN(c4ccc(C(=O)NC)nc4)[C@H](C)C3)cc2[nH]c1=O\", \"recovery_basis\": \"notebook cell 149 exact fragments POOL_0005\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0005",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 6,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0005"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:6/column:SMILES",
+    "record_id": "ac9024bbc86b4d0b8ce43e330288f82e",
+    "content": "CCc1cc2ncc(CN3CCN(c4ccc(C(=O)NC)nc4)[C@H](C)C3)cc2[nH]c1=O",
+    "image_path": null,
+    "original_compound_id": "POOL_0005",
+    "metadata": {
+      "parent_record_id": "0a8e4733c92843bea0efad53673fc909",
+      "sheet_name": "Sheet1",
+      "row_number": 6,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "CCc1cc2ncc(CN3CCN(c4ccc(C(=O)NC)nc4)[C@H](C)C3)cc2[nH]c1=O"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:6/column:recovery_basis",
+    "record_id": "84c25160a1b9402799308862f82c5689",
+    "content": "notebook cell 149 exact fragments POOL_0005",
+    "image_path": null,
+    "original_compound_id": "POOL_0005",
+    "metadata": {
+      "parent_record_id": "0a8e4733c92843bea0efad53673fc909",
+      "sheet_name": "Sheet1",
+      "row_number": 6,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 149 exact fragments POOL_0005"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:7",
+    "record_id": "24ff8f32626143caa2abbb82f2e8a358",
+    "content": "{\"Compound ID\": \"POOL_0006\", \"SMILES\": \"CCc1cc2ncc(CN3CC4CN(c5ccc(C(=O)NC)nc5)CC4C3)cc2[nH]c1=O\", \"recovery_basis\": \"notebook cell 149 exact fragments POOL_0006\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0006",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 7,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0006"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:7/column:SMILES",
+    "record_id": "4c4b045f1a9b4874afc97971874588d4",
+    "content": "CCc1cc2ncc(CN3CC4CN(c5ccc(C(=O)NC)nc5)CC4C3)cc2[nH]c1=O",
+    "image_path": null,
+    "original_compound_id": "POOL_0006",
+    "metadata": {
+      "parent_record_id": "24ff8f32626143caa2abbb82f2e8a358",
+      "sheet_name": "Sheet1",
+      "row_number": 7,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "CCc1cc2ncc(CN3CC4CN(c5ccc(C(=O)NC)nc5)CC4C3)cc2[nH]c1=O"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:7/column:recovery_basis",
+    "record_id": "345465ac99314d578887531f9df942dd",
+    "content": "notebook cell 149 exact fragments POOL_0006",
+    "image_path": null,
+    "original_compound_id": "POOL_0006",
+    "metadata": {
+      "parent_record_id": "24ff8f32626143caa2abbb82f2e8a358",
+      "sheet_name": "Sheet1",
+      "row_number": 7,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 149 exact fragments POOL_0006"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:8",
+    "record_id": "7caf57f484ec4abb8567f28262155c2d",
+    "content": "{\"Compound ID\": \"POOL_0007\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1\", \"recovery_basis\": \"ISM mols (2).sdf record 13\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0007",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 8,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0007"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:8/column:SMILES",
+    "record_id": "2f87bac3ca144906b76be5abe8121b3b",
+    "content": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+    "image_path": null,
+    "original_compound_id": "POOL_0007",
+    "metadata": {
+      "parent_record_id": "7caf57f484ec4abb8567f28262155c2d",
+      "sheet_name": "Sheet1",
+      "row_number": 8,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:8/column:recovery_basis",
+    "record_id": "ab317433c4494e9ba130eb75fc6a2e56",
+    "content": "ISM mols (2).sdf record 13",
+    "image_path": null,
+    "original_compound_id": "POOL_0007",
+    "metadata": {
+      "parent_record_id": "7caf57f484ec4abb8567f28262155c2d",
+      "sheet_name": "Sheet1",
+      "row_number": 8,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "ISM mols (2).sdf record 13"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:9",
+    "record_id": "d8070bba9e124d858ad55ca294291a73",
+    "content": "{\"Compound ID\": \"POOL_0008\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1\", \"recovery_basis\": \"SDF record 1 matched XLSX compound ID 1 and notebook prefix\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0008",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 9,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0008"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:9/column:SMILES",
+    "record_id": "2289acfecb0e4af68d900a2ca19016b1",
+    "content": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+    "image_path": null,
+    "original_compound_id": "POOL_0008",
+    "metadata": {
+      "parent_record_id": "d8070bba9e124d858ad55ca294291a73",
+      "sheet_name": "Sheet1",
+      "row_number": 9,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:9/column:recovery_basis",
+    "record_id": "ae6c5de5d6234bb0b722e0d60a2a788a",
+    "content": "SDF record 1 matched XLSX compound ID 1 and notebook prefix",
+    "image_path": null,
+    "original_compound_id": "POOL_0008",
+    "metadata": {
+      "parent_record_id": "d8070bba9e124d858ad55ca294291a73",
+      "sheet_name": "Sheet1",
+      "row_number": 9,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "SDF record 1 matched XLSX compound ID 1 and notebook prefix"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:10",
+    "record_id": "9678dd6cfacb4aaa8c68bc14239306f0",
+    "content": "{\"Compound ID\": \"POOL_0011\", \"SMILES\": \"CCc1cc2ncc(CN3C[C@H]4C[C@@H]3CN4c3ccc(C(=O)NC)nc3)cc2[nH]c1=O\", \"recovery_basis\": \"notebook cell 149 exact fragments POOL_0011\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0011",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 10,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0011"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:10/column:SMILES",
+    "record_id": "24b0c85c77044ee6998108013d5c13a4",
+    "content": "CCc1cc2ncc(CN3C[C@H]4C[C@@H]3CN4c3ccc(C(=O)NC)nc3)cc2[nH]c1=O",
+    "image_path": null,
+    "original_compound_id": "POOL_0011",
+    "metadata": {
+      "parent_record_id": "9678dd6cfacb4aaa8c68bc14239306f0",
+      "sheet_name": "Sheet1",
+      "row_number": 10,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "CCc1cc2ncc(CN3C[C@H]4C[C@@H]3CN4c3ccc(C(=O)NC)nc3)cc2[nH]c1=O"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:10/column:recovery_basis",
+    "record_id": "f86995e9c65d405587ce8c7d61243163",
+    "content": "notebook cell 149 exact fragments POOL_0011",
+    "image_path": null,
+    "original_compound_id": "POOL_0011",
+    "metadata": {
+      "parent_record_id": "9678dd6cfacb4aaa8c68bc14239306f0",
+      "sheet_name": "Sheet1",
+      "row_number": 10,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 149 exact fragments POOL_0011"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:11",
+    "record_id": "39cf174e02504f6ea33dbe8ff682ae7c",
+    "content": "{\"Compound ID\": \"POOL_0012\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1\", \"recovery_basis\": \"notebook cell 122 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0012",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 11,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0012"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:11/column:SMILES",
+    "record_id": "ad8828f9adeb414982f83e17bd2fc581",
+    "content": "COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+    "image_path": null,
+    "original_compound_id": "POOL_0012",
+    "metadata": {
+      "parent_record_id": "39cf174e02504f6ea33dbe8ff682ae7c",
+      "sheet_name": "Sheet1",
+      "row_number": 11,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:11/column:recovery_basis",
+    "record_id": "88bcb124da6343ecb5cd92d8dad0eba5",
+    "content": "notebook cell 122 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0012",
+    "metadata": {
+      "parent_record_id": "39cf174e02504f6ea33dbe8ff682ae7c",
+      "sheet_name": "Sheet1",
+      "row_number": 11,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 122 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:12",
+    "record_id": "38624903e0fb4ea99839c0ae585e76e1",
+    "content": "{\"Compound ID\": \"POOL_0013\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1\", \"recovery_basis\": \"notebook cell 108 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0013",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 12,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0013"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:12/column:SMILES",
+    "record_id": "f31cce82e25a426d9212e01238dda3ff",
+    "content": "COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+    "image_path": null,
+    "original_compound_id": "POOL_0013",
+    "metadata": {
+      "parent_record_id": "38624903e0fb4ea99839c0ae585e76e1",
+      "sheet_name": "Sheet1",
+      "row_number": 12,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:12/column:recovery_basis",
+    "record_id": "f9c3cddc1a2f4a7f90be8bdfecc3d88b",
+    "content": "notebook cell 108 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0013",
+    "metadata": {
+      "parent_record_id": "38624903e0fb4ea99839c0ae585e76e1",
+      "sheet_name": "Sheet1",
+      "row_number": 12,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 108 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:13",
+    "record_id": "c8a552181a2b46308cfd6b173de9605d",
+    "content": "{\"Compound ID\": \"POOL_0014\", \"SMILES\": \"COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1\", \"recovery_basis\": \"notebook cell 126 metadata\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0014",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 13,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0014"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:13/column:SMILES",
+    "record_id": "e41e55dd4b6a460cad16bbf1df035a53",
+    "content": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1",
+    "image_path": null,
+    "original_compound_id": "POOL_0014",
+    "metadata": {
+      "parent_record_id": "c8a552181a2b46308cfd6b173de9605d",
+      "sheet_name": "Sheet1",
+      "row_number": 13,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:13/column:recovery_basis",
+    "record_id": "0f253eb181464a8d9a622a07e7cbec00",
+    "content": "notebook cell 126 metadata",
+    "image_path": null,
+    "original_compound_id": "POOL_0014",
+    "metadata": {
+      "parent_record_id": "c8a552181a2b46308cfd6b173de9605d",
+      "sheet_name": "Sheet1",
+      "row_number": 13,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 126 metadata"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "table_row",
+    "source_location": "sheet:Sheet1/row:14",
+    "record_id": "9df086a921d14973a6ffe75adcde10e5",
+    "content": "{\"Compound ID\": \"POOL_0015\", \"SMILES\": \"CCc1cc2ncc(CN3CCC(Nc4ccc(C(=O)NC)nc4)CC3)cc2[nH]c1=O\", \"recovery_basis\": \"notebook cell 149 exact fragments POOL_0015\"}",
+    "image_path": null,
+    "original_compound_id": "POOL_0015",
+    "metadata": {
+      "sheet_name": "Sheet1",
+      "row_number": 14,
+      "column_mapping": {
+        "Compound ID": "compound_id",
+        "SMILES": "smiles",
+        "recovery_basis": "unknown"
+      },
+      "candidate_compound_ids": [
+        "POOL_0015"
+      ],
+      "id_conflict": false
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "smiles",
+    "source_location": "sheet:Sheet1/row:14/column:SMILES",
+    "record_id": "6c68035331d844148c7dd76d415010d2",
+    "content": "CCc1cc2ncc(CN3CCC(Nc4ccc(C(=O)NC)nc4)CC3)cc2[nH]c1=O",
+    "image_path": null,
+    "original_compound_id": "POOL_0015",
+    "metadata": {
+      "parent_record_id": "9df086a921d14973a6ffe75adcde10e5",
+      "sheet_name": "Sheet1",
+      "row_number": 14,
+      "original_column": "SMILES",
+      "detected_field": "smiles",
+      "original_value": "CCc1cc2ncc(CN3CCC(Nc4ccc(C(=O)NC)nc4)CC3)cc2[nH]c1=O"
+    }
+  },
+  {
+    "source_file": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "source_format": "csv",
+    "content_type": "unknown_field",
+    "source_location": "sheet:Sheet1/row:14/column:recovery_basis",
+    "record_id": "58401f58311541d9adb4353b62d01e37",
+    "content": "notebook cell 149 exact fragments POOL_0015",
+    "image_path": null,
+    "original_compound_id": "POOL_0015",
+    "metadata": {
+      "parent_record_id": "9df086a921d14973a6ffe75adcde10e5",
+      "sheet_name": "Sheet1",
+      "row_number": 14,
+      "original_column": "recovery_basis",
+      "detected_field": "unknown",
+      "original_value": "notebook cell 149 exact fragments POOL_0015"
+    }
+  }
+]

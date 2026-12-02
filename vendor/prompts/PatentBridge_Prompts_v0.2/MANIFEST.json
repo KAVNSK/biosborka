@@ -1,0 +1,224 @@
+{
+  "pack_name": "PatentBridge Prompts",
+  "version": "0.2.0",
+  "owner": "Participant 5",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "generation_mode": "FULL",
+  "assistance_mode": "ASSISTED",
+  "primary_outputs": [
+    "PATENT_DRAFT",
+    "SCIENTIFIC_REVIEW"
+  ],
+  "participant_owned_schemas_unchanged": true,
+  "validation": {
+    "static_pack_validation": "PASS",
+    "input_contract_and_cross_references": "PASS on synthetic empty bundle",
+    "output_contract_and_claim_schema_binding": "PASS on minimal synthetic output",
+    "markush_handoff_gate_smoke_test": "PASS",
+    "evidence_gate_smoke_test": "PASS",
+    "prompt_builder_smoke_test": "PASS; no API call",
+    "behavior_scenarios_defined": 25,
+    "pipeline_steps": 12,
+    "llm_api_execution": "NOT_PERFORMED",
+    "usp1_real_dataset_execution": "NOT_PERFORMED",
+    "semantic_or_legal_quality_assessment": "NOT_PERFORMED"
+  },
+  "files": [
+    {
+      "path": "PatentBridge_Developer_Handoff_RU_v0.2.docx",
+      "size_bytes": 39958,
+      "sha256": "ac3e7cbb0a4d9689841c8b1d01b8a94312694566f54ccb0c978a98c0112d8fb1"
+    },
+    {
+      "path": "PatentBridge_Interface_Register_RU_v0.2.docx",
+      "size_bytes": 38679,
+      "sha256": "c15f7b3407e750add48754c0dd2615e96d06f93af657e00e8d95aceafc189294"
+    },
+    {
+      "path": "PatentBridge_Prompts_Summary_RU_v0.2.docx",
+      "size_bytes": 40735,
+      "sha256": "d51dfef14e9de99174cee112fe7b994a06cdb443d0a38ef3ee95f92654c094b4"
+    },
+    {
+      "path": "README.md",
+      "size_bytes": 2231,
+      "sha256": "b100d0bc8772d9c51826b834d8af5d7a9c5b7464d7e4ca10ab7bad0b1b8a5f6a"
+    },
+    {
+      "path": "docs/CHANGELOG_v0.2_RU.md",
+      "size_bytes": 1940,
+      "sha256": "9eb24854ecc9ae5b763dc4e28357883773a6323a802b667aff6ba4f80aea122e"
+    },
+    {
+      "path": "docs/DECISION_LOG_RU.md",
+      "size_bytes": 2643,
+      "sha256": "1e3fc88ed7740e630c8b1e1a7a11908f8d9fb972af5b2c28d7b6e4f6c4526d46"
+    },
+    {
+      "path": "docs/FILE_LEGEND_RU.md",
+      "size_bytes": 3767,
+      "sha256": "2c3fa620c61ed6e88a15745b9a6112d8f83f2fffed8ca01137aa448236de3143"
+    },
+    {
+      "path": "docs/IMPLEMENTATION_HANDOFF_RU.md",
+      "size_bytes": 5133,
+      "sha256": "65ccf7fdad007aa41e6be378696cf097153fb826e6b6a7118c41e32d53cd981c"
+    },
+    {
+      "path": "docs/INTERFACE_REGISTER_RU.md",
+      "size_bytes": 6132,
+      "sha256": "6785fe628feb8b1e53c02b32166ca17bcb572a145b6054652f1387fd56e8f50f"
+    },
+    {
+      "path": "docs/OPEN_INTERFACE_QUESTIONS_RU.md",
+      "size_bytes": 1993,
+      "sha256": "6d47eac18198bb45d171f91a082121006158d08a9883bba25880e3425e2c9039"
+    },
+    {
+      "path": "examples/planning_result_shape_example.json",
+      "size_bytes": 1392,
+      "sha256": "766408e259f87bb7e7890c5f7885928dfa897af64e900f675c80d3555a7065e1"
+    },
+    {
+      "path": "examples/sample_input_bundle_SYNTHETIC_v0.2.json",
+      "size_bytes": 1735,
+      "sha256": "92820119ab709af972e27aa7caf2d60c4f1079b16762826e1cabf09611a4955b"
+    },
+    {
+      "path": "pipeline/evidence_gate.py",
+      "size_bytes": 2716,
+      "sha256": "38ed552a76ac0bb8fbdd07ee8cfe7bb50ef6ab8d88313a91ec1e9372a3ef7bd7"
+    },
+    {
+      "path": "pipeline/generation_pipeline_v0.2.0.json",
+      "size_bytes": 5407,
+      "sha256": "8a88b3b46853e5decde1727afdcb8bfbf56f9db025e75c4f415e83ea780c7288"
+    },
+    {
+      "path": "pipeline/prompt_builder.py",
+      "size_bytes": 4856,
+      "sha256": "fa4b7a6b3201498c10f3cbc1cc3f880bd5fb8a746ac7a39eb17eeffe4c858d7b"
+    },
+    {
+      "path": "pipeline/validate_bundle.py",
+      "size_bytes": 6932,
+      "sha256": "adba3359f15bf7274ad8d348a8b8d3e6d7efba7d7073a34ad0fe3b58a3c8b6c9"
+    },
+    {
+      "path": "prompts/00_common_system.md",
+      "size_bytes": 15028,
+      "sha256": "b40cfcf42232878e31d6b9983a70b511129d73b7355ceb0c9e47d8bcbbca3e0c"
+    },
+    {
+      "path": "prompts/01_patent_planning.md",
+      "size_bytes": 4758,
+      "sha256": "3610973d936b5eede75dcc434c57477818a289218e117aed7fe2e74d4019bc14"
+    },
+    {
+      "path": "prompts/02_summary.md",
+      "size_bytes": 2989,
+      "sha256": "29c2ba674c0a5f8c1fed80647b183768f2b5d0635ddd7ba10f17db53c3589f9c"
+    },
+    {
+      "path": "prompts/03_detailed_description.md",
+      "size_bytes": 5646,
+      "sha256": "d7c2d9392fc631548cea71327d978a3a955121d7ff06ededc3ee5da940bb0fa5"
+    },
+    {
+      "path": "prompts/04_examples.md",
+      "size_bytes": 4459,
+      "sha256": "25cb0850a589c835d5029372aafaadd313b5b80a155fef77317d350cfa8df9fb"
+    },
+    {
+      "path": "prompts/05_claims.md",
+      "size_bytes": 8586,
+      "sha256": "922865edd90fc416db9e66e7f3e9b4b613d11f2a7b83e96870431f54b953e39c"
+    },
+    {
+      "path": "prompts/06_assertion_extraction.md",
+      "size_bytes": 1748,
+      "sha256": "ead8022b4c7443b1e8d2264a5edc3b01ecbc52b59fc258e7b1a899dc4c1806ab"
+    },
+    {
+      "path": "prompts/07_semantic_validation.md",
+      "size_bytes": 3398,
+      "sha256": "25d33b1e64edbe047dd9661ab035b41bac993ae78aefb0884804699bfe8110a1"
+    },
+    {
+      "path": "prompts/08_correction.md",
+      "size_bytes": 3438,
+      "sha256": "5f3650cd5ddd9079a6dabae7ffcffe709454ba8b42c8f8eeac3efde42caaf988"
+    },
+    {
+      "path": "requirements.txt",
+      "size_bytes": 40,
+      "sha256": "19bb9b8a35c4ae9b2fd2fda17100bcb9bef4ee6a8e9533543d349c324fa7a8af"
+    },
+    {
+      "path": "schemas/claim_schema_v0.2.0.json",
+      "size_bytes": 10174,
+      "sha256": "36aef2348706b65b32b8ca843965fcb4f47de85e47f117fc70fb50c0eaef05fb"
+    },
+    {
+      "path": "schemas/contract_binding_manifest.json",
+      "size_bytes": 2324,
+      "sha256": "d448f2b17d7d5fdc9438e9d8e811141f5328451f880810e70b17160d001536c3"
+    },
+    {
+      "path": "schemas/evidence_admissibility_policy_v0.2.json",
+      "size_bytes": 2533,
+      "sha256": "ed72462d655a95eeee52db72c0bed6717ed3a9f7ae17d0bc9fcc2bb711393d93"
+    },
+    {
+      "path": "schemas/prompt_input_contract_v0.2.0.json",
+      "size_bytes": 26620,
+      "sha256": "57adacfb38458456cda492fb25c47f3a64447ef17dade9937af19e483b174336"
+    },
+    {
+      "path": "schemas/prompt_output_schema_v0.2.0.json",
+      "size_bytes": 33720,
+      "sha256": "0351d55707fc5e69483701637c1139a9b639be8e352c42cd806e00b7fed2fc68"
+    },
+    {
+      "path": "schemas/regulatory_rules_ru_v0.3.json",
+      "size_bytes": 19733,
+      "sha256": "f938d70da7d956290cbd88054993af1ebaaf77fe7683506cd4b067eebfc3e2e3"
+    },
+    {
+      "path": "schemas/scientific_evidence_rules_v0.1.json",
+      "size_bytes": 3705,
+      "sha256": "5cdb48596cee6cb60435905694b0f9b1ddf996f35ad62c868fef3ea78669c708"
+    },
+    {
+      "path": "schemas/scientific_schema_v0.1.0.json",
+      "size_bytes": 11933,
+      "sha256": "f850da5e4ea0fce63dbb2925f6e84b90673815016998710a38c8489bd79c154b"
+    },
+    {
+      "path": "schemas/section_requirements_ru_v0.3.json",
+      "size_bytes": 2230,
+      "sha256": "a1eed9a6596a83cb625b7ac0aaf5d6117b3a35f130058b40e89aeaaeaa9d6a9d"
+    },
+    {
+      "path": "testing/TEST_REPORT_RU.md",
+      "size_bytes": 2496,
+      "sha256": "b51f8ec4cc26c66c6105503f7df18f9805d048c1114a01d5cd19c173c3ae074d"
+    },
+    {
+      "path": "testing/behavior_test_cases_v0.2.csv",
+      "size_bytes": 3022,
+      "sha256": "92a3e769539bc3412e3107ac5ab28f11867c1897bc582d13fa8f19d4bdf01902"
+    },
+    {
+      "path": "testing/messages_smoke_test_v0.2.json",
+      "size_bytes": 116363,
+      "sha256": "61d775dc6d272f85cc6ab6349d140762b2dc8c70e1efb2321477b074035e32b4"
+    },
+    {
+      "path": "testing/validate_pack.py",
+      "size_bytes": 6477,
+      "sha256": "e6ce8612a6035284530ce5fd98aac0fb5db8eaf824cb556c220ec0adb346e671"
+    }
+  ]
+}

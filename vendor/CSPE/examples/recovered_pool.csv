@@ -1,0 +1,14 @@
+Compound ID,SMILES,recovery_basis
+POOL_0001,CCc1cc2ncc(CN3C4CCC3CN(c3ccc(C(=O)NC)nc3)C4)cc2[nH]c1=O,notebook cell 149 exact fragments POOL_0001
+POOL_0002,COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1,notebook cell 122 metadata
+POOL_0003,COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1,notebook cell 141 metadata
+POOL_0004,COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1,notebook cell 141 metadata
+POOL_0005,CCc1cc2ncc(CN3CCN(c4ccc(C(=O)NC)nc4)[C@H](C)C3)cc2[nH]c1=O,notebook cell 149 exact fragments POOL_0005
+POOL_0006,CCc1cc2ncc(CN3CC4CN(c5ccc(C(=O)NC)nc5)CC4C3)cc2[nH]c1=O,notebook cell 149 exact fragments POOL_0006
+POOL_0007,COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1,ISM mols (2).sdf record 13
+POOL_0008,COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1,SDF record 1 matched XLSX compound ID 1 and notebook prefix
+POOL_0011,CCc1cc2ncc(CN3C[C@H]4C[C@@H]3CN4c3ccc(C(=O)NC)nc3)cc2[nH]c1=O,notebook cell 149 exact fragments POOL_0011
+POOL_0012,COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1,notebook cell 122 metadata
+POOL_0013,COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1,notebook cell 108 metadata
+POOL_0014,COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1,notebook cell 126 metadata
+POOL_0015,CCc1cc2ncc(CN3CCC(Nc4ccc(C(=O)NC)nc4)CC3)cc2[nH]c1=O,notebook cell 149 exact fragments POOL_0015

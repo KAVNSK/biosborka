@@ -1,0 +1,1435 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://patentbridge.local/schemas/prompt_output_schema_v0.2.0.json",
+  "title": "PatentBridge Prompt Output Schema v0.2.0",
+  "type": "object",
+  "required": [
+    "project_id",
+    "generation_id",
+    "jurisdiction",
+    "language",
+    "task_name",
+    "prompt_pack_version",
+    "generation_status",
+    "patent_draft",
+    "scientific_review",
+    "claims_sidecar",
+    "assertion_register",
+    "planning_result",
+    "correction_result",
+    "validation_summary",
+    "retry_state",
+    "run_metadata"
+  ],
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "const": "RU"
+    },
+    "language": {
+      "const": "ru"
+    },
+    "task_name": {
+      "enum": [
+        "planning",
+        "summary",
+        "detailed_description",
+        "examples",
+        "claims",
+        "assertion_extraction",
+        "semantic_validation",
+        "correction",
+        "release"
+      ]
+    },
+    "prompt_pack_version": {
+      "const": "0.2.0"
+    },
+    "generation_status": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "BLOCKED"
+      ]
+    },
+    "patent_draft": {
+      "$ref": "#/$defs/patentDraft"
+    },
+    "scientific_review": {
+      "$ref": "#/$defs/scientificReview"
+    },
+    "claims_sidecar": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/claimSidecarSchema"
+        }
+      ]
+    },
+    "assertion_register": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      }
+    },
+    "planning_result": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/planningResult"
+        }
+      ]
+    },
+    "correction_result": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/correctionResult"
+        }
+      ]
+    },
+    "validation_summary": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/validationSummary"
+        }
+      ]
+    },
+    "retry_state": {
+      "$ref": "#/$defs/retryState"
+    },
+    "run_metadata": {
+      "$ref": "#/$defs/runMetadata"
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "section": {
+      "type": "object",
+      "required": [
+        "status",
+        "content",
+        "paragraphs",
+        "limitations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "READY",
+            "PARTIAL",
+            "BLOCKED",
+            "NOT_GENERATED"
+          ]
+        },
+        "content": {
+          "type": "string"
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "paragraph_id",
+              "text",
+              "assertion_ids"
+            ],
+            "properties": {
+              "paragraph_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "text": {
+                "type": "string"
+              },
+              "assertion_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "patentDraft": {
+      "type": "object",
+      "required": [
+        "document_id",
+        "sections",
+        "export_readiness"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sections": {
+          "type": "object",
+          "required": [
+            "SUMMARY",
+            "DETAILED_DESCRIPTION",
+            "EXAMPLES",
+            "CLAIMS"
+          ],
+          "properties": {
+            "SUMMARY": {
+              "$ref": "#/$defs/section"
+            },
+            "DETAILED_DESCRIPTION": {
+              "$ref": "#/$defs/section"
+            },
+            "EXAMPLES": {
+              "$ref": "#/$defs/section"
+            },
+            "CLAIMS": {
+              "$ref": "#/$defs/section"
+            }
+          },
+          "additionalProperties": false
+        },
+        "export_readiness": {
+          "enum": [
+            "READY_FOR_VALIDATION",
+            "NOT_READY",
+            "NOT_ASSESSED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "issue_id",
+        "severity",
+        "status",
+        "description",
+        "required_action",
+        "related_assertion_ids",
+        "evidence_ids",
+        "source_locators",
+        "trigger_condition"
+      ],
+      "properties": {
+        "issue_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARN",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "status": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "WAITING_FOR_INPUT",
+            "DEFERRED"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related_assertion_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_locators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trigger_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "responsible_role": {
+          "enum": [
+            "RESEARCHER",
+            "PARTICIPANT_1",
+            "PARTICIPANT_3",
+            "PARTICIPANT_4",
+            "PATENT_EXPERT",
+            "DEVELOPER",
+            "USER",
+            "UNASSIGNED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "researcherQuestion": {
+      "type": "object",
+      "required": [
+        "question_id",
+        "question",
+        "why_needed",
+        "related_ids",
+        "priority",
+        "suggested_owner"
+      ],
+      "properties": {
+        "question_id": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "why_needed": {
+          "type": "string"
+        },
+        "related_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "priority": {
+          "enum": [
+            "CRITICAL",
+            "HIGH",
+            "NORMAL",
+            "LOW"
+          ]
+        },
+        "suggested_owner": {
+          "enum": [
+            "RESEARCHER",
+            "PARTICIPANT_1",
+            "PARTICIPANT_3",
+            "PARTICIPANT_4",
+            "PATENT_EXPERT",
+            "DEVELOPER",
+            "USER",
+            "UNASSIGNED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "evidenceMap": {
+      "type": "object",
+      "required": [
+        "assertion_id",
+        "section",
+        "paragraph_id",
+        "evidence_ids",
+        "source_locators",
+        "epistemic_type",
+        "support_status"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string"
+        },
+        "section": {
+          "enum": [
+            "SUMMARY",
+            "DETAILED_DESCRIPTION",
+            "EXAMPLES",
+            "CLAIMS"
+          ]
+        },
+        "paragraph_id": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_locators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "epistemic_type": {
+          "enum": [
+            "DIRECT",
+            "DERIVED",
+            "INTERPRETATION",
+            "HYPOTHESIS",
+            "UNKNOWN"
+          ]
+        },
+        "support_status": {
+          "enum": [
+            "SUPPORTED",
+            "PARTIAL",
+            "UNSUPPORTED",
+            "NOT_ASSESSED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scientificReview": {
+      "type": "object",
+      "required": [
+        "document_id",
+        "review_status",
+        "summary",
+        "issues",
+        "evidence_map",
+        "researcher_questions"
+      ],
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "review_status": {
+          "enum": [
+            "CLEAR",
+            "WARNINGS",
+            "REVIEW_REQUIRED",
+            "BLOCKED"
+          ]
+        },
+        "summary": {
+          "type": "string"
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/issue"
+          }
+        },
+        "evidence_map": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidenceMap"
+          }
+        },
+        "researcher_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/researcherQuestion"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "assertion": {
+      "type": "object",
+      "required": [
+        "assertion_id",
+        "section",
+        "paragraph_id",
+        "text",
+        "assertion_type",
+        "epistemic_type",
+        "compound_id",
+        "record_id",
+        "assay_id",
+        "synthesis_id",
+        "evidence_ids",
+        "source_locators",
+        "decision",
+        "reason"
+      ],
+      "properties": {
+        "assertion_id": {
+          "type": "string"
+        },
+        "section": {
+          "enum": [
+            "SUMMARY",
+            "DETAILED_DESCRIPTION",
+            "EXAMPLES",
+            "CLAIMS"
+          ]
+        },
+        "paragraph_id": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "assertion_type": {
+          "enum": [
+            "STRUCTURE",
+            "NUMERIC_ACTIVITY",
+            "SYNTHESIS_PERFORMED",
+            "YIELD",
+            "FAMILY_ACTIVITY",
+            "PROTOCOL",
+            "CHARACTERIZATION",
+            "MEDICAL_USE",
+            "TECHNICAL_RESULT",
+            "COMPOSITION",
+            "PROCESS",
+            "OTHER"
+          ]
+        },
+        "epistemic_type": {
+          "enum": [
+            "DIRECT",
+            "DERIVED",
+            "INTERPRETATION",
+            "HYPOTHESIS",
+            "UNKNOWN"
+          ]
+        },
+        "compound_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "record_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "assay_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "synthesis_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_locators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "decision": {
+          "enum": [
+            "ALLOW",
+            "WARN",
+            "REVIEW",
+            "BLOCK",
+            "NOT_CHECKED"
+          ]
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "planningResult": {
+      "type": "object",
+      "required": [
+        "input_integrity",
+        "selected_markush_status",
+        "section_readiness",
+        "fact_inventory",
+        "unresolved_links",
+        "critical_gaps",
+        "noncritical_gaps",
+        "generation_order",
+        "researcher_questions",
+        "validation_plan"
+      ],
+      "properties": {
+        "input_integrity": {
+          "enum": [
+            "VALID",
+            "INCOMPLETE",
+            "INVALID"
+          ]
+        },
+        "selected_markush_status": {
+          "enum": [
+            "SELECTED_APPROVED",
+            "NOT_SELECTED",
+            "NOT_APPROVED",
+            "NOT_FOUND",
+            "HANDOFF_MISMATCH",
+            "INCOMPLETE_HANDOFF"
+          ]
+        },
+        "section_readiness": {
+          "type": "object",
+          "required": [
+            "SUMMARY",
+            "DETAILED_DESCRIPTION",
+            "EXAMPLES",
+            "CLAIMS"
+          ],
+          "properties": {
+            "SUMMARY": {
+              "enum": [
+                "READY",
+                "PARTIAL",
+                "BLOCKED"
+              ]
+            },
+            "DETAILED_DESCRIPTION": {
+              "enum": [
+                "READY",
+                "PARTIAL",
+                "BLOCKED"
+              ]
+            },
+            "EXAMPLES": {
+              "enum": [
+                "READY",
+                "PARTIAL",
+                "BLOCKED"
+              ]
+            },
+            "CLAIMS": {
+              "enum": [
+                "READY",
+                "PARTIAL",
+                "BLOCKED"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "fact_inventory": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "count",
+              "record_ids",
+              "notes"
+            ],
+            "properties": {
+              "category": {
+                "type": "string"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "record_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "unresolved_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "record_type",
+              "source_id",
+              "locator",
+              "candidate_entity_ids",
+              "status",
+              "question"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "record_type": {
+                "type": "string"
+              },
+              "source_id": {
+                "type": "string"
+              },
+              "locator": {
+                "type": "string"
+              },
+              "candidate_entity_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "status": {
+                "enum": [
+                  "UNRESOLVED",
+                  "AMBIGUOUS",
+                  "CONFLICTING"
+                ]
+              },
+              "question": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "critical_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "noncritical_gaps": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "generation_order": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "DETAILED_DESCRIPTION",
+              "EXAMPLES",
+              "SUMMARY",
+              "CLAIMS",
+              "ASSERTION_EXTRACTION",
+              "DETERMINISTIC_VALIDATION",
+              "SEMANTIC_VALIDATION",
+              "CORRECTION",
+              "RELEASE_GATE"
+            ]
+          }
+        },
+        "researcher_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/researcherQuestion"
+          }
+        },
+        "validation_plan": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "correctionResult": {
+      "type": "object",
+      "required": [
+        "status",
+        "changed_spans",
+        "unchanged_spans",
+        "issues_remaining",
+        "new_questions",
+        "requires_revalidation"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "CORRECTED",
+            "PARTIAL",
+            "NO_SAFE_CORRECTION",
+            "REVIEW_REQUIRED"
+          ]
+        },
+        "changed_spans": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "paragraph_id",
+              "old_text",
+              "new_text",
+              "related_assertion_ids"
+            ],
+            "properties": {
+              "paragraph_id": {
+                "type": "string"
+              },
+              "old_text": {
+                "type": "string"
+              },
+              "new_text": {
+                "type": "string"
+              },
+              "related_assertion_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        "unchanged_spans": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "issues_remaining": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "new_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/researcherQuestion"
+          }
+        },
+        "requires_revalidation": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "validationSummary": {
+      "type": "object",
+      "required": [
+        "semantic_review_status",
+        "deterministic_validation_status",
+        "expert_attestation_status",
+        "release_recommendation",
+        "notes"
+      ],
+      "properties": {
+        "semantic_review_status": {
+          "enum": [
+            "NOT_RUN",
+            "ALLOW",
+            "WARN",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "deterministic_validation_status": {
+          "enum": [
+            "NOT_RUN",
+            "PASS",
+            "WARN",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "expert_attestation_status": {
+          "enum": [
+            "NOT_REQUIRED",
+            "NOT_RECEIVED",
+            "PENDING",
+            "RECEIVED"
+          ]
+        },
+        "release_recommendation": {
+          "enum": [
+            "ALLOW",
+            "WARN",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "retryState": {
+      "type": "object",
+      "required": [
+        "attempts_used",
+        "max_attempts",
+        "state",
+        "retry_after",
+        "trigger_condition"
+      ],
+      "properties": {
+        "attempts_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "state": {
+          "enum": [
+            "IDLE",
+            "CORRECTION_PENDING",
+            "WAITING_FOR_INPUT",
+            "RETRY_SCHEDULED",
+            "EXHAUSTED",
+            "CLOSED"
+          ]
+        },
+        "retry_after": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trigger_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "runMetadata": {
+      "type": "object",
+      "required": [
+        "prompt_pack_version",
+        "input_snapshot_id",
+        "input_snapshot_hash",
+        "model_provider",
+        "model_name",
+        "temperature",
+        "created_at"
+      ],
+      "properties": {
+        "prompt_pack_version": {
+          "const": "0.2.0"
+        },
+        "input_snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_snapshot_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "temperature": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "claimSidecarSchema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": "0.2.0"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "jurisdiction": {
+          "const": "RU"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "markush_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mode": {
+                "enum": [
+                  "FINITE_INDEPENDENT",
+                  "EXTERNAL"
+                ]
+              },
+              "variables": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "markush_id",
+              "mode",
+              "variables",
+              "evidence_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "type": {
+                "enum": [
+                  "COMPOUND_GENUS",
+                  "COMPOUND_SUBGENUS",
+                  "COMPOUND_SPECIFIC",
+                  "COMPOSITION",
+                  "BIOLOGICAL_USE",
+                  "THERAPEUTIC_USE",
+                  "PROCESS"
+                ]
+              },
+              "parent_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "markush_id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "restrictions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "operation": {
+                      "enum": [
+                        "RESTRICT_VARIABLE",
+                        "FIX_VARIABLE",
+                        "RESTRICT_COMBINATION",
+                        "SELECT_DISCLOSED_SUBFORMULA",
+                        "SELECT_COMPOUNDS"
+                      ]
+                    },
+                    "variable": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "allowed_values": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "operation",
+                    "variable",
+                    "allowed_values"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "feature_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "compound_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "formula_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "constraint_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "subset_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "nonempty_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "cross_section_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "text_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "external_check_evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "dependency_mode": {
+                "enum": [
+                  "NONE",
+                  "SINGLE",
+                  "ALTERNATIVE"
+                ]
+              },
+              "reference_claim_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "legal_form_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "unity_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "number",
+              "type",
+              "parent_ids",
+              "markush_id",
+              "text",
+              "restrictions",
+              "feature_ids",
+              "compound_ids",
+              "formula_check",
+              "constraint_check",
+              "subset_check",
+              "nonempty_check",
+              "cross_section_check",
+              "text_check",
+              "external_check_evidence_ids"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "claim_features": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "claim_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "enum": [
+                  "STRUCTURE",
+                  "DISCLOSURE",
+                  "BIOLOGICAL_FACT",
+                  "THERAPEUTIC_PROPOSAL",
+                  "COMPOSITION",
+                  "PROCESS"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "assertion_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "disclosure_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "semantic_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "scope_review": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "synthesis_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "medical_disclosure_evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "medical_disclosure_check": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              },
+              "reviewer": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "claim_id",
+              "type",
+              "text",
+              "evidence_ids",
+              "assertion_ids",
+              "disclosure_check",
+              "semantic_check",
+              "scope_review"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scope_extensions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "markush_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "support": {
+                "enum": [
+                  "DIRECT_SUPPORT",
+                  "DISCLOSED",
+                  "INFERRED",
+                  "UNSUPPORTED"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              },
+              "review": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN",
+                  "N/A"
+                ]
+              }
+            },
+            "required": [
+              "id",
+              "markush_id",
+              "description",
+              "support",
+              "evidence_ids",
+              "review"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "language": {
+          "const": "ru"
+        }
+      },
+      "required": [
+        "version",
+        "project_id",
+        "jurisdiction",
+        "models",
+        "claims",
+        "claim_features",
+        "scope_extensions",
+        "language"
+      ],
+      "additionalProperties": false,
+      "$id": "https://patentbridge.local/schemas/claim_schema_v0.2.0.json"
+    }
+  }
+}

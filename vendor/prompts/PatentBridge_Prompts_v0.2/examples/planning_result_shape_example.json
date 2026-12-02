@@ -1,0 +1,49 @@
+{
+  "input_integrity": "VALID",
+  "selected_markush_status": "NOT_SELECTED",
+  "section_readiness": {
+    "SUMMARY": "PARTIAL",
+    "DETAILED_DESCRIPTION": "PARTIAL",
+    "EXAMPLES": "PARTIAL",
+    "CLAIMS": "BLOCKED"
+  },
+  "fact_inventory": [
+    {
+      "category": "compounds",
+      "count": 0,
+      "record_ids": [],
+      "notes": "Пустой синтетический smoke-test пакет."
+    }
+  ],
+  "unresolved_links": [],
+  "critical_gaps": [
+    "Не выбран и не утверждён Markush."
+  ],
+  "noncritical_gaps": [],
+  "generation_order": [
+    "DETAILED_DESCRIPTION",
+    "EXAMPLES",
+    "SUMMARY",
+    "CLAIMS",
+    "ASSERTION_EXTRACTION",
+    "DETERMINISTIC_VALIDATION",
+    "SEMANTIC_VALIDATION",
+    "CORRECTION",
+    "RELEASE_GATE"
+  ],
+  "researcher_questions": [
+    {
+      "question_id": "Q-001",
+      "question": "Какой утверждённый Markush выбран для генерации?",
+      "why_needed": "Claims не может быть сформирован без явного выбора и утверждения Markush.",
+      "related_ids": [],
+      "priority": "CRITICAL",
+      "suggested_owner": "USER"
+    }
+  ],
+  "validation_plan": [
+    "Проверить входную JSON Schema.",
+    "Проверить cross-references.",
+    "Не запускать Claims до утверждения Markush."
+  ]
+}

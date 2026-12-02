@@ -1,0 +1,30 @@
+[
+  {
+    "cluster_id": "CLUSTER_001",
+    "molecule_count": 8,
+    "mcs_smarts": "[#6&!R]-&!@[#8&!R]-&!@[#6]1:&@[#7]:&@[#6]:&@[#7]:&@[#6](:&@[#6]:&@1-&!@[#6&R])-&!@[#6]1-&@[#6]-&@[#6]-&@1",
+    "mcs_atoms": 12,
+    "mcs_bonds": 13,
+    "timeout_reached": false,
+    "matched_molecules": 8,
+    "substructure_coverage": 1.0,
+    "mean_core_fraction": 0.3180326075062917,
+    "min_core_fraction": 0.3076923076923077,
+    "min_molecule_atoms": 37,
+    "max_molecule_atoms": 39
+  },
+  {
+    "cluster_id": "CLUSTER_002",
+    "molecule_count": 5,
+    "mcs_smarts": "[#6&!R]-&!@[#6&!R]-&!@[#6]1:&@[#6]:&@[#6]2:&@[#7]:&@[#6]:&@[#6](:&@[#6]:&@[#6]:&@2:&@[#7]:&@[#6]:&@1=&!@[#8&!R])-&!@[#6&!R]-&!@[#7&R]",
+    "mcs_atoms": 15,
+    "mcs_bonds": 16,
+    "timeout_reached": false,
+    "matched_molecules": 5,
+    "substructure_coverage": 1.0,
+    "mean_core_fraction": 0.4778225806451613,
+    "min_core_fraction": 0.46875,
+    "min_molecule_atoms": 31,
+    "max_molecule_atoms": 32
+  }
+]

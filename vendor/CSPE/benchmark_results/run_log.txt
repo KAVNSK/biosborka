@@ -1,0 +1,19 @@
+[05:44:53] WARNING: Omitted undefined stereo
+
+[05:44:53] WARNING: Omitted undefined stereo
+
+[05:44:54] Incomplete atom labelling, cannot make bond
+[05:44:54] Incomplete atom labelling, cannot make bond
+[05:44:54] Incomplete atom labelling, cannot make bond
+{
+  "schema_version": "1.0",
+  "rdkit_version": "2025.09.4",
+  "threshold": 0.5,
+  "molecule_count": 13,
+  "cluster_count": 2,
+  "selected_models": 2,
+  "unresolved_records": 0,
+  "unresolved_clusters": [],
+  "scope": "Conservative observed graphs only; no activity or legal claim inference",
+  "status": "COMPLETE"
+}

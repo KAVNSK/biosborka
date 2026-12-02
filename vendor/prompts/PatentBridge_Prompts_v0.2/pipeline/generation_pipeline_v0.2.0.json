@@ -1,0 +1,151 @@
+{
+  "version": "0.2.0",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "generation_mode": "FULL",
+  "assistance_mode": "ASSISTED",
+  "outputs": [
+    "PATENT_DRAFT",
+    "SCIENTIFIC_REVIEW",
+    "CLAIMS_SIDECAR_WHEN_APPLICABLE",
+    "ASSERTION_REGISTER"
+  ],
+  "contract_versions": {
+    "input": "prompt_input_contract_v0.2.0.json",
+    "output": "prompt_output_schema_v0.2.0.json",
+    "scientific_data": "scientific_schema_v0.1.0.json (participant-owned, unchanged)",
+    "claims_sidecar": "claim_schema_v0.2.0.json (participant-owned, unchanged)"
+  },
+  "steps": [
+    {
+      "step": 0,
+      "task": "input_schema_validation",
+      "prompt": null,
+      "owner": "APPLICATION",
+      "description": "Validate input JSON against Prompt Input Contract and Scientific Data Schema; fail closed on schema errors."
+    },
+    {
+      "step": 1,
+      "task": "cross_reference_and_evidence_gate",
+      "prompt": null,
+      "owner": "APPLICATION",
+      "description": "Validate IDs, source/evidence links, selected Markush handoff and Evidence admissibility. LLM must not repair broken references."
+    },
+    {
+      "step": 2,
+      "task": "patent_planning",
+      "prompt": "prompts/01_patent_planning.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Inventory, section readiness, gaps, questions and generation order; no patent text."
+    },
+    {
+      "step": 3,
+      "task": "detailed_description",
+      "prompt": "prompts/03_detailed_description.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Draft supported detailed disclosure; Markush comes only from approved handoff."
+    },
+    {
+      "step": 4,
+      "task": "examples",
+      "prompt": "prompts/04_examples.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Generate separate synthesis, characterization and biological examples."
+    },
+    {
+      "step": 5,
+      "task": "summary",
+      "prompt": "prompts/02_summary.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Generate concise summary after description/examples."
+    },
+    {
+      "step": 6,
+      "task": "claims",
+      "prompt": "prompts/05_claims.md",
+      "owner": "LLM_ASSISTED_WITH_HARD_GATE",
+      "description": "Generate candidate claims and sidecar only after Markush and disclosure preconditions."
+    },
+    {
+      "step": 7,
+      "task": "assertion_extraction",
+      "prompt": "prompts/06_assertion_extraction.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Extract atomic assertions with local assertion IDs."
+    },
+    {
+      "step": 8,
+      "task": "deterministic_validation",
+      "prompt": null,
+      "owner": "APPLICATION_AND_PARTICIPANT_4",
+      "description": "JSON Schema, cross-reference, numeric/unit, Markush subset, dependency graph and document snapshot checks."
+    },
+    {
+      "step": 9,
+      "task": "semantic_validation",
+      "prompt": "prompts/07_semantic_validation.md",
+      "owner": "LLM_ASSISTED",
+      "description": "Meaning-level evidence review; cannot issue trusted PASS or expert attestation."
+    },
+    {
+      "step": 10,
+      "task": "correction",
+      "prompt": "prompts/08_correction.md",
+      "owner": "CONDITIONAL",
+      "description": "Local safe corrections only; all affected checks rerun."
+    },
+    {
+      "step": 11,
+      "task": "release_gate",
+      "prompt": null,
+      "owner": "APPLICATION_AND_HUMAN_REVIEW",
+      "description": "Export synchronized Patent Draft and Scientific Review only from same generation/snapshot; claims remain draft until required reviews."
+    }
+  ],
+  "dependencies": {
+    "claims_requires": [
+      "selected_markush_id",
+      "markush_handoff.selected_by_user=true",
+      "markush_handoff.approval=APPROVED",
+      "matching scientific_data.markush approval=APPROVED",
+      "detailed_description not BLOCKED",
+      "examples or documented gap"
+    ],
+    "examples_requires": [
+      "project Evidence",
+      "explicit compound-synthesis/assay linkage for compound-specific statements"
+    ],
+    "release_requires": [
+      "input schema valid",
+      "cross references valid",
+      "deterministic validation current for text snapshot",
+      "semantic review completed",
+      "same generation_id and input_snapshot_id for paired documents",
+      "trusted expert attestations when required"
+    ]
+  },
+  "retry_policy": {
+    "recommended_max_correction_attempts": 2,
+    "max_attempts_source": "run_policy.max_correction_attempts",
+    "retry_after_source": "application/user only; LLM must not invent timestamp or schedule",
+    "retry_only_if": [
+      "new evidence",
+      "researcher response",
+      "source update",
+      "trusted reviewer response",
+      "validator/model version change"
+    ],
+    "never_retry_automatically": [
+      "critical BLOCK without changed input",
+      "missing evidence with no expected update",
+      "unresolved scientific contradiction",
+      "same failed generation with identical snapshot"
+    ]
+  },
+  "release_rules": {
+    "BLOCK": "Do not export affected unsupported assertions/claims. Whole document may remain PARTIAL if independent supported sections exist.",
+    "REVIEW": "Do not release disputed assertion/claim as a fact until resolved.",
+    "WARN": "May proceed only with limitation visible in Scientific Review and no unsupported factual wording.",
+    "ALLOW": "Means checks in scope passed; not a legal opinion or filing approval."
+  }
+}

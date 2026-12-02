@@ -1,0 +1,93 @@
+"""One run function used by the CLI and the API."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from patentbridge.bundle import build_bundle, discover_inputs, validate_with_role5
+from patentbridge.config import ROOT, Settings, default_scheme
+from patentbridge.cspe_runner import run_cspe
+from patentbridge.docx_export import write_docx
+from patentbridge.draft import numbers_outside_bundle, write_draft
+from patentbridge.images import annotate_images, extract_structure_images, prepare_ocsr
+from patentbridge.prior_art import load_cards
+from patentbridge.providers import build_provider
+
+
+def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> dict:
+    settings = settings or Settings()
+    input_dir = Path(input_dir)
+    output_dir = Path(output_dir)
+    output_dir.mkdir(parents=True, exist_ok=True)
+    sources = discover_inputs(input_dir)
+    cspe_dir = output_dir / "cspe"
+    ocsr = prepare_ocsr(ROOT / "ocsr.json", sdf_present=True)
+    cspe = run_cspe(
+        sources["sdf"],
+        cspe_dir,
+        ocsr=ocsr,
+        companion_files=[sources["xlsx"]] if ocsr else None,
+    )
+    images = annotate_images(
+        extract_structure_images(sources["xlsx"], output_dir / "structure_images"),
+        cspe["molecules"],
+        cspe_dir,
+        approve_image=settings.approve_image,
+    )
+    provider = build_provider(settings.provider, settings.resolved_key(), settings.model, settings.temperature)
+    built = build_bundle(
+        cspe,
+        sources,
+        settings,
+        scheme=default_scheme(),
+        provider=provider if settings.resolved_key() else None,
+        image_records=images,
+    )
+    errors = validate_with_role5(built["bundle"])
+    text_provider = provider if settings.resolved_key() else None
+    cards = load_cards()
+    draft = write_draft(built["bundle"], settings.language, built["markush_slots"], provider=text_provider, cards=cards)
+    draft_text = "\n".join(
+        draft[key] for key in ("technical_field", "background", "summary", "detailed_description", "examples", "claims")
+    )
+    card_text = [f"{card['patent_id']}, {card['locator']}: {card['quote']}" for card in cards]
+    unknown_numbers = numbers_outside_bundle(draft_text, built["bundle"], card_text)
+    write_docx(
+        output_dir / "application.docx",
+        draft,
+        built["bundle"],
+        built["markush_slots"],
+        output_dir / "figures",
+        cspe_dir=cspe_dir,
+    )
+    (output_dir / "bundle.json").write_text(json.dumps(built["bundle"], ensure_ascii=False, indent=2), encoding="utf-8")
+    (output_dir / "findings.json").write_text(json.dumps(built["findings"], ensure_ascii=False, indent=2), encoding="utf-8")
+    (output_dir / "markush_slots.json").write_text(json.dumps(built["markush_slots"], ensure_ascii=False, indent=2), encoding="utf-8")
+    (output_dir / "draft.json").write_text(json.dumps(draft, ensure_ascii=False, indent=2), encoding="utf-8")
+    report = {
+        "status": "ok" if not errors and not unknown_numbers else "failed",
+        "compounds": len(built["bundle"]["scientific_data"]["compounds"]),
+        "cspe_status": cspe["report"].get("status"),
+        "selected_markush_models": cspe["report"].get("selected_models"),
+        "markush_slots": {item["slot"]: item["status"] for item in built["markush_slots"]},
+        "validation_errors": errors,
+        "unknown_numbers": unknown_numbers,
+        "claims_status": draft["claims_status"],
+        "language": draft["language"],
+        "provider": provider.name,
+        "model": settings.model,
+        "draft_polished": bool(draft.get("polished")),
+        "model_procedures": built.get("model_procedures", []),
+        "provider_errors": list(getattr(provider, "errors", [])),
+        "ocsr": "configured" if ocsr else "OCSR_NOT_CONFIGURED",
+        "images": len(images),
+        "balanced_breadth_gain": next(item["breadth_gain"] for item in built["markush_slots"] if item["slot"] == "balanced"),
+        "outputs": {
+            "bundle": str(output_dir / "bundle.json"),
+            "docx": str(output_dir / "application.docx"),
+            "findings": str(output_dir / "findings.json"),
+        },
+    }
+    (output_dir / "run_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
+    return report

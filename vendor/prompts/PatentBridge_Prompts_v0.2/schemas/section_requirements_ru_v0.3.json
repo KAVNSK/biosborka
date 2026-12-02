@@ -1,0 +1,95 @@
+{
+  "version": "0.3.0",
+  "hackathon_blocks": {
+    "SUMMARY": {
+      "ru": "Раскрытие сущности изобретения (краткое ядро)",
+      "rules": [
+        "NR07",
+        "NR08"
+      ],
+      "inputs": [
+        "approved Markush",
+        "technical problem",
+        "technical result",
+        "intended use if disclosed"
+      ]
+    },
+    "DETAILED_DESCRIPTION": {
+      "ru": "Раскрытие сущности изобретения (подробно)",
+      "rules": [
+        "NR03",
+        "NR07",
+        "NR08",
+        "NR09",
+        "NR11",
+        "NR14",
+        "NR15",
+        "NR21"
+      ],
+      "inputs": [
+        "formula representation",
+        "definitions",
+        "constraints",
+        "disclosure sources",
+        "general synthesis scheme if genus"
+      ]
+    },
+    "EXAMPLES": {
+      "ru": "Осуществление изобретения",
+      "rules": [
+        "NR10",
+        "NR11",
+        "NR12",
+        "NR13",
+        "NR14",
+        "NR15",
+        "NR21",
+        "PP03"
+      ],
+      "inputs": [
+        "compound IDs",
+        "syntheses",
+        "characterizations",
+        "assays",
+        "results",
+        "evidence IDs"
+      ]
+    },
+    "CLAIMS": {
+      "ru": "Формула изобретения",
+      "rules": [
+        "NR02",
+        "NR09",
+        "NR11",
+        "NR16",
+        "NR17",
+        "NR18",
+        "PP01",
+        "PP02"
+      ],
+      "inputs": [
+        "claim sidecar",
+        "claim features",
+        "scope extensions",
+        "trusted attestations"
+      ]
+    }
+  },
+  "ru_export_additions": {
+    "title_ipc_field_background": [
+      "NR05",
+      "NR06"
+    ],
+    "abstract": [
+      "NR19",
+      "NR20"
+    ],
+    "application_form_and_graphics": [
+      "NR01"
+    ],
+    "layout": [
+      "NR04"
+    ]
+  },
+  "policy": "Сохранить 4 блока для демонстрации; национальный экспорт требует дополнительных элементов. Не заявлять полное соответствие PCT. Summary не реферат. При отсутствии данных не заполнять автоматически."
+}

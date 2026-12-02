@@ -1,0 +1,31 @@
+[
+  {
+    "cluster_id": "CLUSTER_001",
+    "molecule_ids": [
+      "MOL_0007",
+      "MOL_0002",
+      "MOL_0003",
+      "MOL_0004",
+      "MOL_0008",
+      "MOL_0010",
+      "MOL_0011",
+      "MOL_0012"
+    ],
+    "molecule_count": 8,
+    "centroid": "MOL_0007",
+    "status": "VALIDATED"
+  },
+  {
+    "cluster_id": "CLUSTER_002",
+    "molecule_ids": [
+      "MOL_0013",
+      "MOL_0001",
+      "MOL_0005",
+      "MOL_0006",
+      "MOL_0009"
+    ],
+    "molecule_count": 5,
+    "centroid": "MOL_0013",
+    "status": "VALIDATED"
+  }
+]

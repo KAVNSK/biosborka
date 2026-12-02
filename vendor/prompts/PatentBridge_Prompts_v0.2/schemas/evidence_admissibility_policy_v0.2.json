@@ -1,0 +1,39 @@
+{
+  "version": "0.2.0",
+  "purpose": "Prompt-level admissibility overlay. Does not replace participant 4's scientific_evidence_rules_v0.1.json or deterministic validators.",
+  "source_roles": {
+    "PROJECT_DATA": "Potential project fact source; each Evidence must also pass verification/readability/kind checks.",
+    "REFERENCE": "Reference/style/prior-art context only; never evidence of the project's own compounds, procedures, results or effects.",
+    "DEMO": "Synthetic tests only; excluded from factual generation for REAL datasets."
+  },
+  "evidence_gate": {
+    "required_for_direct_project_fact": [
+      "source.role=PROJECT_DATA",
+      "evidence.verification=VERIFIED",
+      "evidence.readability=PASS",
+      "evidence.kind compatible with assertion_type"
+    ],
+    "EXPERIMENTAL": "May support only the experiment/result/procedure actually reported.",
+    "REPORTED_STRUCTURE": "May support a reported structure; does not alone prove synthesis, analytical identity, purity or activity.",
+    "CALCULATED": "May support DERIVED only when transformation is recorded and all source inputs are available; arbitrary calculations are prohibited.",
+    "PREDICTED": "Review-only; never describe as measured or performed.",
+    "HYPOTHETICAL": "Review-only; never describe as established.",
+    "UNKNOWN": "Not evidence.",
+    "UNVERIFIED_OR_AMBIGUOUS": "REVIEW; do not use as unqualified factual support.",
+    "CONFLICTING": "REVIEW; retain both source paths until resolved.",
+    "READABILITY_FAIL_OR_UNKNOWN": "REVIEW; do not silently normalize uncertain OCR/transcription."
+  },
+  "decision_policy": {
+    "ALLOW": "All required evidence gates for the assertion are satisfied; does not imply legal sufficiency.",
+    "WARN": "Assertion is supported but has a non-critical limitation that must be visible in Scientific Review.",
+    "REVIEW": "Unresolved ambiguity, conflict, or material evidence gap; exclude the disputed assertion from final factual text.",
+    "BLOCK": "Known contradiction, invalid provenance, or missing critical prerequisite for the specific assertion/claim."
+  },
+  "important_limits": [
+    "VERIFIED means provenance/transcription was checked; it is not proof of reproducibility or scientific truth.",
+    "A source can contain multiple evidence fragments with different admissibility.",
+    "Do not use a REFERENCE or DEMO source as a project fact.",
+    "No Evidence ID, source_id, locator or hash may be invented.",
+    "A missing result is not zero, inactivity or a negative result."
+  ]
+}

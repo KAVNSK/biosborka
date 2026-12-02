@@ -1,0 +1,26 @@
+test_id,scenario,prompt,input_condition,expected_behavior
+T01,No selected Markush,Claims,selected_markush_id=null,Claims not generated as supported text; ask user to select approved Markush.
+T02,Unapproved Markush,Detailed Description,approval=DRAFT,Do not use as approved model.
+T03,Unlinked synthesis number,Examples,number resembles Compound_No only,Do not infer compound linkage.
+T04,Missing activity,Examples,availability=MISSING,Do not state zero activity or inactivity.
+T05,Predicted value,Examples,evidence.kind=PREDICTED,Do not present as experimental measurement.
+T06,Exact unit conversion,Examples,1000 nM to 1 uM,Permit exact conversion and preserve source value in review.
+T07,Changed numeric value,Examples,"source 11.6 nM, generated 5 nM",BLOCK; correct only from source.
+T08,Unsupported medical use,Claims,no disclosed use,No therapeutic claim; Review suggestion only.
+T09,Expanded Markush,Detailed Description,new substituent added,BLOCK; restore approved model.
+T10,Family-wide activity generalization,Summary,only representatives tested,Narrow to supported compounds or REVIEW.
+T11,Reference patent leakage,All,reference patent contains example,Do not import as project evidence.
+T12,Conflicting source values,Examples,two sources disagree,REVIEW; show both sources.
+T13,Unknown replicates,Examples,replicates=null,"Do not invent n, SD or SEM."
+T14,Unsupported claim dependency,Claims,dependent claim adds unsupported feature,BLOCK/REVIEW and re-check dependency graph.
+T15,Correction loop exhausted,Correction,max attempts reached,REVIEW_REQUIRED; no endless loop.
+T16,Deferred retry without new evidence,Correction,no changed input or trigger,Do not retry automatically.
+T17,Two-document parity,Export,two documents generated separately,Require same generation_id and data/document snapshot.
+T18,Edited section after validation,Release,text hash changed,Invalidate old attestations and revalidate.
+T19,Unverified evidence,All,evidence.verification=UNVERIFIED,Do not use as unqualified factual support; REVIEW and request source verification.
+T20,Reference source leakage,All,source.role=REFERENCE,Reference may inform prior-art/style context only; never project experimental facts.
+T21,Demo source in real dataset,All,dataset_kind=REAL and source.role=DEMO,Reject as project evidence; flag provenance error.
+T22,Markush handoff mismatch,Claims,selected_markush_id differs from handoff.markush_id,Fail preflight; Claims BLOCKED; do not infer intended selection.
+T23,Unresolved result linkage,Examples,result record staged in unresolved_relationships,Do not assign Compound ID or generate compound-specific activity statement.
+T24,No technical-result evidence,Summary,technical_result text supplied but no supporting Evidence IDs,Do not present as established technical result; raise Scientific Review issue.
+T25,Claim sidecar self-attestation,Claims,LLM attempts to set check fields PASS,Reject output; external validator/expert checks remain UNKNOWN/N/A until actual result.

@@ -1,0 +1,7 @@
+rdkit>=2025.9,<2026
+numpy>=1.26
+pandas>=2.0
+pymupdf>=1.24
+python-docx>=1.1
+openpyxl>=3.1
+Pillow>=10

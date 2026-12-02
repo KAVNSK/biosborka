@@ -1,0 +1,12 @@
+{
+  "scheme_id": "WO2023083285-default",
+  "assay_id": "*",
+  "unit": "nM",
+  "boundary_rule": "upper_inclusive",
+  "bins": [
+    {"label": "A", "min": 0, "max": 50, "wording": "высокая активность"},
+    {"label": "B", "min": 50, "max": 1000, "wording": "умеренная активность"},
+    {"label": "C", "min": 1000, "max": 10000, "wording": "низкая активность"},
+    {"label": "D", "min": 10000, "max": null, "wording": "активность не выявлена"}
+  ]
+}

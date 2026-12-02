@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "cspe-patentbridge"
+version = "1.0.0rc1"
+description = "Conservative molecular-graph-to-Markush pipeline"
+requires-python = ">=3.10"
+dependencies = ["rdkit>=2025.9,<2026", "numpy>=1.26", "pandas>=2.0", "pymupdf>=1.24", "python-docx>=1.1", "openpyxl>=3.1", "Pillow>=10"]
+[tool.setuptools.packages.find]
+include = ["cspe*"]

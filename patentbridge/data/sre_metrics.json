@@ -1,0 +1,12 @@
+{
+    "total_images": 3,
+    "selected_structures": 3,
+    "exact_reference_matches": 3,
+    "incorrect_selections": 0,
+    "unresolved": 0,
+    "top1_reference_match": 1.0,
+    "scaffold_hint": "cubane",
+    "manual_roi_used": true,
+    "independent_test_set": false,
+    "review_required": true
+}

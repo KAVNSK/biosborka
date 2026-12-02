@@ -1,0 +1,56 @@
+"""Run settings. Language and the model provider are chosen here, not in the pipeline code."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+INPUTS_DIR = ROOT / "inputs"
+ROLE4_DIR = ROOT / "vendor" / "role4"
+CSPE_DIR = ROOT / "vendor" / "CSPE"
+PROMPTS_DIR = ROOT / "vendor" / "prompts" / "PatentBridge_Prompts_v0.2"
+SCHEME_PATH = Path(__file__).resolve().parent / "data" / "activity_scheme.json"
+
+
+def load_env(path: Path | None = None) -> None:
+    """Load KEY=VALUE pairs. A variable already set in the process is left as it is."""
+
+    source = path or (ROOT / ".env")
+    if not source.is_file():
+        return
+    for line in source.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        os.environ.setdefault(key.strip(), value.strip().strip('"').strip("'"))
+
+
+load_env()
+
+
+@dataclass
+class Settings:
+    language: str = "ru"
+    provider: str = "deepseek"
+    model: str = "deepseek-chat"
+    api_key: str | None = None
+    approve_markush: bool = False
+    approve_image: bool = False
+    temperature: float = 0.0
+
+    def resolved_key(self) -> str | None:
+        if self.api_key == "":
+            return None
+        if self.api_key:
+            return self.api_key
+        return os.environ.get("DEEPSEEK_API_KEY") or os.environ.get("PATENTBRIDGE_API_KEY")
+
+
+def default_scheme() -> dict:
+    import json
+
+    return json.loads(SCHEME_PATH.read_text(encoding="utf-8"))

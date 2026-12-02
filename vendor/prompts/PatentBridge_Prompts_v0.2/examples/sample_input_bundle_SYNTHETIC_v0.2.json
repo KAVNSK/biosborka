@@ -1,0 +1,68 @@
+{
+  "project_id": "SYNTHETIC_EXAMPLE",
+  "generation_id": "GEN-EXAMPLE-001",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "generation_mode": "FULL",
+  "assistance_mode": "ASSISTED",
+  "selected_markush_id": null,
+  "scientific_data": {
+    "schema_version": "0.1.0",
+    "project_id": "SYNTHETIC_EXAMPLE",
+    "dataset_kind": "SYNTHETIC_TEST",
+    "sources": [],
+    "evidence": [],
+    "compounds": [],
+    "markush": [],
+    "syntheses": [],
+    "characterizations": [],
+    "assays": [],
+    "results": [],
+    "assertions": [],
+    "gaps": []
+  },
+  "task_context": {
+    "sections": [
+      "SUMMARY",
+      "DETAILED_DESCRIPTION",
+      "EXAMPLES",
+      "CLAIMS"
+    ],
+    "technical_problem": null,
+    "technical_result": null,
+    "approved_medical_use": null,
+    "user_instructions": [
+      "Пустой синтетический пакет для smoke-test."
+    ],
+    "external_sources_allowed": false,
+    "output_pair": [
+      "PATENT_DRAFT",
+      "SCIENTIFIC_REVIEW"
+    ],
+    "medical_use_policy": "PROJECT_DOCUMENTS_ONLY",
+    "technical_problem_evidence_ids": [],
+    "technical_result_evidence_ids": [],
+    "medical_use_evidence_ids": []
+  },
+  "run_policy": {
+    "max_correction_attempts": 2,
+    "retry_after_policy": null,
+    "trusted_reviewers": [],
+    "allow_reference_patents_for_style_only": true
+  },
+  "planning_result": null,
+  "prior_sections": {},
+  "validation_feedback": null,
+  "retry_state": null,
+  "markush_handoff": null,
+  "unresolved_relationships": [],
+  "run_metadata": {
+    "prompt_pack_version": "0.2.0",
+    "input_snapshot_id": null,
+    "input_snapshot_hash": null,
+    "model_provider": null,
+    "model_name": null,
+    "temperature": null,
+    "created_at": null
+  }
+}

@@ -1,0 +1,2032 @@
+{
+  "project_id": "USP1",
+  "generation_id": "USP1-RUN",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "generation_mode": "FULL",
+  "assistance_mode": "ASSISTED",
+  "selected_markush_id": null,
+  "markush_handoff": null,
+  "scientific_data": {
+    "schema_version": "0.1.0",
+    "project_id": "USP1",
+    "dataset_kind": "REAL",
+    "sources": [
+      {
+        "id": "SDF",
+        "filename": "ISM_mols_with_activity (2).sdf",
+        "language": "EN",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "XLS",
+        "filename": "Insilico_USP1_structures_activities.xlsx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "BIO",
+        "filename": "Записка Биолога (2).docx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "SYN",
+        "filename": "Записка Синтетика (2).docx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "E-STRUCT-1",
+        "source_id": "SDF",
+        "locator": "Compound_No 1",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-1",
+        "source_id": "SYN",
+        "locator": "Соединение 1",
+        "original_text": "Для получения соединения 1 сначала отдельно синтезировали два фрагмента — пиримидиновый боронат и бензилхлорид с трифторметилпиразольной группой — после чего последовательно вводили их в пиразолопиридиновое ядро; пиримидиновый фрагмент получали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании с последующей экстракцией, хроматографической очисткой и бромированием Br₂ в этаноле, затем превращали бромпроизводное в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при нагревании с аналогичной обработкой и очисткой, а второй фрагмент строили из метил-4-аминобензоата через диазотирование NaNO₂ в HCl и восстановление SnCl₂ до гидрохлорида метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в гексафторизопропаноле в присутствии триэтиламина с получением метил-4-[5-метил-3-(трифторметил)пиразол-1-ил]бензоата, восстанавливали LiAlH₄ в ТГФ до соответствующего спирта и переводили его в бензилхлорид действием SOCl₂ в 1,2-дихлорэтане при нагревании.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-1",
+        "source_id": "SYN",
+        "locator": "Соединение 1 LC-MS",
+        "original_text": "[M+H]+ 506.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-1",
+        "source_id": "SYN",
+        "locator": "Соединение 1 1H NMR",
+        "original_text": "proton integral sum 22",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-1",
+        "source_id": "XLS",
+        "locator": "compound 1 USP1 IC50",
+        "original_text": "18.7",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-1",
+        "source_id": "XLS",
+        "locator": "compound 1 MDA-MB-436 IC50",
+        "original_text": "214.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-2",
+        "source_id": "SDF",
+        "locator": "Compound_No 2",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)ncc2cn1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-2",
+        "source_id": "SYN",
+        "locator": "Соединение 2",
+        "original_text": "Соединение 2 получали путём сборки из двух фрагментов: пиримидинового бороната и арилуксусной кислоты с трифторметилпиразольной группой, из которой через амид замыкали имидазопиразиновый цикл и присоединяли пиримидиновый фрагмент; пиримидиновую часть синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой по Сузуки с получением 4-циклопропил-6-метоксипиримидина, бромирование с образованием 5-бромпроизводного и превращение его в пинаколовый эфир бороновой кислоты, а второй фрагмент — из 2-(4-аминофенил)уксусной кислоты через диазотирование и восстановление до гидразинилфенилуксусной кислоты, конденсацию с 1,1,1-трифторпентан-2,4-дионом в трифторметилпиразолилфенилуксусную кислоту, амидирование с (5-хлорпиразин-2-ил)метанамином и последующую циклизацию в POCl₃.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-2",
+        "source_id": "SYN",
+        "locator": "Соединение 2 LC-MS",
+        "original_text": "[M+H]+ 506.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-2",
+        "source_id": "SYN",
+        "locator": "Соединение 2 1H NMR",
+        "original_text": "proton integral sum 22",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-2",
+        "source_id": "XLS",
+        "locator": "compound 2 USP1 IC50",
+        "original_text": "176.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-2",
+        "source_id": "XLS",
+        "locator": "compound 2 MDA-MB-436 IC50",
+        "original_text": "684.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-3",
+        "source_id": "SDF",
+        "locator": "Compound_No 3",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cnc2cnn(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-3",
+        "source_id": "SYN",
+        "locator": "Соединение 3",
+        "original_text": "Соединение 3 получали последовательным присоединением к пиразолопиразиновому ядру сначала пиримидинового бороната, а затем бензилхлорида с трифторметилпиразольной группой; пиримидиновый фрагмент синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой в диоксане–воде под действием K₂CO₃ и Pd(dppf)Cl₂ при нагреве в аргоне с последующей экстракцией и хроматографией, затем бромированием Br₂ в этаноле при 0 °C с перемешиванием при комнатной температуре и фильтрованием осадка, и далее превращением бромпроизводного в пинаколовый эфир бороновой кислоты реакцией с бис(пинаколато)дибором, KOAc и Pd(dppf)Cl₂ в ДМСО при нагреве в аргоне с водной экстракцией и очисткой на силикагеле; второй фрагмент готовили из метил-4-аминобензоата диазотированием NaNO₂ в воде–концентрированной HCl при 0 °C и восстановлением SnCl₂ в концентрированной HCl с получением гидрохлорида метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в гексафторизопропаноле в присутствии триэтиламина при 0 °C с последующим нагреванием до комнатной температуры, экстракцией дихлорметаном и хроматографией, после чего эфир восстанавливали LiAlH₄ в сухом ТГФ при 0 °C с нагреванием до комнатной температуры, гасили водой, добавляли Na₂SO₄, фильтровали и очищали на силикагеле, а полученный спирт обрабатывали SOCl₂ в 1,2-дихлорэтане при 50 °C с охлаждением до 0 °C и добавлением воды для дальнейшего использования бензилхлорида.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-3",
+        "source_id": "SYN",
+        "locator": "Соединение 3 LC-MS",
+        "original_text": "[M+H]+ 507.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-3",
+        "source_id": "SYN",
+        "locator": "Соединение 3 1H NMR",
+        "original_text": "proton integral sum 21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-3",
+        "source_id": "XLS",
+        "locator": "compound 3 USP1 IC50",
+        "original_text": "3420.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-3",
+        "source_id": "XLS",
+        "locator": "compound 3 MDA-MB-436 IC50",
+        "original_text": "7860.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-4",
+        "source_id": "SDF",
+        "locator": "Compound_No 4",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-4",
+        "source_id": "SYN",
+        "locator": "Соединение 4",
+        "original_text": "Соединение 4 получали последовательным сочетанием трёх фрагментов: пиримидинового бороната, бензилхлорида с трифторметилпиразольной группой и пиразолопиридазинового ядра. Пиримидиновый фрагмент синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой по Сузуки с получением 4-циклопропил-6-метоксипиримидина, который бромировали до 5-бромпроизводного, а затем превращали в пинаколовый эфир бороновой кислоты реакцией Мияуры. Бензильный фрагмент строили из метил-4-аминобензоата: диазотированием и восстановлением получали гидрохлорид метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в пиразол, затем восстанавливали сложный эфир до спирта и обрабатывали SOCl₂ с получением бензилхлорида. Пиразолопиридазиновое ядро получали отдельно, после чего к нему последовательно присоединяли бензильный и пиримидиновый фрагменты.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-4",
+        "source_id": "SYN",
+        "locator": "Соединение 4 LC-MS",
+        "original_text": "[M+H]+ 507.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-4",
+        "source_id": "SYN",
+        "locator": "Соединение 4 1H NMR",
+        "original_text": "proton integral sum 21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-4",
+        "source_id": "XLS",
+        "locator": "compound 4 USP1 IC50",
+        "original_text": "6730.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-4",
+        "source_id": "SDF",
+        "locator": "compound 4 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-5",
+        "source_id": "SDF",
+        "locator": "Compound_No 5",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)nnc2cn1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-5",
+        "source_id": "SYN",
+        "locator": "Соединение 5",
+        "original_text": "Соединение 5 получали поэтапной сборкой: сначала подготовили пиримидиновый боронат — из 4-хлор-6-метоксипиримидина через замещение циклопропильной группой, бромирование и превращение в пинаколовый эфир бороновой кислоты, — и отдельно арилуксусную кислоту с трифторметилпиразольной группой из 2-(4-аминофенил)уксусной кислоты через диазотирование/восстановление до гидразинилфенилуксусной кислоты и последующую реакцию с 1,1,1-трифторпентан-2,4-дионом; параллельно из 2,5-дихлорпиразина получили 2-хлор-5-гидразинилпиразин, который конденсировали с арилуксусной кислотой (DIPEA, HATU в ДМФА), замыкали триазольный цикл и затем присоединяли пиримидиновый боронат по Сузуки, после чего проводили водную обработку, экстракцию и очистку.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-5",
+        "source_id": "SYN",
+        "locator": "Соединение 5 LC-MS",
+        "original_text": "[M+H]+ 507.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-5",
+        "source_id": "SYN",
+        "locator": "Соединение 5 1H NMR",
+        "original_text": "proton integral sum 21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-5",
+        "source_id": "XLS",
+        "locator": "compound 5 USP1 IC50",
+        "original_text": "2180.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-5",
+        "source_id": "XLS",
+        "locator": "compound 5 MDA-MB-436 IC50",
+        "original_text": "24600.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-6",
+        "source_id": "SDF",
+        "locator": "Compound_No 6",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-6",
+        "source_id": "SYN",
+        "locator": "Соединение 6",
+        "original_text": "Соединение 6 получали сочетанием пиримидинового бороната и арилуксусной кислоты с трифторметилпиразольной группой: кислоту вводили в амидное сочетание с (5-хлорпиримидин-2-ил)метанамином, затем замыкали имидазопиримидиновый цикл и присоединяли пиримидиновый фрагмент; пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой, бромирование и превращение в пинаколовый эфир бороновой кислоты, а арилуксусную кислоту — из 2-(4-аминофенил)уксусной кислоты через диазотирование/восстановление до гидразинилфенилуксусной кислоты и её реакцию с 1,1,1-трифторпентан-2,4-дионом и триэтиламином.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-6",
+        "source_id": "SYN",
+        "locator": "Соединение 6 LC-MS",
+        "original_text": "[M+H]+ 506.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-6",
+        "source_id": "SYN",
+        "locator": "Соединение 6 1H NMR",
+        "original_text": "proton integral sum 22",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-6",
+        "source_id": "XLS",
+        "locator": "compound 6 USP1 IC50",
+        "original_text": "18900.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-6",
+        "source_id": "SDF",
+        "locator": "compound 6 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-7",
+        "source_id": "SDF",
+        "locator": "Compound_No 7",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-7",
+        "source_id": "SYN",
+        "locator": "Соединение 7",
+        "original_text": "Соединение 7 собирали поэтапно: сначала из этил-2,4-дихлорпиримидин-5-карбоксилата вводили защищённый метилгидразиновый фрагмент, присоединяли пиримидиновый блок, снимали защиту и замыкали пиразолоновый цикл, а бензильный фрагмент присоединяли на последней стадии; пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина через циклопропилирование циклопропилбороновой кислотой с K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагреве под аргоном, бромирование Br₂ в этаноле и превращение бромпроизводного в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при нагреве под аргоном, а бензильный фрагмент готовили из метил-4-аминобензоата через диазотирование NaNO₂ в HCl и восстановление SnCl₂ до гидрохлорида метил-4-гидразинилбензоата, затем строили пиразольный цикл с 1,1,1-трифторпентан-2,4-дионом и триэтиламином в гексафторизопропаноле, восстанавливали эфир LiAlH₄ в ТГФ до спирта и далее переводили спирт в бензилхлорид в 1,2-дихлорэтане.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-7",
+        "source_id": "SYN",
+        "locator": "Соединение 7 LC-MS",
+        "original_text": "[M+H]+ 537.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-7",
+        "source_id": "SYN",
+        "locator": "Соединение 7 1H NMR",
+        "original_text": "proton integral sum 23",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-7",
+        "source_id": "XLS",
+        "locator": "compound 7 USP1 IC50",
+        "original_text": "328.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-7",
+        "source_id": "XLS",
+        "locator": "compound 7 MDA-MB-436 IC50",
+        "original_text": "742.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-8",
+        "source_id": "SDF",
+        "locator": "Compound_No 8",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-8",
+        "source_id": "SYN",
+        "locator": "Соединение 8",
+        "original_text": "Соединение 8 получали последовательным сочетанием пиримидинового бороната с бензилхлоридом, содержащим трифторметилпиразольную группу: сначала пиримидиновый боронат (4-циклопропил-6-метоксипиримидин-5-бороновой кислоты пинаколовый эфир), синтезированный из 4-хлор-6-метоксипиримидина через циклопропилирование, бромирование и борнилирование, присоединяли к 2-хлор-5-метоксипиримидин-4-амину, затем снимали метильную защиту с гидроксильной группы, вводили второй пиримидиновый фрагмент и замыкали цикл карбонилдиимидазолом; бензилхлоридный фрагмент получали из метил-4-аминобензоата через диазотирование/восстановление до гидразинилбензоата, построение пиразольного цикла с 1,1,1-трифторпентан-2,4-дионом, восстановление эфира до спирта и дальнейшую функционализацию в 1,2-дихлорэтане.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-8",
+        "source_id": "SYN",
+        "locator": "Соединение 8 LC-MS",
+        "original_text": "[M+H]+ 524.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-8",
+        "source_id": "SYN",
+        "locator": "Соединение 8 1H NMR",
+        "original_text": "proton integral sum 20",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-8",
+        "source_id": "XLS",
+        "locator": "compound 8 USP1 IC50",
+        "original_text": "91.4",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-8",
+        "source_id": "XLS",
+        "locator": "compound 8 MDA-MB-436 IC50",
+        "original_text": "356.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-9",
+        "source_id": "SDF",
+        "locator": "Compound_No 9",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-9",
+        "source_id": "SYN",
+        "locator": "Соединение 9",
+        "original_text": "Соединение 9 получали поэтапной сборкой из двух заранее подготовленных фрагментов: пиримидинового бороната (из 4-хлор-6-метоксипиримидина через кросс-сочетание с циклопропилбороновой кислотой, бромирование и превращение в пинаколовый эфир бороновой кислоты) и бензиламина с трифторметилпиразольной группой (из 4-аминобензонитрила через диазотирование/восстановление до гидрохлорида гидразинила, конденсацию с 1,1,1-трифторпентан-2,4-дионом и восстановление нитрила). Затем бензиламин присоединяли к 2,4-дихлор-5-нитропиримидину в присутствии DIPEA, вводили второй пиримидиновый фрагмент через сочетание с боронатом, восстанавливали нитрогруппу и замыкали цикл с помощью тиокарбонилдиимидазола.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-9",
+        "source_id": "SYN",
+        "locator": "Соединение 9 LC-MS",
+        "original_text": "[M+H]+ 539.2",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-9",
+        "source_id": "SYN",
+        "locator": "Соединение 9 1H NMR",
+        "original_text": "proton integral sum 21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-9",
+        "source_id": "XLS",
+        "locator": "compound 9 USP1 IC50",
+        "original_text": "542.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-9",
+        "source_id": "XLS",
+        "locator": "compound 9 MDA-MB-436 IC50",
+        "original_text": "918.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-10",
+        "source_id": "SDF",
+        "locator": "Compound_No 10",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63n3nc(C(F)(F)F)cc3C)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-10",
+        "source_id": "SYN",
+        "locator": "Соединение 10",
+        "original_text": "Соединение 10 собирали из двух фрагментов — пиразолопиримидинового ядра с циклопропилметоксипиримидиновым заместителем и кубанового блока с метилимидазольной группой, — которые на последней стадии соединяли алкилированием пиразольного атома азота мезилатом кубанилметанола. Пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина реакцией с циклопропилбороновой кислотой в диоксане/воде при катализе Pd(dppf)Cl₂ и K₂CO₃ при 100 °C с последующей экстракцией и хроматографией на силикагеле; затем бромировали Br₂ в этаноле при 0 °C, выделяли осадок и превращали бромпроизводное в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при 100 °C с хроматографической очисткой. Параллельно 6-хлор-1H-пиразоло[3,4-d]пиримидин защищали тетрагидропиранильной группой под действием п-толуолсульфоната пиридиния и 3,4-дигидро-2H-пирана в дихлорметане при 40 °C, затем сочетали с пиримидиновым боронатом в условиях Pd(dppf)Cl₂/K₂CO₃ в диоксане/воде при 100 °C и снимали защиту трифторуксусной кислотой с получением неочищенного пиразолопиримидинового ядра, которое использовали без дополнительной очистки. Кубановый фрагмент готовили из 4-(метоксикарбонил)кубан-1-карбоновой кислоты восстановлением комплексом боран–диметилсульфид в ТГФ при 0 °C с последующей обработкой водой, удалением ТГФ и экстракцией дихлорметаном.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-10",
+        "source_id": "SYN",
+        "locator": "Соединение 10 LC-MS",
+        "original_text": "[M+H]+ 533.3",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-10",
+        "source_id": "SYN",
+        "locator": "Соединение 10 1H NMR",
+        "original_text": "proton integral sum 23",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-10",
+        "source_id": "XLS",
+        "locator": "compound 10 USP1 IC50",
+        "original_text": "11.6",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-10",
+        "source_id": "XLS",
+        "locator": "compound 10 MDA-MB-436 IC50",
+        "original_text": "37.8",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-11",
+        "source_id": "SDF",
+        "locator": "Compound_No 11",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63c3nc(C(F)(F)F)cn3C(C)C)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-11",
+        "source_id": "SYN",
+        "locator": "Соединение 11",
+        "original_text": "Синтез соединения 11 включал сборку пиразолопиримидинового ядра с циклопропилметоксипиримидиновым заместителем и кубанового блока с N-изопропилимидазольной группой, которые на последней стадии соединяли алкилированием пиразольного атома азота мезилатом кубанилметанола. Пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина реакцией с циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании, с последующими экстракцией, хроматографической очисткой, бромированием и превращением бромпроизводного в пинаколовый эфир бороновой кислоты под действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂. Пиразолопиримидиновое ядро защищали тетрагидропиранильной группой, затем сочетали с боронатом в условиях Pd(dppf)Cl₂/K₂CO₃, снимали защиту трифторуксусной кислотой и использовали неочищенный продукт далее. Кубановый фрагмент готовили из 4-(метоксикарбонил)кубан-1-карбоновой кислоты восстановлением комплексом боран–диметилсульфид в ТГФ с последующей водной обработкой и экстракцией дихлорметаном.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-11",
+        "source_id": "SYN",
+        "locator": "Соединение 11 LC-MS",
+        "original_text": "[M+H]+ 561.3",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-11",
+        "source_id": "SYN",
+        "locator": "Соединение 11 1H NMR",
+        "original_text": "proton integral sum 27",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-11",
+        "source_id": "XLS",
+        "locator": "compound 11 USP1 IC50",
+        "original_text": "27.3",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-11",
+        "source_id": "XLS",
+        "locator": "compound 11 MDA-MB-436 IC50",
+        "original_text": "44.1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-12",
+        "source_id": "SDF",
+        "locator": "Compound_No 12",
+        "original_text": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)nc1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-SYN-12",
+        "source_id": "SYN",
+        "locator": "Соединение 12",
+        "original_text": "Синтез соединения 12 начинали с получения пиримидинового бороната: 4-хлор-6-метоксипиримидин вводили в реакцию Сузуки с циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании, получая 4-циклопропил-6-метоксипиримидин, который затем бромировали Br₂ в этаноле с образованием 5-бромпроизводного, а последнее превращали в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора и KOAc под катализом Pd(dppf)Cl₂ в ДМСО. Параллельно получали пиридиновый фрагмент: метил-6-фторпиридин-3-карбоксилат подвергали нуклеофильному замещению 3-метил-5-(трифторметил)-1H-пиразолом в присутствии Cs₂CO₃ в ДМСО с последующим метилированием MeI, восстанавливали сложный эфир LiAlH₄ в ТГФ до спирта и заменяли гидроксильную группу на хлор действием SOCl₂ в 1,2-дихлорэтане, получая 5-(хлорметил)-2-[5-метил-3-(трифторметил)пиразол-1-ил]пиридин. Наконец, этот хлорметильный фрагмент присоединяли к 6-хлор-1H-пиразоло[4,3-c]пиридину в ДМФА в присутствии K₂CO₃ при 0 °C с последующим перемешиванием при комнатной температуре, получая после хроматографической очистки 6-хлор-1-[[6-[5-метил-3-(трифторметил)пиразол-1-ил]пиридин-3-ил]метил]-1H-пиразоло[4,3-c]пиридин.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-LCMS-12",
+        "source_id": "SYN",
+        "locator": "Соединение 12 LC-MS",
+        "original_text": "[M+H]+ 507.3",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-NMR-12",
+        "source_id": "SYN",
+        "locator": "Соединение 12 1H NMR",
+        "original_text": "proton integral sum 21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-12",
+        "source_id": "XLS",
+        "locator": "compound 12 USP1 IC50",
+        "original_text": "263.0",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-12",
+        "source_id": "SDF",
+        "locator": "compound 12 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-13",
+        "source_id": "SDF",
+        "locator": "Compound_No 13",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-13",
+        "source_id": "SDF",
+        "locator": "compound 13 USP1 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-13",
+        "source_id": "SDF",
+        "locator": "compound 13 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-14",
+        "source_id": "SDF",
+        "locator": "Compound_No 14",
+        "original_text": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-14",
+        "source_id": "SDF",
+        "locator": "compound 14 USP1 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-14",
+        "source_id": "SDF",
+        "locator": "compound 14 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-STRUCT-15",
+        "source_id": "SDF",
+        "locator": "Compound_No 15",
+        "original_text": "CCn1cc(C(F)(F)F)nc1C12C3C4C1C1C2C3C41Cn1ncc2cnc(-c3c(OC)ncnc3C3CC3)nc21",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit canonical SMILES"
+      },
+      {
+        "id": "E-ACT-usp1_enzymatic-15",
+        "source_id": "SDF",
+        "locator": "compound 15 USP1 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ACT-cell_proliferation-15",
+        "source_id": "SDF",
+        "locator": "compound 15 MDA-MB-436 IC50",
+        "original_text": "not measured",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ASSAY-usp1_enzymatic",
+        "source_id": "BIO",
+        "locator": "USP1 IC50",
+        "original_text": "target=USP1/UAF1; protein_source=рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050); protein_concentration=2 нМ; buffer=модифицированном буфере HEPES; ph=8,0; preincubation=15 мин; substrate=Ubiquitin Rhodamine 110; substrate_concentration=500 нМ; readout=Флуоресценцию регистрировал в кинетическом режиме; wavelengths=485 нм / 535 нм; reference_compound=ML-323; fit_model=методом нелинейной регрессии в GraphPad Prism",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-ASSAY-cell_proliferation",
+        "source_id": "BIO",
+        "locator": "MDA-MB-436 IC50",
+        "original_text": "cell_line=MDA-MB-436; medium=Leibovitz L-15; supplements=инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки; atmosphere=37 °C во влажной атмосфере с 5% CO₂; plate_format=384-луночные планшеты; seeding_time=24 ч; dosing_device=ECHO; exposure_time=7 суток; viability_reagent=CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573); instrument=EnVision",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "E-M-CLUSTER_002",
+        "source_id": "SDF",
+        "locator": "CLUSTER_002",
+        "original_text": "strategy=RECURSIVE_MULTI_REGION; cluster=CLUSTER_002; fragment_a=COc1ncnc(C2CC2)c1-c1ncc2cnn([*:1])c2n1; fragment_b=C12C3C4C5C(C1C35[*:3])C24[*:2]; fragment_c=FC(F)(F)[*:4]; allowed=[{'x_id': 'X1', 'y_id': 'Y1', 'source_molecules': ['MOL_0011']}, {'x_id': 'X1', 'y_id': 'Y2', 'source_molecules': ['MOL_0015']}, {'x_id': 'X1', 'y_id': 'Y3', 'source_molecules': ['MOL_0010']}]; cartesian_product_forbidden=true",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "CALCULATED",
+        "transformation": "CSPE conservative Markush"
+      }
+    ],
+    "compounds": [
+      {
+        "id": "C1",
+        "original_ids": [
+          "1"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-1"
+        ]
+      },
+      {
+        "id": "C2",
+        "original_ids": [
+          "2"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)ncc2cn1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-2"
+        ]
+      },
+      {
+        "id": "C3",
+        "original_ids": [
+          "3"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cnc2cnn(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-3"
+        ]
+      },
+      {
+        "id": "C4",
+        "original_ids": [
+          "4"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-4"
+        ]
+      },
+      {
+        "id": "C5",
+        "original_ids": [
+          "5"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)nnc2cn1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-5"
+        ]
+      },
+      {
+        "id": "C6",
+        "original_ids": [
+          "6"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-6"
+        ]
+      },
+      {
+        "id": "C7",
+        "original_ids": [
+          "7"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-7"
+        ]
+      },
+      {
+        "id": "C8",
+        "original_ids": [
+          "8"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-8"
+        ]
+      },
+      {
+        "id": "C9",
+        "original_ids": [
+          "9"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-9"
+        ]
+      },
+      {
+        "id": "C10",
+        "original_ids": [
+          "10"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63n3nc(C(F)(F)F)cc3C)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-10"
+        ]
+      },
+      {
+        "id": "C11",
+        "original_ids": [
+          "11"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63c3nc(C(F)(F)F)cn3C(C)C)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-11"
+        ]
+      },
+      {
+        "id": "C12",
+        "original_ids": [
+          "12"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)nc1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-12"
+        ]
+      },
+      {
+        "id": "C13",
+        "original_ids": [
+          "13"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-13"
+        ]
+      },
+      {
+        "id": "C14",
+        "original_ids": [
+          "14"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-14"
+        ]
+      },
+      {
+        "id": "C15",
+        "original_ids": [
+          "15"
+        ],
+        "smiles": "CCn1cc(C(F)(F)F)nc1C12C3C4C1C1C2C3C41Cn1ncc2cnc(-c3c(OC)ncnc3C3CC3)nc21",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "E-STRUCT-15"
+        ]
+      }
+    ],
+    "markush": [
+      {
+        "id": "M-CLUSTER_002",
+        "representation": "strategy=RECURSIVE_MULTI_REGION; cluster=CLUSTER_002; fragment_a=COc1ncnc(C2CC2)c1-c1ncc2cnn([*:1])c2n1; fragment_b=C12C3C4C5C(C1C35[*:3])C24[*:2]; fragment_c=FC(F)(F)[*:4]; allowed=[{'x_id': 'X1', 'y_id': 'Y1', 'source_molecules': ['MOL_0011']}, {'x_id': 'X1', 'y_id': 'Y2', 'source_molecules': ['MOL_0015']}, {'x_id': 'X1', 'y_id': 'Y3', 'source_molecules': ['MOL_0010']}]; cartesian_product_forbidden=true",
+        "covered_compound_ids": [
+          "C15",
+          "C10",
+          "C11"
+        ],
+        "approval": "DRAFT",
+        "evidence_ids": [
+          "E-M-CLUSTER_002"
+        ]
+      }
+    ],
+    "syntheses": [
+      {
+        "id": "S1",
+        "compound_id": "C1",
+        "procedure": "Для получения соединения 1 сначала отдельно синтезировали два фрагмента — пиримидиновый боронат и бензилхлорид с трифторметилпиразольной группой — после чего последовательно вводили их в пиразолопиридиновое ядро; пиримидиновый фрагмент получали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании с последующей экстракцией, хроматографической очисткой и бромированием Br₂ в этаноле, затем превращали бромпроизводное в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при нагревании с аналогичной обработкой и очисткой, а второй фрагмент строили из метил-4-аминобензоата через диазотирование NaNO₂ в HCl и восстановление SnCl₂ до гидрохлорида метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в гексафторизопропаноле в присутствии триэтиламина с получением метил-4-[5-метил-3-(трифторметил)пиразол-1-ил]бензоата, восстанавливали LiAlH₄ в ТГФ до соответствующего спирта и переводили его в бензилхлорид действием SOCl₂ в 1,2-дихлорэтане при нагревании.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-1"
+        ]
+      },
+      {
+        "id": "S2",
+        "compound_id": "C2",
+        "procedure": "Соединение 2 получали путём сборки из двух фрагментов: пиримидинового бороната и арилуксусной кислоты с трифторметилпиразольной группой, из которой через амид замыкали имидазопиразиновый цикл и присоединяли пиримидиновый фрагмент; пиримидиновую часть синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой по Сузуки с получением 4-циклопропил-6-метоксипиримидина, бромирование с образованием 5-бромпроизводного и превращение его в пинаколовый эфир бороновой кислоты, а второй фрагмент — из 2-(4-аминофенил)уксусной кислоты через диазотирование и восстановление до гидразинилфенилуксусной кислоты, конденсацию с 1,1,1-трифторпентан-2,4-дионом в трифторметилпиразолилфенилуксусную кислоту, амидирование с (5-хлорпиразин-2-ил)метанамином и последующую циклизацию в POCl₃.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-2"
+        ]
+      },
+      {
+        "id": "S3",
+        "compound_id": "C3",
+        "procedure": "Соединение 3 получали последовательным присоединением к пиразолопиразиновому ядру сначала пиримидинового бороната, а затем бензилхлорида с трифторметилпиразольной группой; пиримидиновый фрагмент синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой в диоксане–воде под действием K₂CO₃ и Pd(dppf)Cl₂ при нагреве в аргоне с последующей экстракцией и хроматографией, затем бромированием Br₂ в этаноле при 0 °C с перемешиванием при комнатной температуре и фильтрованием осадка, и далее превращением бромпроизводного в пинаколовый эфир бороновой кислоты реакцией с бис(пинаколато)дибором, KOAc и Pd(dppf)Cl₂ в ДМСО при нагреве в аргоне с водной экстракцией и очисткой на силикагеле; второй фрагмент готовили из метил-4-аминобензоата диазотированием NaNO₂ в воде–концентрированной HCl при 0 °C и восстановлением SnCl₂ в концентрированной HCl с получением гидрохлорида метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в гексафторизопропаноле в присутствии триэтиламина при 0 °C с последующим нагреванием до комнатной температуры, экстракцией дихлорметаном и хроматографией, после чего эфир восстанавливали LiAlH₄ в сухом ТГФ при 0 °C с нагреванием до комнатной температуры, гасили водой, добавляли Na₂SO₄, фильтровали и очищали на силикагеле, а полученный спирт обрабатывали SOCl₂ в 1,2-дихлорэтане при 50 °C с охлаждением до 0 °C и добавлением воды для дальнейшего использования бензилхлорида.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-3"
+        ]
+      },
+      {
+        "id": "S4",
+        "compound_id": "C4",
+        "procedure": "Соединение 4 получали последовательным сочетанием трёх фрагментов: пиримидинового бороната, бензилхлорида с трифторметилпиразольной группой и пиразолопиридазинового ядра. Пиримидиновый фрагмент синтезировали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой по Сузуки с получением 4-циклопропил-6-метоксипиримидина, который бромировали до 5-бромпроизводного, а затем превращали в пинаколовый эфир бороновой кислоты реакцией Мияуры. Бензильный фрагмент строили из метил-4-аминобензоата: диазотированием и восстановлением получали гидрохлорид метил-4-гидразинилбензоата, который конденсировали с 1,1,1-трифторпентан-2,4-дионом в пиразол, затем восстанавливали сложный эфир до спирта и обрабатывали SOCl₂ с получением бензилхлорида. Пиразолопиридазиновое ядро получали отдельно, после чего к нему последовательно присоединяли бензильный и пиримидиновый фрагменты.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-4"
+        ]
+      },
+      {
+        "id": "S5",
+        "compound_id": "C5",
+        "procedure": "Соединение 5 получали поэтапной сборкой: сначала подготовили пиримидиновый боронат — из 4-хлор-6-метоксипиримидина через замещение циклопропильной группой, бромирование и превращение в пинаколовый эфир бороновой кислоты, — и отдельно арилуксусную кислоту с трифторметилпиразольной группой из 2-(4-аминофенил)уксусной кислоты через диазотирование/восстановление до гидразинилфенилуксусной кислоты и последующую реакцию с 1,1,1-трифторпентан-2,4-дионом; параллельно из 2,5-дихлорпиразина получили 2-хлор-5-гидразинилпиразин, который конденсировали с арилуксусной кислотой (DIPEA, HATU в ДМФА), замыкали триазольный цикл и затем присоединяли пиримидиновый боронат по Сузуки, после чего проводили водную обработку, экстракцию и очистку.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-5"
+        ]
+      },
+      {
+        "id": "S6",
+        "compound_id": "C6",
+        "procedure": "Соединение 6 получали сочетанием пиримидинового бороната и арилуксусной кислоты с трифторметилпиразольной группой: кислоту вводили в амидное сочетание с (5-хлорпиримидин-2-ил)метанамином, затем замыкали имидазопиримидиновый цикл и присоединяли пиримидиновый фрагмент; пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина через замещение циклопропилбороновой кислотой, бромирование и превращение в пинаколовый эфир бороновой кислоты, а арилуксусную кислоту — из 2-(4-аминофенил)уксусной кислоты через диазотирование/восстановление до гидразинилфенилуксусной кислоты и её реакцию с 1,1,1-трифторпентан-2,4-дионом и триэтиламином.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-6"
+        ]
+      },
+      {
+        "id": "S7",
+        "compound_id": "C7",
+        "procedure": "Соединение 7 собирали поэтапно: сначала из этил-2,4-дихлорпиримидин-5-карбоксилата вводили защищённый метилгидразиновый фрагмент, присоединяли пиримидиновый блок, снимали защиту и замыкали пиразолоновый цикл, а бензильный фрагмент присоединяли на последней стадии; пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина через циклопропилирование циклопропилбороновой кислотой с K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагреве под аргоном, бромирование Br₂ в этаноле и превращение бромпроизводного в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при нагреве под аргоном, а бензильный фрагмент готовили из метил-4-аминобензоата через диазотирование NaNO₂ в HCl и восстановление SnCl₂ до гидрохлорида метил-4-гидразинилбензоата, затем строили пиразольный цикл с 1,1,1-трифторпентан-2,4-дионом и триэтиламином в гексафторизопропаноле, восстанавливали эфир LiAlH₄ в ТГФ до спирта и далее переводили спирт в бензилхлорид в 1,2-дихлорэтане.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-7"
+        ]
+      },
+      {
+        "id": "S8",
+        "compound_id": "C8",
+        "procedure": "Соединение 8 получали последовательным сочетанием пиримидинового бороната с бензилхлоридом, содержащим трифторметилпиразольную группу: сначала пиримидиновый боронат (4-циклопропил-6-метоксипиримидин-5-бороновой кислоты пинаколовый эфир), синтезированный из 4-хлор-6-метоксипиримидина через циклопропилирование, бромирование и борнилирование, присоединяли к 2-хлор-5-метоксипиримидин-4-амину, затем снимали метильную защиту с гидроксильной группы, вводили второй пиримидиновый фрагмент и замыкали цикл карбонилдиимидазолом; бензилхлоридный фрагмент получали из метил-4-аминобензоата через диазотирование/восстановление до гидразинилбензоата, построение пиразольного цикла с 1,1,1-трифторпентан-2,4-дионом, восстановление эфира до спирта и дальнейшую функционализацию в 1,2-дихлорэтане.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-8"
+        ]
+      },
+      {
+        "id": "S9",
+        "compound_id": "C9",
+        "procedure": "Соединение 9 получали поэтапной сборкой из двух заранее подготовленных фрагментов: пиримидинового бороната (из 4-хлор-6-метоксипиримидина через кросс-сочетание с циклопропилбороновой кислотой, бромирование и превращение в пинаколовый эфир бороновой кислоты) и бензиламина с трифторметилпиразольной группой (из 4-аминобензонитрила через диазотирование/восстановление до гидрохлорида гидразинила, конденсацию с 1,1,1-трифторпентан-2,4-дионом и восстановление нитрила). Затем бензиламин присоединяли к 2,4-дихлор-5-нитропиримидину в присутствии DIPEA, вводили второй пиримидиновый фрагмент через сочетание с боронатом, восстанавливали нитрогруппу и замыкали цикл с помощью тиокарбонилдиимидазола.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-9"
+        ]
+      },
+      {
+        "id": "S10",
+        "compound_id": "C10",
+        "procedure": "Соединение 10 собирали из двух фрагментов — пиразолопиримидинового ядра с циклопропилметоксипиримидиновым заместителем и кубанового блока с метилимидазольной группой, — которые на последней стадии соединяли алкилированием пиразольного атома азота мезилатом кубанилметанола. Пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина реакцией с циклопропилбороновой кислотой в диоксане/воде при катализе Pd(dppf)Cl₂ и K₂CO₃ при 100 °C с последующей экстракцией и хроматографией на силикагеле; затем бромировали Br₂ в этаноле при 0 °C, выделяли осадок и превращали бромпроизводное в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂ в ДМСО при 100 °C с хроматографической очисткой. Параллельно 6-хлор-1H-пиразоло[3,4-d]пиримидин защищали тетрагидропиранильной группой под действием п-толуолсульфоната пиридиния и 3,4-дигидро-2H-пирана в дихлорметане при 40 °C, затем сочетали с пиримидиновым боронатом в условиях Pd(dppf)Cl₂/K₂CO₃ в диоксане/воде при 100 °C и снимали защиту трифторуксусной кислотой с получением неочищенного пиразолопиримидинового ядра, которое использовали без дополнительной очистки. Кубановый фрагмент готовили из 4-(метоксикарбонил)кубан-1-карбоновой кислоты восстановлением комплексом боран–диметилсульфид в ТГФ при 0 °C с последующей обработкой водой, удалением ТГФ и экстракцией дихлорметаном.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-10"
+        ]
+      },
+      {
+        "id": "S11",
+        "compound_id": "C11",
+        "procedure": "Синтез соединения 11 включал сборку пиразолопиримидинового ядра с циклопропилметоксипиримидиновым заместителем и кубанового блока с N-изопропилимидазольной группой, которые на последней стадии соединяли алкилированием пиразольного атома азота мезилатом кубанилметанола. Пиримидиновый боронат получали из 4-хлор-6-метоксипиримидина реакцией с циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании, с последующими экстракцией, хроматографической очисткой, бромированием и превращением бромпроизводного в пинаколовый эфир бороновой кислоты под действием бис(пинаколато)дибора, KOAc и Pd(dppf)Cl₂. Пиразолопиримидиновое ядро защищали тетрагидропиранильной группой, затем сочетали с боронатом в условиях Pd(dppf)Cl₂/K₂CO₃, снимали защиту трифторуксусной кислотой и использовали неочищенный продукт далее. Кубановый фрагмент готовили из 4-(метоксикарбонил)кубан-1-карбоновой кислоты восстановлением комплексом боран–диметилсульфид в ТГФ с последующей водной обработкой и экстракцией дихлорметаном.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-11"
+        ]
+      },
+      {
+        "id": "S12",
+        "compound_id": "C12",
+        "procedure": "Синтез соединения 12 начинали с получения пиримидинового бороната: 4-хлор-6-метоксипиримидин вводили в реакцию Сузуки с циклопропилбороновой кислотой в присутствии K₂CO₃ и Pd(dppf)Cl₂ в диоксане–воде при нагревании, получая 4-циклопропил-6-метоксипиримидин, который затем бромировали Br₂ в этаноле с образованием 5-бромпроизводного, а последнее превращали в пинаколовый эфир бороновой кислоты действием бис(пинаколато)дибора и KOAc под катализом Pd(dppf)Cl₂ в ДМСО. Параллельно получали пиридиновый фрагмент: метил-6-фторпиридин-3-карбоксилат подвергали нуклеофильному замещению 3-метил-5-(трифторметил)-1H-пиразолом в присутствии Cs₂CO₃ в ДМСО с последующим метилированием MeI, восстанавливали сложный эфир LiAlH₄ в ТГФ до спирта и заменяли гидроксильную группу на хлор действием SOCl₂ в 1,2-дихлорэтане, получая 5-(хлорметил)-2-[5-метил-3-(трифторметил)пиразол-1-ил]пиридин. Наконец, этот хлорметильный фрагмент присоединяли к 6-хлор-1H-пиразоло[4,3-c]пиридину в ДМФА в присутствии K₂CO₃ при 0 °C с последующим перемешиванием при комнатной температуре, получая после хроматографической очистки 6-хлор-1-[[6-[5-метил-3-(трифторметил)пиразол-1-ил]пиридин-3-ил]метил]-1H-пиразоло[4,3-c]пиридин.",
+        "execution": "PERFORMED",
+        "yield_percent": null,
+        "evidence_ids": [
+          "E-SYN-12"
+        ]
+      }
+    ],
+    "characterizations": [
+      {
+        "id": "CH-LCMS-1",
+        "compound_id": "C1",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 506.2",
+        "evidence_ids": [
+          "E-LCMS-1"
+        ]
+      },
+      {
+        "id": "CH-NMR-1",
+        "compound_id": "C1",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 22",
+        "evidence_ids": [
+          "E-NMR-1"
+        ]
+      },
+      {
+        "id": "CH-LCMS-2",
+        "compound_id": "C2",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 506.2",
+        "evidence_ids": [
+          "E-LCMS-2"
+        ]
+      },
+      {
+        "id": "CH-NMR-2",
+        "compound_id": "C2",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 22",
+        "evidence_ids": [
+          "E-NMR-2"
+        ]
+      },
+      {
+        "id": "CH-LCMS-3",
+        "compound_id": "C3",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 507.2",
+        "evidence_ids": [
+          "E-LCMS-3"
+        ]
+      },
+      {
+        "id": "CH-NMR-3",
+        "compound_id": "C3",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 21",
+        "evidence_ids": [
+          "E-NMR-3"
+        ]
+      },
+      {
+        "id": "CH-LCMS-4",
+        "compound_id": "C4",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 507.2",
+        "evidence_ids": [
+          "E-LCMS-4"
+        ]
+      },
+      {
+        "id": "CH-NMR-4",
+        "compound_id": "C4",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 21",
+        "evidence_ids": [
+          "E-NMR-4"
+        ]
+      },
+      {
+        "id": "CH-LCMS-5",
+        "compound_id": "C5",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 507.2",
+        "evidence_ids": [
+          "E-LCMS-5"
+        ]
+      },
+      {
+        "id": "CH-NMR-5",
+        "compound_id": "C5",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 21",
+        "evidence_ids": [
+          "E-NMR-5"
+        ]
+      },
+      {
+        "id": "CH-LCMS-6",
+        "compound_id": "C6",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 506.2",
+        "evidence_ids": [
+          "E-LCMS-6"
+        ]
+      },
+      {
+        "id": "CH-NMR-6",
+        "compound_id": "C6",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 22",
+        "evidence_ids": [
+          "E-NMR-6"
+        ]
+      },
+      {
+        "id": "CH-LCMS-7",
+        "compound_id": "C7",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 537.2",
+        "evidence_ids": [
+          "E-LCMS-7"
+        ]
+      },
+      {
+        "id": "CH-NMR-7",
+        "compound_id": "C7",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 23",
+        "evidence_ids": [
+          "E-NMR-7"
+        ]
+      },
+      {
+        "id": "CH-LCMS-8",
+        "compound_id": "C8",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 524.2",
+        "evidence_ids": [
+          "E-LCMS-8"
+        ]
+      },
+      {
+        "id": "CH-NMR-8",
+        "compound_id": "C8",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 20",
+        "evidence_ids": [
+          "E-NMR-8"
+        ]
+      },
+      {
+        "id": "CH-LCMS-9",
+        "compound_id": "C9",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 539.2",
+        "evidence_ids": [
+          "E-LCMS-9"
+        ]
+      },
+      {
+        "id": "CH-NMR-9",
+        "compound_id": "C9",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 21",
+        "evidence_ids": [
+          "E-NMR-9"
+        ]
+      },
+      {
+        "id": "CH-LCMS-10",
+        "compound_id": "C10",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 533.3",
+        "evidence_ids": [
+          "E-LCMS-10"
+        ]
+      },
+      {
+        "id": "CH-NMR-10",
+        "compound_id": "C10",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 23",
+        "evidence_ids": [
+          "E-NMR-10"
+        ]
+      },
+      {
+        "id": "CH-LCMS-11",
+        "compound_id": "C11",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 561.3",
+        "evidence_ids": [
+          "E-LCMS-11"
+        ]
+      },
+      {
+        "id": "CH-NMR-11",
+        "compound_id": "C11",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 27",
+        "evidence_ids": [
+          "E-NMR-11"
+        ]
+      },
+      {
+        "id": "CH-LCMS-12",
+        "compound_id": "C12",
+        "method": "LC-MS",
+        "reported_result": "[M+H]+ 507.3",
+        "evidence_ids": [
+          "E-LCMS-12"
+        ]
+      },
+      {
+        "id": "CH-NMR-12",
+        "compound_id": "C12",
+        "method": "1H NMR",
+        "reported_result": "sum of reported integrals 21",
+        "evidence_ids": [
+          "E-NMR-12"
+        ]
+      }
+    ],
+    "assays": [
+      {
+        "id": "usp1_enzymatic",
+        "type": "BIOCHEMICAL",
+        "model": "USP1/UAF1",
+        "target": "USP1/UAF1",
+        "procedure": "target=USP1/UAF1; protein_source=рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050); protein_concentration=2 нМ; buffer=модифицированном буфере HEPES; ph=8,0; preincubation=15 мин; substrate=Ubiquitin Rhodamine 110; substrate_concentration=500 нМ; readout=Флуоресценцию регистрировал в кинетическом режиме; wavelengths=485 нм / 535 нм; reference_compound=ML-323; fit_model=методом нелинейной регрессии в GraphPad Prism",
+        "endpoint": "IC50",
+        "replicates": null,
+        "evidence_ids": [
+          "E-ASSAY-usp1_enzymatic"
+        ]
+      },
+      {
+        "id": "cell_proliferation",
+        "type": "CELLULAR",
+        "model": "MDA-MB-436",
+        "target": "MDA-MB-436",
+        "procedure": "cell_line=MDA-MB-436; medium=Leibovitz L-15; supplements=инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки; atmosphere=37 °C во влажной атмосфере с 5% CO₂; plate_format=384-луночные планшеты; seeding_time=24 ч; dosing_device=ECHO; exposure_time=7 суток; viability_reagent=CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573); instrument=EnVision",
+        "endpoint": "IC50",
+        "replicates": null,
+        "evidence_ids": [
+          "E-ASSAY-cell_proliferation"
+        ]
+      }
+    ],
+    "results": [
+      {
+        "id": "R-usp1_enzymatic-1",
+        "compound_id": "C1",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 18.7,
+        "unit": "nM",
+        "relation": "=",
+        "category": "A",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-1"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-1",
+        "compound_id": "C1",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 214.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-1"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-2",
+        "compound_id": "C2",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 176.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-2"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-2",
+        "compound_id": "C2",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 684.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-2"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-3",
+        "compound_id": "C3",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 3420.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "C",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-3"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-3",
+        "compound_id": "C3",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 7860.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "C",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-3"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-4",
+        "compound_id": "C4",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 6730.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "C",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-4"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-4",
+        "compound_id": "C4",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-4"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-5",
+        "compound_id": "C5",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 2180.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "C",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-5"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-5",
+        "compound_id": "C5",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 24600.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "D",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-5"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-6",
+        "compound_id": "C6",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 18900.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "D",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-6"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-6",
+        "compound_id": "C6",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-6"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-7",
+        "compound_id": "C7",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 328.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-7"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-7",
+        "compound_id": "C7",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 742.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-7"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-8",
+        "compound_id": "C8",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 91.4,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-8"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-8",
+        "compound_id": "C8",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 356.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-8"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-9",
+        "compound_id": "C9",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 542.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-9"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-9",
+        "compound_id": "C9",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 918.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-9"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-10",
+        "compound_id": "C10",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 11.6,
+        "unit": "nM",
+        "relation": "=",
+        "category": "A",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-10"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-10",
+        "compound_id": "C10",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 37.8,
+        "unit": "nM",
+        "relation": "=",
+        "category": "A",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-10"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-11",
+        "compound_id": "C11",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 27.3,
+        "unit": "nM",
+        "relation": "=",
+        "category": "A",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-11"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-11",
+        "compound_id": "C11",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 44.1,
+        "unit": "nM",
+        "relation": "=",
+        "category": "A",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-11"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-12",
+        "compound_id": "C12",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 263.0,
+        "unit": "nM",
+        "relation": "=",
+        "category": "B",
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-12"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-12",
+        "compound_id": "C12",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-12"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-13",
+        "compound_id": "C13",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-13"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-13",
+        "compound_id": "C13",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-13"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-14",
+        "compound_id": "C14",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-14"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-14",
+        "compound_id": "C14",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-14"
+        ]
+      },
+      {
+        "id": "R-usp1_enzymatic-15",
+        "compound_id": "C15",
+        "assay_id": "usp1_enzymatic",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-usp1_enzymatic-15"
+        ]
+      },
+      {
+        "id": "R-cell_proliferation-15",
+        "compound_id": "C15",
+        "assay_id": "cell_proliferation",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": null,
+        "unit": null,
+        "relation": null,
+        "category": null,
+        "availability": "NOT_TESTED",
+        "evidence_ids": [
+          "E-ACT-cell_proliferation-15"
+        ]
+      }
+    ],
+    "assertions": [],
+    "gaps": []
+  },
+  "unresolved_relationships": [],
+  "task_context": {
+    "sections": [
+      "SUMMARY",
+      "DETAILED_DESCRIPTION",
+      "EXAMPLES",
+      "CLAIMS"
+    ],
+    "technical_problem": null,
+    "technical_problem_evidence_ids": [],
+    "technical_result": null,
+    "technical_result_evidence_ids": [],
+    "approved_medical_use": null,
+    "medical_use_evidence_ids": [],
+    "medical_use_policy": "PROJECT_DOCUMENTS_ONLY",
+    "user_instructions": [],
+    "external_sources_allowed": false,
+    "output_pair": [
+      "PATENT_DRAFT",
+      "SCIENTIFIC_REVIEW"
+    ]
+  },
+  "run_policy": {
+    "max_correction_attempts": 1,
+    "retry_after_policy": null,
+    "trusted_reviewers": [],
+    "allow_reference_patents_for_style_only": true
+  },
+  "run_metadata": {
+    "prompt_pack_version": "0.2.0",
+    "input_snapshot_id": "usp1-official-15",
+    "input_snapshot_hash": "3ba57942ba487d623c7bc187e0bd8e746efaf21d571c1b072c1e3566583bd7ab",
+    "model_provider": "deepseek",
+    "model_name": "deepseek-chat",
+    "temperature": 0.0,
+    "created_at": "2026-12-01T01:02:37.150994+00:00"
+  },
+  "planning_result": null,
+  "prior_sections": {},
+  "validation_feedback": [
+    {
+      "issue_id": "F001",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R02 соединение 13: нет результатов ни по одной методике; нет и методики синтеза: в Examples подавать нечего, остаётся только охват формулой Маркуша",
+      "required_action": "Включить в Detailed Description и в охват формулы Маркуша, в Examples подать только структуру и синтез, без утверждений об активности."
+    },
+    {
+      "issue_id": "F002",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R02 соединение 14: нет результатов ни по одной методике; нет и методики синтеза: в Examples подавать нечего, остаётся только охват формулой Маркуша",
+      "required_action": "Включить в Detailed Description и в охват формулы Маркуша, в Examples подать только структуру и синтез, без утверждений об активности."
+    },
+    {
+      "issue_id": "F003",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R02 соединение 15: нет результатов ни по одной методике; нет и методики синтеза: в Examples подавать нечего, остаётся только охват формулой Маркуша",
+      "required_action": "Включить в Detailed Description и в охват формулы Маркуша, в Examples подать только структуру и синтез, без утверждений об активности."
+    },
+    {
+      "issue_id": "F004",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R06 методика usp1_enzymatic: не указаны параметры: reaction_volume, concentration_range, replicates",
+      "required_action": "Перечислить недостающие параметры и запросить их у экспериментатора. До получения не писать в заявке деталей, которых нет в источнике."
+    },
+    {
+      "issue_id": "F005",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R06 методика cell_proliferation: не указаны параметры: mixing_speed, cells_per_well, concentration_range, replicates, reference_compound",
+      "required_action": "Перечислить недостающие параметры и запросить их у экспериментатора. До получения не писать в заявке деталей, которых нет в источнике."
+    },
+    {
+      "issue_id": "F006",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R07 методика cell_proliferation: в описании нет референсного соединения или контроля растворителя",
+      "required_action": "Указать референс (для USP1 это ML-323) и контроль растворителя, привести их значения в том же прогоне."
+    },
+    {
+      "issue_id": "F007",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R08 методика usp1_enzymatic: число повторов не сообщено ни для одного из 12 измерений (соединения 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12)",
+      "required_action": "Указать число независимых повторов и разброс. Если повтор был один, так и написать, не скрывая."
+    },
+    {
+      "issue_id": "F008",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R08 методика cell_proliferation: число повторов не сообщено ни для одного из 9 измерений (соединения 1, 2, 3, 5, 7, 8, 9, 10, 11)",
+      "required_action": "Указать число независимых повторов и разброс. Если повтор был один, так и написать, не скрывая."
+    },
+    {
+      "issue_id": "F009",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R09 методика usp1_enzymatic: диапазон концентраций не сообщён ни для одного из 12 измерений",
+      "required_action": "Внести диапазон, число точек и модель подгонки (у нас нелинейная регрессия в GraphPad Prism)."
+    },
+    {
+      "issue_id": "F010",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R09 методика cell_proliferation: диапазон концентраций не сообщён ни для одного из 9 измерений",
+      "required_action": "Внести диапазон, число точек и модель подгонки (у нас нелинейная регрессия в GraphPad Prism)."
+    },
+    {
+      "issue_id": "F011",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R13 методика cell_proliferation, параметр mixing_speed: в первоисточнике есть: «contents were mixed on an orbital shaker at 400g for 2 min» (WO 2023/083285, [0256]), в записке параметр отсутствует",
+      "required_action": "Сверять извлечённые параметры с цитатой из источника, недостающие добавлять, а не заполнять по памяти модели."
+    },
+    {
+      "issue_id": "F012",
+      "severity": "REVIEW",
+      "status": "OPEN",
+      "description": "R15 методика cell_proliferation: в классе A примеров 2, минимум 3",
+      "required_action": "Либо добавить примеры в лучший класс, либо сузить формулу Маркуша до подсемейства, где примеры есть."
+    },
+    {
+      "issue_id": "F013",
+      "severity": "WARN",
+      "status": "OPEN",
+      "description": "R12 соединение 4: есть usp1_enzymatic, нет cell_proliferation",
+      "required_action": "В таблице оставить пустую ячейку, в тексте формулировать активность только по тому тесту, где есть данные."
+    },
+    {
+      "issue_id": "F014",
+      "severity": "WARN",
+      "status": "OPEN",
+      "description": "R12 соединение 6: есть usp1_enzymatic, нет cell_proliferation",
+      "required_action": "В таблице оставить пустую ячейку, в тексте формулировать активность только по тому тесту, где есть данные."
+    },
+    {
+      "issue_id": "F015",
+      "severity": "WARN",
+      "status": "OPEN",
+      "description": "R12 соединение 12: есть usp1_enzymatic, нет cell_proliferation",
+      "required_action": "В таблице оставить пустую ячейку, в тексте формулировать активность только по тому тесту, где есть данные."
+    }
+  ],
+  "retry_state": null
+}

@@ -1,0 +1,3 @@
+strategy,cluster_id,constant_atoms,constant_fraction_pct,variable_regions,original_molecules,generated_molecules,covered_molecules,missing_molecules,extra_molecules,coverage_pct,exact_set_match,missing_smiles,extra_smiles,errors,provenance_errors
+RECURSIVE_MULTI_REGION,CLUSTER_001,22,58.30597804282015,2,8,8,8,0,0,100.0,True,[],[],[],[]
+VARIABLE_LINKER,CLUSTER_002,24,76.45161290322581,1,5,5,5,0,0,100.0,True,[],[],[],[]

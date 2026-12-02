@@ -1,0 +1,443 @@
+{
+  "project_id": "USP1_BENCHMARK",
+  "generation_id": "USP1-FIXTURE-V02",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "generation_mode": "FULL",
+  "assistance_mode": "ASSISTED",
+  "selected_markush_id": null,
+  "scientific_data": {
+    "schema_version": "0.1.0",
+    "project_id": "USP1_BENCHMARK",
+    "dataset_kind": "REAL",
+    "sources": [
+      {
+        "id": "SDF",
+        "filename": "ISM_mols_with_activity (2).sdf",
+        "language": "EN",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "XLS",
+        "filename": "Insilico_USP1_structures_activities.xlsx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "BIO",
+        "filename": "Записка Биолога (2).docx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      },
+      {
+        "id": "SYN",
+        "filename": "Записка Синтетика (2)(1).docx",
+        "language": "RU",
+        "role": "PROJECT_DATA"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "EC1",
+        "source_id": "SDF",
+        "locator": "record 1; mol block; Compound_No",
+        "original_text": "Compound_No=1; canonical SMILES=COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit MolToSmiles"
+      },
+      {
+        "id": "EU1",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!C3; A4; C4",
+        "original_text": "USP1 IC₅₀, нМ; compound 1; 18.7",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EL1",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!D3; A4; D4",
+        "original_text": "MDA-MB-436 IC₅₀, нМ; compound 1; 214",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EC2",
+        "source_id": "SDF",
+        "locator": "record 2; mol block; Compound_No",
+        "original_text": "Compound_No=2; canonical SMILES=COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)ncc2cn1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit MolToSmiles"
+      },
+      {
+        "id": "EU2",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!C3; A5; C5",
+        "original_text": "USP1 IC₅₀, нМ; compound 2; 176",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EL2",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!D3; A5; D5",
+        "original_text": "MDA-MB-436 IC₅₀, нМ; compound 2; 684",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EC4",
+        "source_id": "SDF",
+        "locator": "record 4; mol block; Compound_No",
+        "original_text": "Compound_No=4; canonical SMILES=COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit MolToSmiles"
+      },
+      {
+        "id": "EU4",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!C3; A7; C7",
+        "original_text": "USP1 IC₅₀, нМ; compound 4; 6730",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EC10",
+        "source_id": "SDF",
+        "locator": "record 10; mol block; Compound_No",
+        "original_text": "Compound_No=10; canonical SMILES=COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63n3nc(C(F)(F)F)cc3C)c2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit MolToSmiles"
+      },
+      {
+        "id": "EU10",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!C3; A13; C13",
+        "original_text": "USP1 IC₅₀, нМ; compound 10; 11.6",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EL10",
+        "source_id": "XLS",
+        "locator": "Структуры и активности!D3; A13; D13",
+        "original_text": "MDA-MB-436 IC₅₀, нМ; compound 10; 37.8",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EC13",
+        "source_id": "SDF",
+        "locator": "record 13; mol block; Compound_No",
+        "original_text": "Compound_No=13; canonical SMILES=COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "REPORTED_STRUCTURE",
+        "transformation": "RDKit MolToSmiles"
+      },
+      {
+        "id": "EAU",
+        "source_id": "BIO",
+        "locator": "paragraphs 2–3 (1-based)",
+        "original_text": "Для ферментативного эксперимента использовал рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050). Реакцию проводил в модифицированном буфере HEPES с pH 8,0, концентрация комплекса составляла 2 нМ. Исследуемое соединение или соответствующий растворитель предварительно инкубировал с ферментом 15 мин при комнатной температуре. Затем добавлял субстрат Ubiquitin Rhodamine 110 (R&D, U-555-050) до концентрации 500 нМ, запуская реакцию.\nФлуоресценцию регистрировал в кинетическом режиме при длинах волн возбуждения 485 нм и эмиссии 535 нм. В качестве показателя активности использовал скорость изменения интенсивности флуоресценции. Референсным ингибитором служил ML-323. По результатам измерений строил зависимости эффекта от концентрации соединения и обрабатывал их методом нелинейной регрессии в GraphPad Prism.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EAL",
+        "source_id": "BIO",
+        "locator": "paragraphs 4–6 (1-based)",
+        "original_text": "Клеточный эксперимент проводил на линии MDA-MB-436. Клетки выращивал в среде Leibovitz L-15 с добавлением инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки. Культуру поддерживал при 37 °C во влажной атмосфере с 5% CO₂. Клетки пассировал до достижения полной конфлюэнтности, отделяя их от поверхности трипсином.\nДля оценки действия соединений клетки высевал в 384-луночные планшеты и оставлял на 24 ч для прикрепления. Затем вносил соединения с помощью дозатора ECHO и инкубировал клетки ещё 7 суток при 37 °C и 5% CO₂.\nКоличество жизнеспособных клеток оценивал с помощью набора CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573). После добавления реагента планшеты перемешивал на орбитальном шейкере 2 мин, затем центрифугировал 2 мин при 1000 об/мин. Выдерживал 30 мин при комнатной температуре и измерял люминесценцию на приборе EnVision.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      },
+      {
+        "id": "EY1",
+        "source_id": "SYN",
+        "locator": "paragraph 14 (1-based), compound 1 final step",
+        "original_text": "На заключительную реакцию взял 0,12 г этого хлорпроизводного и 0,13 г ранее полученного пиримидинового бороната. Растворил их в диоксане (6 мл) и воде (1 мл), в атмосфере азота добавил Na₂CO₃ (0,10 г) и Pd(PPh₃)₄ (0,04 г). Смесь перемешивал при 100 °C 16 ч. После охлаждения до комнатной температуры добавил воду (20 мл) и экстрагировал этилацетатом три раза по 15 мл. Объединённую органическую фазу промыл насыщенным раствором NaCl (20 мл), высушил над Na₂SO₄, отфильтровал и упарил при пониженном давлении. Продукт очистил препаративной ТСХ, элюент — петролейный эфир/этилацетат 3:2. Получил 50 мг соединения 1, выход 32%.",
+        "verification": "VERIFIED",
+        "readability": "PASS",
+        "kind": "EXPERIMENTAL",
+        "transformation": null
+      }
+    ],
+    "compounds": [
+      {
+        "id": "C1",
+        "original_ids": [
+          "1"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "EC1"
+        ]
+      },
+      {
+        "id": "C2",
+        "original_ids": [
+          "2"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)ncc2cn1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "EC2"
+        ]
+      },
+      {
+        "id": "C4",
+        "original_ids": [
+          "4"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "EC4"
+        ]
+      },
+      {
+        "id": "C10",
+        "original_ids": [
+          "10"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63n3nc(C(F)(F)F)cc3C)c2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "EC10"
+        ]
+      },
+      {
+        "id": "C13",
+        "original_ids": [
+          "13"
+        ],
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+        "identity": "CONFIRMED",
+        "evidence_ids": [
+          "EC13"
+        ]
+      }
+    ],
+    "markush": [],
+    "syntheses": [],
+    "characterizations": [],
+    "assays": [
+      {
+        "id": "U",
+        "type": "BIOCHEMICAL",
+        "model": "human USP1/UAF1",
+        "target": "USP1/UAF1",
+        "procedure": "Для ферментативного эксперимента использовал рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050). Реакцию проводил в модифицированном буфере HEPES с pH 8,0, концентрация комплекса составляла 2 нМ. Исследуемое соединение или соответствующий растворитель предварительно инкубировал с ферментом 15 мин при комнатной температуре. Затем добавлял субстрат Ubiquitin Rhodamine 110 (R&D, U-555-050) до концентрации 500 нМ, запуская реакцию.\nФлуоресценцию регистрировал в кинетическом режиме при длинах волн возбуждения 485 нм и эмиссии 535 нм. В качестве показателя активности использовал скорость изменения интенсивности флуоресценции. Референсным ингибитором служил ML-323. По результатам измерений строил зависимости эффекта от концентрации соединения и обрабатывал их методом нелинейной регрессии в GraphPad Prism.",
+        "endpoint": "IC50",
+        "replicates": null,
+        "evidence_ids": [
+          "EAU"
+        ]
+      },
+      {
+        "id": "L",
+        "type": "CELLULAR",
+        "model": "MDA-MB-436",
+        "target": null,
+        "procedure": "Клеточный эксперимент проводил на линии MDA-MB-436. Клетки выращивал в среде Leibovitz L-15 с добавлением инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки. Культуру поддерживал при 37 °C во влажной атмосфере с 5% CO₂. Клетки пассировал до достижения полной конфлюэнтности, отделяя их от поверхности трипсином.\nДля оценки действия соединений клетки высевал в 384-луночные планшеты и оставлял на 24 ч для прикрепления. Затем вносил соединения с помощью дозатора ECHO и инкубировал клетки ещё 7 суток при 37 °C и 5% CO₂.\nКоличество жизнеспособных клеток оценивал с помощью набора CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573). После добавления реагента планшеты перемешивал на орбитальном шейкере 2 мин, затем центрифугировал 2 мин при 1000 об/мин. Выдерживал 30 мин при комнатной температуре и измерял люминесценцию на приборе EnVision.",
+        "endpoint": "IC50",
+        "replicates": null,
+        "evidence_ids": [
+          "EAL"
+        ]
+      }
+    ],
+    "results": [
+      {
+        "id": "RU1",
+        "compound_id": "C1",
+        "assay_id": "U",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 18.7,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EU1"
+        ]
+      },
+      {
+        "id": "RL1",
+        "compound_id": "C1",
+        "assay_id": "L",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 214,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EL1"
+        ]
+      },
+      {
+        "id": "RU2",
+        "compound_id": "C2",
+        "assay_id": "U",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 176,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EU2"
+        ]
+      },
+      {
+        "id": "RL2",
+        "compound_id": "C2",
+        "assay_id": "L",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 684,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EL2"
+        ]
+      },
+      {
+        "id": "RU4",
+        "compound_id": "C4",
+        "assay_id": "U",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 6730,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EU4"
+        ]
+      },
+      {
+        "id": "RU10",
+        "compound_id": "C10",
+        "assay_id": "U",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 11.6,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EU10"
+        ]
+      },
+      {
+        "id": "RL10",
+        "compound_id": "C10",
+        "assay_id": "L",
+        "measurement_id": null,
+        "endpoint": "IC50",
+        "value": 37.8,
+        "unit": "nM",
+        "relation": "=",
+        "category": null,
+        "availability": "PRESENT",
+        "evidence_ids": [
+          "EL10"
+        ]
+      }
+    ],
+    "assertions": [],
+    "gaps": []
+  },
+  "task_context": {
+    "sections": [
+      "SUMMARY",
+      "DETAILED_DESCRIPTION",
+      "EXAMPLES",
+      "CLAIMS"
+    ],
+    "technical_problem": null,
+    "technical_result": null,
+    "approved_medical_use": null,
+    "user_instructions": [],
+    "external_sources_allowed": false,
+    "output_pair": [
+      "PATENT_DRAFT",
+      "SCIENTIFIC_REVIEW"
+    ],
+    "medical_use_policy": "PROJECT_DOCUMENTS_ONLY",
+    "technical_problem_evidence_ids": [],
+    "technical_result_evidence_ids": [],
+    "medical_use_evidence_ids": []
+  },
+  "run_policy": {
+    "max_correction_attempts": 2,
+    "retry_after_policy": null,
+    "trusted_reviewers": [],
+    "allow_reference_patents_for_style_only": true
+  },
+  "planning_result": null,
+  "prior_sections": {},
+  "validation_feedback": null,
+  "retry_state": null,
+  "markush_handoff": null,
+  "unresolved_relationships": [
+    {
+      "id": "Y1",
+      "record_type": "SYNTHESIS",
+      "source_id": "SYN",
+      "locator": "paragraph 14 (1-based), compound 1 final step",
+      "evidence_ids": [
+        "EY1"
+      ],
+      "candidate_entity_ids": [],
+      "relationship_status": "UNRESOLVED",
+      "raw_reference": "{\"id\": \"Y1\", \"compound_id\": null, \"procedure\": \"На заключительную реакцию взял 0,12 г этого хлорпроизводного и 0,13 г ранее полученного пиримидинового бороната. Растворил их в диоксане (6 мл) и воде (1 мл), в атмосфере азота добавил Na₂CO₃ (0,10 г) и Pd(PPh₃)₄ (0,04 г). Смесь перемешивал при 100 °C 16 ч. После охлаждения до комнатной температуры добавил воду (20 мл) и экстрагировал этилацетатом три раза по 15 мл. Объединённую органическую фазу промыл насыщенным раствором NaCl (20 мл), высушил над Na₂SO₄, отфильтровал и упарил при пониженном давлении. Продукт очистил препаративной ТСХ, элюент — петролейный эфир/этилацетат 3:2. Получил 50 мг соединения 1, выход 32%.\", \"execution\": \"PERFORMED\", \"yield_percent\": 32, \"evidence_ids\": [\"EY1\"]}",
+      "question": "Какой образец и какая структура соответствуют записи Y1?"
+    }
+  ],
+  "run_metadata": {
+    "prompt_pack_version": "0.2.0",
+    "input_snapshot_id": null,
+    "input_snapshot_hash": null,
+    "model_provider": null,
+    "model_name": null,
+    "temperature": null,
+    "created_at": null
+  }
+}

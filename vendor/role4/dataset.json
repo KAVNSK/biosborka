@@ -1,0 +1,1514 @@
+{
+  "project": {
+    "name": "USP1 small molecule inhibitors",
+    "target": "USP1/UAF1",
+    "sources": [
+      {
+        "source_id": "sdf-activity",
+        "file": "ISM_mols_with_activity.sdf",
+        "kind": "sdf",
+        "note": "структуры, численные IC50 и категории"
+      },
+      {
+        "source_id": "bio-doc",
+        "file": "Записка Биолога.docx",
+        "kind": "docx",
+        "note": "протоколы ферментативного и клеточного тестов"
+      },
+      {
+        "source_id": "synth-doc",
+        "file": "Записка Синтетика.docx",
+        "kind": "docx",
+        "note": "методики синтеза и аналитика соединений 1-12"
+      },
+      {
+        "source_id": "xlsx-activity",
+        "file": "Insilico_USP1_structures_activities.xlsx",
+        "kind": "xlsx",
+        "note": "та же таблица результатов; структуры вставлены картинками, SMILES нет"
+      }
+    ]
+  },
+  "assays": [
+    {
+      "assay_id": "usp1_enzymatic",
+      "name": "Ингибирование ферментативной активности комплекса USP1/UAF1",
+      "assay_type": "biochemical",
+      "endpoint": "IC50",
+      "unit": "nM",
+      "direction": "lower_is_better",
+      "parameters": {
+        "target": {
+          "value": "USP1/UAF1",
+          "label": "мишень",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ние ферментативной активности комплекса USP1/UAF1, затем исследовал влияние на рост клето",
+            "extracted_by": "rule"
+          }
+        },
+        "protein_source": {
+          "value": "рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050)",
+          "label": "источник белка",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ерментативного эксперимента использовал рекомбинантный человеческий комплекс USP1/UAF1, полученный в клетках Sf21 с помощью бакуловирусной системы экспрессии (R&D, E-568-050). Реакцию проводил в модифицированном бу",
+            "extracted_by": "rule"
+          }
+        },
+        "protein_concentration": {
+          "value": "2 нМ",
+          "label": "концентрация фермента",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "модифицированном буфере HEPES с pH 8,0, концентрация комплекса составляла 2 нМ. Исследуемое соединение или соответству",
+            "extracted_by": "rule"
+          }
+        },
+        "buffer": {
+          "value": "модифицированном буфере HEPES",
+          "label": "буфер",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ии (R&D, E-568-050). Реакцию проводил в модифицированном буфере HEPES с pH 8,0, концентрация комплекса состав",
+            "extracted_by": "rule"
+          }
+        },
+        "ph": {
+          "value": "8,0",
+          "label": "pH",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "водил в модифицированном буфере HEPES с pH 8,0, концентрация комплекса составляла 2 нМ",
+            "extracted_by": "rule"
+          }
+        },
+        "preincubation": {
+          "value": "15 мин",
+          "label": "предынкубация",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ветствующий растворитель предварительно инкубировал с ферментом 15 мин при комнатной температуре. Затем добавл",
+            "extracted_by": "rule"
+          }
+        },
+        "substrate": {
+          "value": "Ubiquitin Rhodamine 110",
+          "label": "субстрат",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ой температуре. Затем добавлял субстрат Ubiquitin Rhodamine 110 (R&D, U-555-050) до концентрации 500 нМ",
+            "extracted_by": "rule"
+          }
+        },
+        "substrate_concentration": {
+          "value": "500 нМ",
+          "label": "концентрация субстрата",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "biquitin Rhodamine 110 (R&D, U-555-050) до концентрации 500 нМ, запуская реакцию. Флуоресценцию регист",
+            "extracted_by": "rule"
+          }
+        },
+        "readout": {
+          "value": "Флуоресценцию регистрировал в кинетическом режиме",
+          "label": "способ считывания",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "концентрации 500 нМ, запуская реакцию. Флуоресценцию регистрировал в кинетическом режиме при длинах волн возбуждения 485 нм и эм",
+            "extracted_by": "rule"
+          }
+        },
+        "wavelengths": {
+          "value": "485 нм / 535 нм",
+          "label": "длины волн",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "л в кинетическом режиме при длинах волн возбуждения 485 нм и эмиссии 535 нм. В качестве показателя активности испол",
+            "extracted_by": "rule"
+          }
+        },
+        "reference_compound": {
+          "value": "ML-323",
+          "label": "референсный ингибитор",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "изменения интенсивности флуоресценции. Референсным ингибитором служил ML-323. По результатам измерений строил зависи",
+            "extracted_by": "rule"
+          }
+        },
+        "fit_model": {
+          "value": "методом нелинейной регрессии в GraphPad Prism",
+          "label": "модель подгонки",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "онцентрации соединения и обрабатывал их методом нелинейной регрессии в GraphPad Prism. Клеточный эксперимент проводил на лини",
+            "extracted_by": "rule"
+          }
+        }
+      },
+      "provenance": {
+        "source_id": "bio-doc",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "assay_id": "cell_proliferation",
+      "name": "Пролиферация клеток рака молочной железы MDA-MB-436",
+      "assay_type": "cell_based",
+      "endpoint": "IC50",
+      "unit": "nM",
+      "direction": "lower_is_better",
+      "parameters": {
+        "cell_line": {
+          "value": "MDA-MB-436",
+          "label": "линия клеток",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ние на рост клеток рака молочной железы MDA-MB-436. Для ферментативного эксперимента испол",
+            "extracted_by": "rule"
+          }
+        },
+        "medium": {
+          "value": "Leibovitz L-15",
+          "label": "среда",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ии MDA-MB-436. Клетки выращивал в среде Leibovitz L-15 с добавлением инсулина (10 мкг/мл), глу",
+            "extracted_by": "rule"
+          }
+        },
+        "supplements": {
+          "value": "инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки",
+          "label": "добавки",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ал в среде Leibovitz L-15 с добавлением инсулина (10 мкг/мл), глутатиона (16 мкг/мл) и 10% эмбриональной бычьей сыворотки. Культуру поддерживал при 37 °C во влаж",
+            "extracted_by": "rule"
+          }
+        },
+        "atmosphere": {
+          "value": "37 °C во влажной атмосфере с 5% CO₂",
+          "label": "условия культивирования",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ьей сыворотки. Культуру поддерживал при 37 °C во влажной атмосфере с 5% CO₂. Клетки пассировал до достижения полной",
+            "extracted_by": "rule"
+          }
+        },
+        "plate_format": {
+          "value": "384-луночные планшеты",
+          "label": "формат планшета",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ки действия соединений клетки высевал в 384-луночные планшеты и оставлял на 24 ч для прикрепления. За",
+            "extracted_by": "rule"
+          }
+        },
+        "seeding_time": {
+          "value": "24 ч",
+          "label": "время прикрепления",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "летки высевал в 384-луночные планшеты и оставлял на 24 ч для прикрепления. Затем вносил соединения с помощью доза",
+            "extracted_by": "rule"
+          }
+        },
+        "dosing_device": {
+          "value": "ECHO",
+          "label": "способ дозирования",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "я прикрепления. Затем вносил соединения с помощью дозатора ECHO и инкубировал клетки ещё 7 суток при 37",
+            "extracted_by": "rule"
+          }
+        },
+        "exposure_time": {
+          "value": "7 суток",
+          "label": "экспозиция",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ил соединения с помощью дозатора ECHO и инкубировал клетки ещё 7 суток при 37 °C и 5% CO₂. Количество жизнеспо",
+            "extracted_by": "rule"
+          }
+        },
+        "viability_reagent": {
+          "value": "CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573)",
+          "label": "реагент",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "собных клеток оценивал с помощью набора CellTiter-Glo Luminescent Cell Viability Assay (Promega, G7573). После добавления реагента планшеты пер",
+            "extracted_by": "rule"
+          }
+        },
+        "instrument": {
+          "value": "EnVision",
+          "label": "прибор",
+          "provenance": {
+            "source_id": "bio-doc",
+            "quote": "ивал 30 мин при комнатной температуре и измерял люминесценцию на приборе EnVision.",
+            "extracted_by": "rule"
+          }
+        }
+      },
+      "provenance": {
+        "source_id": "bio-doc",
+        "extracted_by": "rule"
+      }
+    }
+  ],
+  "parameter_dictionary": {
+    "biochemical": [
+      "target",
+      "protein_source",
+      "protein_concentration",
+      "buffer",
+      "ph",
+      "preincubation",
+      "substrate",
+      "substrate_concentration",
+      "readout",
+      "wavelengths",
+      "reference_compound",
+      "fit_model",
+      "reaction_volume",
+      "concentration_range",
+      "replicates"
+    ],
+    "cell_based": [
+      "cell_line",
+      "medium",
+      "supplements",
+      "atmosphere",
+      "plate_format",
+      "seeding_time",
+      "dosing_device",
+      "exposure_time",
+      "viability_reagent",
+      "instrument",
+      "mixing_speed",
+      "cells_per_well",
+      "concentration_range",
+      "replicates",
+      "reference_compound"
+    ]
+  },
+  "compounds": [
+    {
+      "compound_id": 1,
+      "aliases": [
+        {
+          "alias": "1",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "1",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 1",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)cc1",
+        "inchikey": "JIYWSDWMPWYFSD-UHFFFAOYSA-N",
+        "molecular_formula": "C26H22F3N7O",
+        "exact_mass": 505.1838,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 32,
+        "analytics": {
+          "lcms_mh_plus": 506.2,
+          "nmr_proton_sum": 22
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 1",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 2,
+      "aliases": [
+        {
+          "alias": "2",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "2",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 2",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)ncc2cn1",
+        "inchikey": "NUZVNLXVNTYCEA-UHFFFAOYSA-N",
+        "molecular_formula": "C26H22F3N7O",
+        "exact_mass": 505.1838,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 39,
+        "analytics": {
+          "lcms_mh_plus": 506.2,
+          "nmr_proton_sum": 22
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 2",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 3,
+      "aliases": [
+        {
+          "alias": "3",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "3",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 3",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cnc2cnn(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "inchikey": "LUSRFZNAIVVYCO-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8O",
+        "exact_mass": 506.179,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 26,
+        "analytics": {
+          "lcms_mh_plus": 507.2,
+          "nmr_proton_sum": 21
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 3",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 4,
+      "aliases": [
+        {
+          "alias": "4",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "4",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 4",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cnn2Cc2ccc(-n3nc(C(F)(F)F)cc3C)cc2)nn1",
+        "inchikey": "UTWZVBJRXPLVQZ-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8O",
+        "exact_mass": 506.179,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 27,
+        "analytics": {
+          "lcms_mh_plus": 507.2,
+          "nmr_proton_sum": 21
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 4",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 5,
+      "aliases": [
+        {
+          "alias": "5",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "5",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 5",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cn2c(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)nnc2cn1",
+        "inchikey": "UAYAWJPNOFNSPI-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8O",
+        "exact_mass": 506.179,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 10,
+        "analytics": {
+          "lcms_mh_plus": 507.2,
+          "nmr_proton_sum": 21
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 5",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 6,
+      "aliases": [
+        {
+          "alias": "6",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "6",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 6",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cnc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2c1",
+        "inchikey": "URPFUQQEAWEVHI-UHFFFAOYSA-N",
+        "molecular_formula": "C26H22F3N7O",
+        "exact_mass": 505.1838,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 22,
+        "analytics": {
+          "lcms_mh_plus": 506.2,
+          "nmr_proton_sum": 22
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 6",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 7,
+      "aliases": [
+        {
+          "alias": "7",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "7",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 7",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2c(=O)n(C)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "inchikey": "FVIFKZBVBUJZMR-UHFFFAOYSA-N",
+        "molecular_formula": "C26H23F3N8O2",
+        "exact_mass": 536.1896,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 11,
+        "analytics": {
+          "lcms_mh_plus": 537.2,
+          "nmr_proton_sum": 23
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 7",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 8,
+      "aliases": [
+        {
+          "alias": "8",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "8",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 8",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2oc(=O)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "inchikey": "QKXJHTGRMROGMK-UHFFFAOYSA-N",
+        "molecular_formula": "C25H20F3N7O3",
+        "exact_mass": 523.158,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 18,
+        "analytics": {
+          "lcms_mh_plus": 524.2,
+          "nmr_proton_sum": 20
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 8",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 9,
+      "aliases": [
+        {
+          "alias": "9",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "9",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 9",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2[nH]c(=S)n(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)c2n1",
+        "inchikey": "HCAPMLSOQBPLDX-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8OS",
+        "exact_mass": 538.1511,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 16,
+        "analytics": {
+          "lcms_mh_plus": 539.2,
+          "nmr_proton_sum": 21
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 9",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 10,
+      "aliases": [
+        {
+          "alias": "10",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "10",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 10",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63n3nc(C(F)(F)F)cc3C)c2n1",
+        "inchikey": "ZGEJRZPOTFZLRY-UHFFFAOYSA-N",
+        "molecular_formula": "C27H23F3N8O",
+        "exact_mass": 532.1947,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 6,
+        "analytics": {
+          "lcms_mh_plus": 533.3,
+          "nmr_proton_sum": 23
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 10",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 11,
+      "aliases": [
+        {
+          "alias": "11",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "11",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 11",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnn(CC34C5C6C3C3C4C5C63c3nc(C(F)(F)F)cn3C(C)C)c2n1",
+        "inchikey": "MUEMGFUBVLZUKF-UHFFFAOYSA-N",
+        "molecular_formula": "C29H27F3N8O",
+        "exact_mass": 560.226,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 6,
+        "analytics": {
+          "lcms_mh_plus": 561.3,
+          "nmr_proton_sum": 27
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 11",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 12,
+      "aliases": [
+        {
+          "alias": "12",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "12",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "Соединение 12",
+          "source_id": "synth-doc",
+          "match_method": "calculated_mass",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1cc2c(cn1)cnn2Cc1ccc(-n2nc(C(F)(F)F)cc2C)nc1",
+        "inchikey": "MRLQWXFWVMHCGY-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8O",
+        "exact_mass": 506.179,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": true,
+        "yield_percent": 13,
+        "analytics": {
+          "lcms_mh_plus": 507.3,
+          "nmr_proton_sum": 21
+        },
+        "provenance": {
+          "source_id": "synth-doc",
+          "paragraph": "Соединение 12",
+          "extracted_by": "rule"
+        }
+      }
+    },
+    {
+      "compound_id": 13,
+      "aliases": [
+        {
+          "alias": "13",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "13",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-n4nc(C(F)(F)F)cc4C)cc3)n2n1",
+        "inchikey": "XOPTUNIYPSSONS-UHFFFAOYSA-N",
+        "molecular_formula": "C25H21F3N8O",
+        "exact_mass": 506.179,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": false,
+        "provenance": {
+          "source_id": "synth-doc",
+          "extracted_by": "rule",
+          "quote": "соединение в записке синтетика не описано"
+        }
+      }
+    },
+    {
+      "compound_id": 14,
+      "aliases": [
+        {
+          "alias": "14",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "14",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "COc1ncnc(C2CC2)c1-c1ncc2cnc(Cc3ccc(-c4nc(C(F)(F)F)cn4C(C)C)cc3)n2n1",
+        "inchikey": "ZOTPJDPEFLZTMC-UHFFFAOYSA-N",
+        "molecular_formula": "C27H25F3N8O",
+        "exact_mass": 534.2103,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": false,
+        "provenance": {
+          "source_id": "synth-doc",
+          "extracted_by": "rule",
+          "quote": "соединение в записке синтетика не описано"
+        }
+      }
+    },
+    {
+      "compound_id": 15,
+      "aliases": [
+        {
+          "alias": "15",
+          "source_id": "sdf-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        },
+        {
+          "alias": "15",
+          "source_id": "xlsx-activity",
+          "match_method": "explicit_number",
+          "match_confidence": "high"
+        }
+      ],
+      "structure": {
+        "smiles": "CCn1cc(C(F)(F)F)nc1C12C3C4C1C1C2C3C41Cn1ncc2cnc(-c3c(OC)ncnc3C3CC3)nc21",
+        "inchikey": "GPTBXUMSRRBNFW-UHFFFAOYSA-N",
+        "molecular_formula": "C28H25F3N8O",
+        "exact_mass": 546.2103,
+        "provenance": {
+          "source_id": "sdf-activity",
+          "sdf_field": "mol block",
+          "extracted_by": "rdkit"
+        }
+      },
+      "synthesis": {
+        "described": false,
+        "provenance": {
+          "source_id": "synth-doc",
+          "extracted_by": "rule",
+          "quote": "соединение в записке синтетика не описано"
+        }
+      }
+    }
+  ],
+  "results": [
+    {
+      "compound_id": 1,
+      "assay_id": "usp1_enzymatic",
+      "value": 18.7,
+      "unit": "nM",
+      "operator": "=",
+      "category": "A",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 1,
+      "assay_id": "cell_proliferation",
+      "value": 214.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 2,
+      "assay_id": "usp1_enzymatic",
+      "value": 176.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 2,
+      "assay_id": "cell_proliferation",
+      "value": 684.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 3,
+      "assay_id": "usp1_enzymatic",
+      "value": 3420.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "C",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 3,
+      "assay_id": "cell_proliferation",
+      "value": 7860.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "C",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 4,
+      "assay_id": "usp1_enzymatic",
+      "value": 6730.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "C",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 4,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 5,
+      "assay_id": "usp1_enzymatic",
+      "value": 2180.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "C",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 5,
+      "assay_id": "cell_proliferation",
+      "value": 24600.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "D",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 6,
+      "assay_id": "usp1_enzymatic",
+      "value": 18900.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "D",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 6,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 7,
+      "assay_id": "usp1_enzymatic",
+      "value": 328.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 7,
+      "assay_id": "cell_proliferation",
+      "value": 742.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 8,
+      "assay_id": "usp1_enzymatic",
+      "value": 91.4,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 8,
+      "assay_id": "cell_proliferation",
+      "value": 356.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 9,
+      "assay_id": "usp1_enzymatic",
+      "value": 542.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 9,
+      "assay_id": "cell_proliferation",
+      "value": 918.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 10,
+      "assay_id": "usp1_enzymatic",
+      "value": 11.6,
+      "unit": "nM",
+      "operator": "=",
+      "category": "A",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 10,
+      "assay_id": "cell_proliferation",
+      "value": 37.8,
+      "unit": "nM",
+      "operator": "=",
+      "category": "A",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 11,
+      "assay_id": "usp1_enzymatic",
+      "value": 27.3,
+      "unit": "nM",
+      "operator": "=",
+      "category": "A",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 11,
+      "assay_id": "cell_proliferation",
+      "value": 44.1,
+      "unit": "nM",
+      "operator": "=",
+      "category": "A",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 12,
+      "assay_id": "usp1_enzymatic",
+      "value": 263.0,
+      "unit": "nM",
+      "operator": "=",
+      "category": "B",
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 12,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 13,
+      "assay_id": "usp1_enzymatic",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 13,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 14,
+      "assay_id": "usp1_enzymatic",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 14,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 15,
+      "assay_id": "usp1_enzymatic",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": "ML-323",
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "USP1_IC50_nM",
+        "extracted_by": "rule"
+      }
+    },
+    {
+      "compound_id": 15,
+      "assay_id": "cell_proliferation",
+      "value": null,
+      "unit": null,
+      "operator": "=",
+      "category": null,
+      "n_replicates": null,
+      "concentration_range": null,
+      "control": null,
+      "status": "not_measured",
+      "provenance": {
+        "source_id": "sdf-activity",
+        "sdf_field": "MDA_MB_436_IC50_nM",
+        "extracted_by": "rule"
+      }
+    }
+  ],
+  "activity_classification": {
+    "scheme_id": "WO2023083285-default",
+    "assay_id": "*",
+    "unit": "nM",
+    "boundary_rule": "upper_inclusive",
+    "bins": [
+      {
+        "label": "A",
+        "min": 0,
+        "max": 50,
+        "wording": "высокая активность"
+      },
+      {
+        "label": "B",
+        "min": 50,
+        "max": 1000,
+        "wording": "умеренная активность"
+      },
+      {
+        "label": "C",
+        "min": 1000,
+        "max": 10000,
+        "wording": "низкая активность"
+      },
+      {
+        "label": "D",
+        "min": 10000,
+        "max": null,
+        "wording": "активность не выявлена"
+      }
+    ]
+  }
+}

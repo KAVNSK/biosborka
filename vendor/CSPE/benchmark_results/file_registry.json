@@ -1,0 +1,11 @@
+[
+  {
+    "file_name": "recovered_pool.csv",
+    "file_path": "/mnt/data/CSPE_package/examples/recovered_pool.csv",
+    "relative_path": "recovered_pool.csv",
+    "extension": ".csv",
+    "file_type": "csv",
+    "size_bytes": 1453,
+    "supported": true
+  }
+]

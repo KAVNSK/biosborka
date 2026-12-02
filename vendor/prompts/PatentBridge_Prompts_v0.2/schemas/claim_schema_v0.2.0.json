@@ -1,0 +1,444 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": "0.2.0"
+    },
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "const": "RU"
+    },
+    "models": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "markush_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mode": {
+            "enum": [
+              "FINITE_INDEPENDENT",
+              "EXTERNAL"
+            ]
+          },
+          "variables": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "markush_id",
+          "mode",
+          "variables",
+          "evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "type": {
+            "enum": [
+              "COMPOUND_GENUS",
+              "COMPOUND_SUBGENUS",
+              "COMPOUND_SPECIFIC",
+              "COMPOSITION",
+              "BIOLOGICAL_USE",
+              "THERAPEUTIC_USE",
+              "PROCESS"
+            ]
+          },
+          "parent_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "markush_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "restrictions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "operation": {
+                  "enum": [
+                    "RESTRICT_VARIABLE",
+                    "FIX_VARIABLE",
+                    "RESTRICT_COMBINATION",
+                    "SELECT_DISCLOSED_SUBFORMULA",
+                    "SELECT_COMPOUNDS"
+                  ]
+                },
+                "variable": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "allowed_values": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "operation",
+                "variable",
+                "allowed_values"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "feature_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "compound_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "formula_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "constraint_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "subset_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "nonempty_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "cross_section_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "text_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "external_check_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "dependency_mode": {
+            "enum": [
+              "NONE",
+              "SINGLE",
+              "ALTERNATIVE"
+            ]
+          },
+          "reference_claim_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "legal_form_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "unity_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "number",
+          "type",
+          "parent_ids",
+          "markush_id",
+          "text",
+          "restrictions",
+          "feature_ids",
+          "compound_ids",
+          "formula_check",
+          "constraint_check",
+          "subset_check",
+          "nonempty_check",
+          "cross_section_check",
+          "text_check",
+          "external_check_evidence_ids"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "claim_features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "claim_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "enum": [
+              "STRUCTURE",
+              "DISCLOSURE",
+              "BIOLOGICAL_FACT",
+              "THERAPEUTIC_PROPOSAL",
+              "COMPOSITION",
+              "PROCESS"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "assertion_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "disclosure_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "semantic_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "scope_review": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "synthesis_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "medical_disclosure_evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "medical_disclosure_check": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          },
+          "reviewer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "claim_id",
+          "type",
+          "text",
+          "evidence_ids",
+          "assertion_ids",
+          "disclosure_check",
+          "semantic_check",
+          "scope_review"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scope_extensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "markush_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "support": {
+            "enum": [
+              "DIRECT_SUPPORT",
+              "DISCLOSED",
+              "INFERRED",
+              "UNSUPPORTED"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "review": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN",
+              "N/A"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "markush_id",
+          "description",
+          "support",
+          "evidence_ids",
+          "review"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "language": {
+      "const": "ru"
+    }
+  },
+  "required": [
+    "version",
+    "project_id",
+    "jurisdiction",
+    "models",
+    "claims",
+    "claim_features",
+    "scope_extensions",
+    "language"
+  ],
+  "additionalProperties": false
+}

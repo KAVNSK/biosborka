@@ -1,0 +1,1177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://patentbridge.local/schemas/prompt_input_contract_v0.2.0.json",
+  "title": "PatentBridge Prompt Input Contract v0.2.0",
+  "type": "object",
+  "required": [
+    "project_id",
+    "generation_id",
+    "jurisdiction",
+    "language",
+    "generation_mode",
+    "assistance_mode",
+    "selected_markush_id",
+    "markush_handoff",
+    "scientific_data",
+    "unresolved_relationships",
+    "task_context",
+    "run_policy",
+    "run_metadata",
+    "planning_result",
+    "prior_sections",
+    "validation_feedback",
+    "retry_state"
+  ],
+  "properties": {
+    "project_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generation_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "jurisdiction": {
+      "const": "RU"
+    },
+    "language": {
+      "const": "ru"
+    },
+    "generation_mode": {
+      "const": "FULL"
+    },
+    "assistance_mode": {
+      "const": "ASSISTED"
+    },
+    "selected_markush_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "markush_handoff": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/markushHandoff"
+        }
+      ]
+    },
+    "scientific_data": {
+      "$ref": "#/$defs/scientificDataSchema"
+    },
+    "unresolved_relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/unresolvedRelationship"
+      }
+    },
+    "task_context": {
+      "$ref": "#/$defs/taskContext"
+    },
+    "run_policy": {
+      "$ref": "#/$defs/runPolicy"
+    },
+    "run_metadata": {
+      "$ref": "#/$defs/runMetadata"
+    },
+    "planning_result": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "prior_sections": {
+      "type": "object"
+    },
+    "validation_feedback": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "retry_state": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "$ref": "#/$defs/retryState"
+        }
+      ]
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "markushHandoff": {
+      "type": "object",
+      "required": [
+        "markush_id",
+        "approval",
+        "selected_by_user",
+        "mode",
+        "representation",
+        "variables",
+        "covered_compound_ids",
+        "evidence_ids",
+        "constraints"
+      ],
+      "properties": {
+        "markush_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approval": {
+          "const": "APPROVED"
+        },
+        "selected_by_user": {
+          "const": true
+        },
+        "mode": {
+          "enum": [
+            "FINITE_INDEPENDENT",
+            "EXTERNAL"
+          ]
+        },
+        "representation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "variables": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          }
+        },
+        "covered_compound_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "constraints": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "constraint_id",
+              "description",
+              "evidence_ids"
+            ],
+            "properties": {
+              "constraint_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1
+              },
+              "machine_expression": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "evidence_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "unresolvedRelationship": {
+      "type": "object",
+      "required": [
+        "id",
+        "record_type",
+        "source_id",
+        "locator",
+        "evidence_ids",
+        "candidate_entity_ids",
+        "relationship_status",
+        "raw_reference",
+        "question"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "record_type": {
+          "enum": [
+            "SYNTHESIS",
+            "RESULT",
+            "CHARACTERIZATION",
+            "ASSAY",
+            "COMPOUND",
+            "OTHER"
+          ]
+        },
+        "source_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "candidate_entity_ids": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "relationship_status": {
+          "enum": [
+            "UNRESOLVED",
+            "AMBIGUOUS",
+            "CONFLICTING"
+          ]
+        },
+        "raw_reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "taskContext": {
+      "type": "object",
+      "required": [
+        "sections",
+        "external_sources_allowed",
+        "output_pair",
+        "medical_use_policy"
+      ],
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "SUMMARY",
+              "DETAILED_DESCRIPTION",
+              "EXAMPLES",
+              "CLAIMS"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "technical_problem": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "technical_problem_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "technical_result": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "technical_result_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approved_medical_use": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "medical_use_evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "medical_use_policy": {
+          "const": "PROJECT_DOCUMENTS_ONLY"
+        },
+        "user_instructions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "external_sources_allowed": {
+          "const": false
+        },
+        "output_pair": {
+          "const": [
+            "PATENT_DRAFT",
+            "SCIENTIFIC_REVIEW"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "runPolicy": {
+      "type": "object",
+      "required": [
+        "max_correction_attempts",
+        "retry_after_policy",
+        "allow_reference_patents_for_style_only"
+      ],
+      "properties": {
+        "max_correction_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "retry_after_policy": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trusted_reviewers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "allow_reference_patents_for_style_only": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "runMetadata": {
+      "type": "object",
+      "required": [
+        "prompt_pack_version",
+        "input_snapshot_id",
+        "input_snapshot_hash",
+        "model_provider",
+        "model_name",
+        "temperature",
+        "created_at"
+      ],
+      "properties": {
+        "prompt_pack_version": {
+          "const": "0.2.0"
+        },
+        "input_snapshot_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "input_snapshot_hash": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_provider": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model_name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "temperature": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "created_at": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "issue": {
+      "type": "object",
+      "required": [
+        "issue_id",
+        "severity",
+        "status",
+        "description",
+        "required_action"
+      ],
+      "properties": {
+        "issue_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "severity": {
+          "enum": [
+            "INFO",
+            "WARN",
+            "REVIEW",
+            "BLOCK"
+          ]
+        },
+        "status": {
+          "enum": [
+            "OPEN",
+            "RESOLVED",
+            "WAITING_FOR_INPUT",
+            "DEFERRED"
+          ]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1
+        },
+        "required_action": {
+          "type": "string",
+          "minLength": 1
+        },
+        "related_assertion_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "source_locators": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "trigger_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "responsible_role": {
+          "enum": [
+            "RESEARCHER",
+            "PARTICIPANT_1",
+            "PARTICIPANT_3",
+            "PARTICIPANT_4",
+            "PATENT_EXPERT",
+            "DEVELOPER",
+            "USER",
+            "UNASSIGNED"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "retryState": {
+      "type": "object",
+      "required": [
+        "attempts_used",
+        "max_attempts",
+        "state",
+        "retry_after",
+        "trigger_condition"
+      ],
+      "properties": {
+        "attempts_used": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_attempts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 5
+        },
+        "state": {
+          "enum": [
+            "IDLE",
+            "CORRECTION_PENDING",
+            "WAITING_FOR_INPUT",
+            "RETRY_SCHEDULED",
+            "EXHAUSTED",
+            "CLOSED"
+          ]
+        },
+        "retry_after": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "trigger_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "scientificDataSchema": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0"
+        },
+        "project_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataset_kind": {
+          "enum": [
+            "REAL",
+            "SYNTHETIC_TEST"
+          ]
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        },
+        "compounds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/compound"
+          }
+        },
+        "markush": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/markush"
+          }
+        },
+        "syntheses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/synthesis"
+          }
+        },
+        "characterizations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/characterization"
+          }
+        },
+        "assays": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assay"
+          }
+        },
+        "results": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/result"
+          }
+        },
+        "assertions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/assertion"
+          }
+        },
+        "gaps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gap"
+          }
+        }
+      },
+      "required": [
+        "schema_version",
+        "project_id",
+        "dataset_kind",
+        "sources",
+        "evidence",
+        "compounds",
+        "markush",
+        "syntheses",
+        "characterizations",
+        "assays",
+        "results",
+        "assertions",
+        "gaps"
+      ],
+      "additionalProperties": false,
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$defs": {
+        "source": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "filename": {
+              "type": "string",
+              "minLength": 1
+            },
+            "language": {
+              "type": "string",
+              "minLength": 1
+            },
+            "role": {
+              "enum": [
+                "PROJECT_DATA",
+                "REFERENCE",
+                "DEMO"
+              ]
+            }
+          },
+          "required": [
+            "id",
+            "filename",
+            "language",
+            "role"
+          ],
+          "additionalProperties": false
+        },
+        "evidence": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "locator": {
+              "type": "string",
+              "minLength": 1
+            },
+            "original_text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "verification": {
+              "enum": [
+                "VERIFIED",
+                "UNVERIFIED",
+                "AMBIGUOUS",
+                "CONFLICTING"
+              ]
+            },
+            "readability": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "UNKNOWN"
+              ]
+            },
+            "kind": {
+              "enum": [
+                "EXPERIMENTAL",
+                "CALCULATED",
+                "PREDICTED",
+                "HYPOTHETICAL",
+                "REPORTED_STRUCTURE",
+                "UNKNOWN"
+              ]
+            },
+            "transformation": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          },
+          "required": [
+            "id",
+            "source_id",
+            "locator",
+            "original_text",
+            "verification",
+            "readability",
+            "kind",
+            "transformation"
+          ],
+          "additionalProperties": false
+        },
+        "compound": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "original_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "smiles": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "identity": {
+              "enum": [
+                "CONFIRMED",
+                "UNRESOLVED"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "original_ids",
+            "smiles",
+            "identity",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "markush": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "representation": {
+              "type": "string",
+              "minLength": 1
+            },
+            "covered_compound_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "approval": {
+              "enum": [
+                "DRAFT",
+                "APPROVED"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "representation",
+            "covered_compound_ids",
+            "approval",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "synthesis": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compound_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "procedure": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "execution": {
+              "enum": [
+                "PERFORMED",
+                "PROPOSED",
+                "UNKNOWN"
+              ]
+            },
+            "yield_percent": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 100
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "compound_id",
+            "procedure",
+            "execution",
+            "yield_percent",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "characterization": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compound_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "method": {
+              "type": "string",
+              "minLength": 1
+            },
+            "reported_result": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "compound_id",
+            "method",
+            "reported_result",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "assay": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "BIOCHEMICAL",
+                "CELLULAR",
+                "OTHER"
+              ]
+            },
+            "model": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "target": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "procedure": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "endpoint": {
+              "type": "string",
+              "minLength": 1
+            },
+            "replicates": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 1
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "model",
+            "target",
+            "procedure",
+            "endpoint",
+            "replicates",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "compound_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "assay_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "measurement_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "endpoint": {
+              "type": "string",
+              "minLength": 1
+            },
+            "value": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "unit": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "relation": {
+              "enum": [
+                "=",
+                ">",
+                ">=",
+                "<",
+                "<=",
+                null
+              ]
+            },
+            "category": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "availability": {
+              "enum": [
+                "PRESENT",
+                "MISSING",
+                "UNREADABLE",
+                "NOT_APPLICABLE",
+                "NOT_TESTED"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "compound_id",
+            "assay_id",
+            "measurement_id",
+            "endpoint",
+            "value",
+            "unit",
+            "relation",
+            "category",
+            "availability",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "assertion": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "enum": [
+                "NUMERIC_ACTIVITY",
+                "STRUCTURE",
+                "SYNTHESIS_PERFORMED",
+                "YIELD",
+                "FAMILY_ACTIVITY"
+              ]
+            },
+            "compound_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "record_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1
+            },
+            "semantic_support": {
+              "enum": [
+                "PASS",
+                "FAIL",
+                "UNKNOWN"
+              ]
+            },
+            "evidence_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "id",
+            "type",
+            "compound_id",
+            "record_id",
+            "text",
+            "semantic_support",
+            "evidence_ids"
+          ],
+          "additionalProperties": false
+        },
+        "gap": {
+          "type": "object",
+          "properties": {
+            "assertion_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "code": {
+              "type": "string",
+              "minLength": 1
+            },
+            "field": {
+              "type": "string",
+              "minLength": 1
+            },
+            "question": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "assertion_id",
+            "code",
+            "field",
+            "question"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "$id": "https://patentbridge.local/schemas/scientific_schema_v0.1.0.json"
+    }
+  }
+}

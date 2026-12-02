@@ -1,0 +1,61 @@
+{
+  "version": "0.2.0",
+  "policy": "Participant-owned schemas are copied verbatim from v0.1 and are not modified by the participant-5 prompt pack.",
+  "bindings": [
+    {
+      "path": "schemas/scientific_schema_v0.1.0.json",
+      "owner": "Participant 3 / Scientific Data",
+      "version": "0.1.0",
+      "immutable": true,
+      "sha256": "f850da5e4ea0fce63dbb2925f6e84b90673815016998710a38c8489bd79c154b"
+    },
+    {
+      "path": "schemas/claim_schema_v0.2.0.json",
+      "owner": "Participant 4 / Claims Validator interface",
+      "version": "0.2.0",
+      "immutable": true,
+      "sha256": "36aef2348706b65b32b8ca843965fcb4f47de85e47f117fc70fb50c0eaef05fb"
+    },
+    {
+      "path": "schemas/regulatory_rules_ru_v0.3.json",
+      "owner": "Participant 5 / regulatory reference bundle",
+      "version": "0.3",
+      "immutable": true,
+      "sha256": "f938d70da7d956290cbd88054993af1ebaaf77fe7683506cd4b067eebfc3e2e3"
+    },
+    {
+      "path": "schemas/section_requirements_ru_v0.3.json",
+      "owner": "Participant 5 / section requirements",
+      "version": "0.3.0",
+      "immutable": true,
+      "sha256": "a1eed9a6596a83cb625b7ac0aaf5d6117b3a35f130058b40e89aeaaeaa9d6a9d"
+    },
+    {
+      "path": "schemas/scientific_evidence_rules_v0.1.json",
+      "owner": "Participant 5 / evidence rules source",
+      "version": "0.1",
+      "immutable": true,
+      "sha256": "5cdb48596cee6cb60435905694b0f9b1ddf996f35ad62c868fef3ea78669c708"
+    }
+  ],
+  "new_participant_5_artifacts": [
+    "schemas/prompt_input_contract_v0.2.0.json",
+    "schemas/prompt_output_schema_v0.2.0.json",
+    "schemas/evidence_admissibility_policy_v0.2.json",
+    "schemas/contract_binding_manifest.json"
+  ],
+  "embedded_schema_bindings": [
+    {
+      "host_schema": "schemas/prompt_input_contract_v0.2.0.json",
+      "json_pointer": "/$defs/scientificDataSchema",
+      "source_schema": "schemas/scientific_schema_v0.1.0.json",
+      "binding_rule": "Exact structural copy plus nested $id; source schema file remains unchanged."
+    },
+    {
+      "host_schema": "schemas/prompt_output_schema_v0.2.0.json",
+      "json_pointer": "/$defs/claimSidecarSchema",
+      "source_schema": "schemas/claim_schema_v0.2.0.json",
+      "binding_rule": "Exact structural copy plus nested $id; source schema file remains unchanged."
+    }
+  ]
+}

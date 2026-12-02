@@ -1,0 +1,60 @@
+import json
+import unittest
+
+from patentbridge.draft import write_draft
+
+
+BUNDLE = {
+    "selected_markush_id": None,
+    "scientific_data": {
+        "compounds": [{"id": "C1", "original_ids": ["1"]}],
+        "syntheses": [],
+        "results": [
+            {
+                "compound_id": "C1",
+                "assay_id": "usp1_enzymatic",
+                "value": 18.7,
+                "unit": "nM",
+                "category": "A",
+                "availability": "PRESENT",
+            }
+        ],
+    },
+    "validation_feedback": [],
+    "unresolved_relationships": [],
+}
+SLOTS = [
+    {"slot": "conservative", "status": "ready", "models": []},
+    {"slot": "balanced", "status": "module_not_connected", "models": []},
+    {"slot": "broad", "status": "module_not_connected", "models": []},
+]
+
+
+class AddsNumber:
+    def complete(self, system, user):
+        data = json.loads(user)
+        data["summary"] += " Добавлено 12345."
+        return json.dumps(data, ensure_ascii=False)
+
+
+class KeepsNumbers:
+    def complete(self, system, user):
+        data = json.loads(user)
+        data["summary"] += " Формулировка без новых чисел."
+        return json.dumps(data, ensure_ascii=False)
+
+
+class DraftTests(unittest.TestCase):
+    def test_model_text_with_a_new_number_is_dropped(self):
+        draft = write_draft(BUNDLE, "ru", SLOTS, provider=AddsNumber())
+        self.assertNotIn("12345", draft["summary"])
+        self.assertIn("18.7", draft["examples"])
+
+    def test_model_text_keeps_the_same_numbers(self):
+        draft = write_draft(BUNDLE, "ru", SLOTS, provider=KeepsNumbers())
+        self.assertIn("Формулировка без новых чисел.", draft["summary"])
+        self.assertEqual(draft["claims_status"], "BLOCKED")
+
+
+if __name__ == "__main__":
+    unittest.main()
