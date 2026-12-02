@@ -1,6 +1,7 @@
 import json
 import unittest
 
+from patentbridge.bundle import _procedure_from_rules
 from patentbridge.draft import write_draft
 
 
@@ -54,6 +55,15 @@ class DraftTests(unittest.TestCase):
         draft = write_draft(BUNDLE, "ru", SLOTS, provider=KeepsNumbers())
         self.assertIn("Формулировка без новых чисел.", draft["summary"])
         self.assertEqual(draft["claims_status"], "BLOCKED")
+
+    def test_a_shorter_procedure_that_drops_the_mass_is_rejected(self):
+        class Drops:
+            def complete(self, system, user):
+                return "Синтез без массы. Реакция Сузуки."
+
+        text, source = _procedure_from_rules("LC-MS [M+H]+ 506.2. Выход 40%.", Drops())
+        self.assertEqual(source, "rules")
+        self.assertIn("506.2", text)
 
 
 if __name__ == "__main__":

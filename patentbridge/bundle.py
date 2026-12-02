@@ -729,12 +729,17 @@ def _unresolved(item_id, source_id, locator, text, candidates, question, record_
 
 
 def _procedure_from_rules(block: str, provider) -> tuple[str, str]:
+    from patentbridge.draft import _added_reaction, _same_number_set
+
     text = re.sub(r"\s+", " ", block).strip()
     if provider is None:
         return text[:4000], "rules"
-    system = "Сожми методику до одного абзаца. Не добавляй числа и реагенты, которых нет в тексте."
+    system = (
+        "Сожми методику до одного абзаца. Сохрани каждое число, включая массы, интегралы ЯМР и выходы. "
+        "Не добавляй числа, реагенты и названия реакций, которых нет в тексте."
+    )
     answer = provider.complete(system, text[:4000])
-    if not answer or _new_numbers(answer, text):
+    if not answer or not _same_number_set(answer, text[:4000]) or _added_reaction(answer, text):
         return text[:4000], "rules"
     return answer.strip()[:4000], "model"
 

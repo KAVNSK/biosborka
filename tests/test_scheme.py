@@ -2,7 +2,8 @@ import json
 import unittest
 from pathlib import Path
 
-from patentbridge.config import load_scheme
+from patentbridge.config import INPUTS_DIR, Settings, load_scheme
+from patentbridge.pipeline import run
 
 
 class SchemeTests(unittest.TestCase):
@@ -34,6 +35,11 @@ class SchemeTests(unittest.TestCase):
         path.write_text("{}", encoding="utf-8")
         with self.assertRaises(ValueError):
             load_scheme(path)
+
+    def test_output_inside_the_input_folder_is_refused_before_chemistry(self):
+        with self.assertRaises(ValueError):
+            run(INPUTS_DIR, INPUTS_DIR / "nested_run", Settings(api_key=""))
+        self.assertFalse((INPUTS_DIR / "nested_run").exists())
 
 
 if __name__ == "__main__":

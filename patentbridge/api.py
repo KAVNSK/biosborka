@@ -42,7 +42,7 @@ def create_run(body: RunRequest) -> dict:
     )
     try:
         report = run(Path(body.input_dir), Path(body.output_dir), settings)
-    except (FileNotFoundError, FileExistsError) as exc:
+    except (FileNotFoundError, FileExistsError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     RUNS[run_id] = report
     return {"run_id": run_id, "report": report}

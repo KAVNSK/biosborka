@@ -97,6 +97,29 @@ class SectionTests(unittest.TestCase):
 
         self.assertNotIn("Compound 4", background(cards, Adds(), "en"))
 
+    def test_a_paraphrase_that_drops_a_number_is_dropped(self):
+        cards = [{"patent_id": "WO 1", "locator": "page 1", "quote": "Mixed at 400g for 2 min.", "topic": "x"}]
+
+        class Drops:
+            def complete(self, system, user):
+                return "Смешивали на шейкере."
+
+        self.assertIn("400", background(cards, Drops(), "ru"))
+
+    def test_the_docx_uses_the_cspe_picture(self):
+        from patentbridge.docx_export import _markush_figure
+
+        folder = Path("work") / "figure_src" / "markush"
+        folder.mkdir(parents=True, exist_ok=True)
+        (folder / "CLUSTER_002.png").write_bytes(b"png-bytes")
+        slots = [{
+            "slot": "conservative",
+            "models": [{"visualization_file": "markush/CLUSTER_002.svg", "visualization_smiles": "CCO"}],
+        }]
+        dest = Path("work") / "figure_out"
+        result = _markush_figure(slots, dest, folder.parent)
+        self.assertEqual(result.read_bytes(), b"png-bytes")
+
 
 if __name__ == "__main__":
     unittest.main()

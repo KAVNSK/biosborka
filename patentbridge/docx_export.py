@@ -11,7 +11,7 @@ from rdkit import Chem
 from rdkit.Chem import Draw
 
 
-def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict], figure_dir: Path, cspe_dir: Path | None = None) -> None:
+def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict], figure_dir: Path, cspe_dir: Path | None = None, image_records=None) -> None:
     document = Document()
     titles = {
         "ru": {
@@ -38,6 +38,8 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
     for key in ("technical_field", "background", "summary", "detailed_description", "examples", "claims"):
         document.add_heading(titles[key], level=1)
         document.add_paragraph(draft[key])
+        if key == "examples":
+            _formula_images(document, bundle, image_records or [], draft["language"])
     document.add_heading(titles["table"], level=1)
     _activity_table(document, bundle, draft["language"])
     document.add_heading("Markush", level=1)
@@ -111,6 +113,11 @@ def _markush_figure(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) 
     source = narrow["models"][0].get("visualization_file")
     if source and cspe_dir is not None:
         svg = Path(cspe_dir) / source
+        ready = svg.with_suffix(".png")
+        if ready.is_file():
+            dest = figure_dir / "markush_conservative.png"
+            shutil.copy(ready, dest)
+            return dest
         if svg.is_file():
             shutil.copy(svg, figure_dir / svg.name)
     smiles = narrow["models"][0].get("visualization_smiles")
@@ -122,3 +129,23 @@ def _markush_figure(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) 
     path = figure_dir / "markush_conservative.png"
     Draw.MolToFile(molecule, str(path), size=(900, 400))
     return path
+
+
+def _formula_images(document: Document, bundle: dict, image_records: list[dict], language: str) -> None:
+    handoff = bundle.get("markush_handoff") or {}
+    covered = set()
+    for compound_id in handoff.get("covered_compound_ids") or []:
+        if compound_id.startswith("C") and compound_id[1:].isdigit():
+            covered.add(int(compound_id[1:]))
+    if not covered:
+        return
+    by_number = {}
+    for image in image_records:
+        number = image.get("compound_number")
+        path = image.get("path")
+        if number in covered and path and Path(path).is_file():
+            by_number[number] = Path(path)
+    for number in sorted(by_number):
+        caption = f"Соединение {number}." if language == "ru" else f"Compound {number}."
+        document.add_paragraph(caption)
+        document.add_picture(str(by_number[number]), width=Inches(2.4))

@@ -6,7 +6,7 @@ from patentbridge.markush_registry import BalancedMarkush, BroadMarkush, build_s
 
 
 ROOT = Path(__file__).resolve().parents[1]
-CSPE = ROOT / "results" / "deepseek" / "cspe"
+CSPE = ROOT / "tests" / "fixtures" / "official_cspe"
 
 
 class SlotTests(unittest.TestCase):

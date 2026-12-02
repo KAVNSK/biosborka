@@ -3,10 +3,10 @@
 Оба пути вызывают `patentbridge.pipeline.run`.
 
 ```bash
-python -m patentbridge.cli run --input inputs --output work/run1 --language ru --provider deepseek --model deepseek-chat --scheme patentbridge/data/activity_scheme.json --ocsr ocsr.json
+python -m patentbridge run --input inputs --output work/run1
 ```
 
-`--approve-markush` утверждает единственную узкую формулу. `--markush-id` выбирает одну из нескольких. Без этого `claims_status` остаётся `BLOCKED`.
+`--accept-formula` открывает единственную узкую формулу. `--formula` выбирает одну из нескольких. Старые имена `--approve-markush` и `--markush-id` тоже работают. Без этого `claims_status` остаётся `BLOCKED`.
 
 `--language` — это `ru` или `en`, язык черновика. Бланк в обоих случаях русский: схема требует `language = ru` и `jurisdiction = RU`.
 
@@ -43,7 +43,7 @@ python -m uvicorn patentbridge.api:app --host 127.0.0.1 --port 8080
 | `cspe/` | Полный вывод химического движка |
 | `run_report.json` | Статус, ошибки, пункт формулы, распознавание, сколько картинок, вызывалась ли модель |
 
-`draft_polished: true` значит, что правка модели принята. `model_procedures` — номера, у которых сжатая методика прошла проверку чисел. `images` — сколько картинок привязано к номерам. `balanced_breadth_gain` — сколько новых структур добавил средний вариант формулы. Статус слота `ready` значит, что модуль отработал. Пустой список моделей значит, что формулы нет. `module_not_connected` значит, что широкий вариант выключен, потому что файл классов пуст.
+`draft_polished: true` значит, что правка модели принята. `model_procedures` — номера, у которых сжатая методика прошла проверку чисел. `images` — сколько картинок привязано к номерам. `selected_markush_models` — сколько узких формул легло в бланк, включая формулу, собранную из уже виденных заместителей. `balanced_breadth_gain` — сколько новых структур добавил средний вариант формулы. Статус слота `ready` значит, что модуль отработал. Пустой список моделей значит, что формулы нет. `module_not_connected` значит, что широкий вариант выключен, потому что файл классов пуст. В тексте заявки эти служебные слова не пишутся.
 
 ## Бланк
 

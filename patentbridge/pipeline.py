@@ -19,6 +19,8 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
     settings = settings or Settings()
     input_dir = Path(input_dir)
     output_dir = Path(output_dir)
+    _reject_bad_paths(input_dir, output_dir)
+    scheme = load_scheme(settings.scheme_path)
     output_dir.mkdir(parents=True, exist_ok=True)
     sources = discover_inputs(input_dir)
     cspe_dir = output_dir / "cspe"
@@ -42,7 +44,7 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         cspe,
         sources,
         settings,
-        scheme=load_scheme(settings.scheme_path),
+        scheme=scheme,
         provider=provider if settings.resolved_key() else None,
         image_records=images,
     )
@@ -64,6 +66,7 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         built["markush_slots"],
         output_dir / "figures",
         cspe_dir=cspe_dir,
+        image_records=images,
     )
     (output_dir / "bundle.json").write_text(json.dumps(built["bundle"], ensure_ascii=False, indent=2), encoding="utf-8")
     (output_dir / "findings.json").write_text(json.dumps(built["findings"], ensure_ascii=False, indent=2), encoding="utf-8")
@@ -73,7 +76,7 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         "status": "ok" if not errors and not unknown_numbers else "failed",
         "compounds": len(built["bundle"]["scientific_data"]["compounds"]),
         "cspe_status": cspe["report"].get("status"),
-        "selected_markush_models": cspe["report"].get("selected_models"),
+        "selected_markush_models": len(next(item for item in built["markush_slots"] if item["slot"] == "conservative")["models"]),
         "markush_slots": {item["slot"]: item["status"] for item in built["markush_slots"]},
         "validation_errors": errors,
         "unknown_numbers": unknown_numbers,
@@ -96,3 +99,13 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
     }
     (output_dir / "run_report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     return report
+
+
+def _reject_bad_paths(input_dir: Path, output_dir: Path) -> None:
+    source = input_dir.resolve()
+    target = output_dir.resolve()
+    if source == target or source in target.parents:
+        raise ValueError("Папку результата нельзя класть внутрь папки с исходниками.")
+    cspe_dir = target / "cspe"
+    if cspe_dir.exists() and any(cspe_dir.iterdir()):
+        raise FileExistsError("Папка результата уже содержит расчёт химии. Укажите новую папку.")

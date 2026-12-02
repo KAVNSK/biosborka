@@ -13,6 +13,12 @@ def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider
         draft = _russian(bundle, markush_slots)
     draft["technical_field"] = technical_field(bundle, language)
     draft["background"] = background(cards or [], provider, language)
+    if language == "en":
+        source = _review(bundle, "ru")
+        translated = _translate_review(source, provider) if provider is not None else None
+        draft["scientific_review"] = translated or (
+            "Laboratory remarks are stored in findings.json.\n" + _hypothesis_line(bundle, "en")
+        )
     used_model = False
     if provider is not None:
         polished = _polish(draft, provider, language)
@@ -60,21 +66,19 @@ def _russian(bundle: dict, slots: list[dict]) -> dict:
         "Биологическая активность приведена только там, где в таблице есть измеренный IC50."
     )
     description = _slot_lines(slots, "ru")
+    description.append("Задача изобретения и технический результат не заданы: отдельного источника для них нет.")
     if narrow["models"]:
         for model in narrow["models"]:
             description.append(_model_sentence(model, "ru", bundle))
     else:
         description.append("Валидная узкая формула Маркуша для этого прогона не получена.")
-    for item in slots:
-        if item["slot"] != "conservative":
-            description.append(f"Слот {item['slot']}: {item['status']}.")
     examples = []
     by_compound = {item["compound_id"]: item for item in data["syntheses"]}
     for compound in data["compounds"]:
         lines = [f"{_compound_heading(compound, 'ru')} Структура подтверждена SDF."]
         synthesis = by_compound.get(compound["id"])
         if synthesis:
-            lines.append(synthesis["procedure"][:1200])
+            lines.append(synthesis["procedure"])
         for result in data["results"]:
             if result["compound_id"] != compound["id"]:
                 continue
@@ -86,7 +90,7 @@ def _russian(bundle: dict, slots: list[dict]) -> dict:
                 )
         examples.append(" ".join(lines))
     claims = _claims_text(bundle, "ru")
-    review = _review(bundle)
+    review = _review(bundle, "ru")
     return {
         "language": "ru",
         "summary": summary,
@@ -107,21 +111,19 @@ def _english(bundle: dict, slots: list[dict]) -> dict:
         "Biological activity is stated only where a measured IC50 is present in the table."
     )
     description = _slot_lines(slots, "en")
+    description.append("The technical problem and the technical result are not stated: there is no separate source for them.")
     if narrow["models"]:
         for model in narrow["models"]:
             description.append(_model_sentence(model, "en", bundle))
     else:
         description.append("No valid narrow Markush was produced for this run.")
-    for item in slots:
-        if item["slot"] != "conservative":
-            description.append(f"Slot {item['slot']}: {item['status']}.")
     examples = []
     by_compound = {item["compound_id"]: item for item in data["syntheses"]}
     for compound in data["compounds"]:
         lines = [f"{_compound_heading(compound, 'en')} The structure is taken from the SDF."]
         synthesis = by_compound.get(compound["id"])
         if synthesis:
-            lines.append(synthesis["procedure"][:1200])
+            lines.append(synthesis["procedure"])
         for result in data["results"]:
             if result["compound_id"] != compound["id"]:
                 continue
@@ -138,8 +140,17 @@ def _english(bundle: dict, slots: list[dict]) -> dict:
         "detailed_description": "\n".join(description),
         "examples": "\n\n".join(examples),
         "claims": _claims_text(bundle, "en"),
-        "scientific_review": russian["scientific_review"],
+        "scientific_review": _review(bundle, "en"),
     }
+
+
+def _breadth_lines(slots: list[dict], language: str) -> list[str]:
+    broad = next((item for item in slots if item["slot"] == "broad"), {})
+    if broad.get("status") != "module_not_connected":
+        return []
+    if language == "en":
+        return ["No broad formula is built: the substituent-class file is empty."]
+    return ["Широкая формула не построена: список классов заместителей пуст."]
 
 
 def _slot_lines(slots: list[dict], language: str) -> list[str]:
@@ -149,11 +160,13 @@ def _slot_lines(slots: list[dict], language: str) -> list[str]:
         if balanced.get("breadth_gain") == 0:
             lines.append("The product of observed substituents added no new structures.")
         lines.extend(_refusal_lines(balanced.get("refusals") or [], "en"))
+        lines.extend(_breadth_lines(slots, "en"))
         return lines
     lines = ["Узкая формула собрана только из наблюдаемых графов. Более широкие варианты остаются черновиком и не открывают формулу изобретения."]
     if balanced.get("breadth_gain") == 0:
         lines.append("Произведение наблюдаемых заместителей не добавило новых структур.")
     lines.extend(_refusal_lines(balanced.get("refusals") or [], "ru"))
+    lines.extend(_breadth_lines(slots, "ru"))
     return lines
 
 
@@ -192,17 +205,45 @@ def _covered_labels(model: dict, bundle: dict, language: str) -> str:
     return ", ".join(labels)
 
 
+_FRAGMENT_NAMES = {
+    "C([*:1])[*:2]": ("метиленовый мостик", "methylene linker"),
+    "CC(C)n1cc([*:4])nc1[*:3]": ("N-изопропилимидазол", "N-isopropylimidazole"),
+    "CCn1cc([*:4])nc1[*:3]": ("N-этилимидазол", "N-ethylimidazole"),
+    "Cc1cc([*:4])nn1[*:3]": ("метилпиразол", "methylpyrazole"),
+    "[H][*:1]": ("водород", "hydrogen"),
+    "C[*:1]": ("метил", "methyl"),
+    "CO[*:1]": ("метокси", "methoxy"),
+    "Cl[*:1]": ("хлор", "chloro"),
+    "F[*:1]": ("фтор", "fluoro"),
+}
+
+
+def _fragment_name(smiles: str, language: str) -> str:
+    pair = _FRAGMENT_NAMES.get(smiles)
+    if pair is None:
+        return smiles
+    return pair[1] if language == "en" else pair[0]
+
+
+def _group_phrase(model: dict, language: str) -> str:
+    values = []
+    for key in ("x_variants", "y_variants", "r_variants"):
+        for smiles in (model.get(key) or {}).values():
+            values.append(_fragment_name(str(smiles), language))
+    return ", ".join(values)
+
+
 def _model_sentence(model: dict, language: str, bundle: dict) -> str:
     ids = _covered_labels(model, bundle, language)
+    groups = _group_phrase(model, language)
     if language == "en":
-        sentence = f"{model['id']}: {model['strategy']}; compounds {ids}."
-        label = "observed substituents"
-    else:
-        sentence = f"{model['id']}: {model['strategy']}; соединения {ids}."
-        label = "наблюдаемые заместители"
-    variants = list((model.get("r_variants") or {}).values())
-    if variants:
-        sentence = sentence[:-1] + f"; {label}: {', '.join(variants)}."
+        sentence = f"The narrow formula covers compounds {ids}."
+        if groups:
+            sentence += f" Observed groups: {groups}."
+        return sentence
+    sentence = f"Узкая формула покрывает соединения {ids}."
+    if groups:
+        sentence += f" Наблюдаемые группы: {groups}."
     return sentence
 
 
@@ -256,14 +297,33 @@ def background(cards: list[dict], provider, language: str) -> str:
     text = "\n".join(blocks)
     if provider is None:
         return text
-    system = (
-        "Перескажи только переданные цитаты предшествующего уровня. "
-        "Не добавляй числа, патенты и номера соединений."
-    )
+    if language == "en":
+        system = (
+            "Retell only these quotations in English. Keep every number. "
+            "Do not add numbers, patents, compound numbers, or reaction names."
+        )
+    else:
+        system = (
+            "Перескажи только эти цитаты по-русски. Сохрани каждое число. "
+            "Не добавляй числа, патенты, номера соединений и названия реакций."
+        )
     answer = provider.complete(system, text)
-    if not answer or not _closed_numbers(answer, text) or _adds_our_compound(answer, text):
+    if not answer or not _same_number_set(answer, text) or _adds_our_compound(answer, text) or _added_reaction(answer, text):
         return text
     return answer.strip()
+
+
+def _same_number_set(answer: str, source: str) -> bool:
+    source_numbers = {_norm(item) for item in re.findall(r"\d+(?:[.,]\d+)?", source)}
+    answer_numbers = {_norm(item) for item in re.findall(r"\d+(?:[.,]\d+)?", answer)}
+    return answer_numbers == source_numbers
+
+
+def _added_reaction(answer: str, source: str) -> bool:
+    names = ("suzuki", "сузуки", "buchwald", "sonogashira", "heck", "negishi", "stille", "mitsunobu", "мицунобу")
+    folded_answer = answer.lower()
+    folded_source = source.lower()
+    return any(name in folded_answer and name not in folded_source for name in names)
 
 
 def _closed_numbers(answer: str, source: str) -> bool:
@@ -291,40 +351,91 @@ def _claims_text(bundle: dict, language: str) -> str:
         language,
     )
     groups = []
-    for key, values in (handoff.get("variables") or {}).items():
-        groups.append(f"{key}: {', '.join(values)}")
+    for values in (handoff.get("variables") or {}).values():
+        for smiles in values:
+            groups.append(_fragment_name(str(smiles), language))
     extra = ""
     if groups:
         if language == "en":
-            extra = " Observed groups: " + "; ".join(groups) + "."
+            extra = " Observed groups: " + ", ".join(groups) + "."
         else:
-            extra = " Наблюдаемые группы: " + "; ".join(groups) + "."
+            extra = " Наблюдаемые группы: " + ", ".join(groups) + "."
+    missing = _unmeasured_labels(bundle, handoff.get("covered_compound_ids") or [], language)
     if language == "en":
-        return (
-            f"The selected formula is {handoff['markush_id']}. "
-            f"It covers compounds {labels}."
+        sentence = (
+            f"The selected formula covers compounds {labels}."
             f"{extra} "
             "The claim does not add structures beyond those rebuilt from this formula."
         )
-    return (
-        f"Выбранная формула — {handoff['markush_id']}. "
-        f"Она покрывает соединения {labels}."
+        if missing:
+            sentence += f" No IC50 is recorded for {missing}."
+        return sentence
+    sentence = (
+        f"Выбранная формула покрывает соединения {labels}."
         f"{extra} "
         "Пункт не добавляет структуры сверх тех, которые эта формула собирает обратно."
     )
+    if missing:
+        sentence += f" Для {missing} измеренного IC50 нет."
+    return sentence
 
 
-def _review(bundle: dict) -> str:
-    lines = ["Проверка перед текстом:"]
+def _unmeasured_labels(bundle: dict, covered: list[str], language: str) -> str:
+    present = set()
+    for row in bundle["scientific_data"].get("results") or []:
+        if row.get("availability") == "PRESENT":
+            present.add(row.get("compound_id"))
+    labels = []
+    by_id = {item["id"]: item for item in bundle["scientific_data"]["compounds"]}
+    for compound_id in covered:
+        if compound_id in present:
+            continue
+        compound = by_id.get(compound_id)
+        if compound is None:
+            labels.append(compound_id)
+            continue
+        patent, lab = patent_and_lab(compound)
+        if language == "en":
+            labels.append(f"compound {patent}" if patent == lab else f"compound {patent} (laboratory number {lab})")
+        else:
+            labels.append(f"соединения {patent}" if patent == lab else f"соединения {patent} (лабораторный номер {lab})")
+    return ", ".join(labels)
+
+
+def _translate_review(text: str, provider) -> str | None:
+    system = (
+        "Translate the laboratory remarks into English. Keep every number. "
+        "Do not add numbers, patents, compound numbers, or reaction names."
+    )
+    answer = provider.complete(system, text)
+    if not answer or not _same_number_set(answer, text) or _adds_our_compound(answer, text) or _added_reaction(answer, text):
+        return None
+    return answer.strip()
+
+
+def _review(bundle: dict, language: str) -> str:
+    findings = []
     for item in bundle.get("validation_feedback") or []:
-        lines.append(item.get("description") or "")
+        sentence = re.sub(r"^R\d+\s+", "", item.get("description") or "")
+        if sentence:
+            findings.append(sentence)
+    if language == "en":
+        lines = ["Laboratory remarks, without internal rule codes:"]
+        lines.extend(findings)
+        if bundle.get("unresolved_relationships"):
+            lines.append("Unresolved links are not stated as confirmed facts in the examples.")
+        lines.append(_hypothesis_line(bundle, "en"))
+        lines.append("The coded remarks remain in findings.json.")
+        return "\n".join(lines)
+    lines = ["Замечания к опытам:"]
+    lines.extend(findings)
     if bundle.get("unresolved_relationships"):
         lines.append("Неразрешённые связи не включены в примеры как подтверждённые факты.")
-    lines.append(_hypothesis_line(bundle))
+    lines.append(_hypothesis_line(bundle, "ru"))
     return "\n".join(lines)
 
 
-def _hypothesis_line(bundle: dict) -> str:
+def _hypothesis_line(bundle: dict, language: str = "ru") -> str:
     paired = []
     by_compound: dict[str, dict[str, float]] = {}
     for row in bundle["scientific_data"].get("results") or []:
@@ -335,6 +446,8 @@ def _hypothesis_line(bundle: dict) -> str:
         if "usp1_enzymatic" in values and "cell_proliferation" in values:
             paired.append((values["usp1_enzymatic"], values["cell_proliferation"]))
     if len(paired) < 3:
+        if language == "en":
+            return "The hypothesis was not checked: there are too few pairs with both enzymatic and cellular IC50."
         return "Гипотеза не проверялась: парных измерений ферментного и клеточного IC50 слишком мало."
     agree = 0
     disagree = 0
@@ -349,10 +462,17 @@ def _hypothesis_line(bundle: dict) -> str:
             else:
                 disagree += 1
     if agree > disagree:
+        if language == "en":
+            return (
+                "Hypothesis, not an experimental fact: where both IC50 values were measured, "
+                "a lower enzymatic IC50 more often goes with a lower cellular IC50."
+            )
         return (
             "Гипотеза, не экспериментальный факт: где измерены оба IC50, "
             "меньший ферментный IC50 чаще совпадает с меньшим клеточным IC50."
         )
+    if language == "en":
+        return "The hypothesis is not supported by the measured pairs: a lower enzymatic IC50 does not more often go with a lower cellular IC50."
     return "Гипотеза не подтвердилась на имеющихся парах: меньший ферментный IC50 не чаще совпадает с меньшим клеточным."
 
 
@@ -361,7 +481,8 @@ def _polish(draft: dict, provider, language: str) -> dict | None:
         return None
     system = (
         "Верни только JSON с ключами summary, detailed_description, examples, claims. "
-        "Сохрани все числа без изменений и не добавляй новых. "
+        "Сохрани каждое число и не добавляй новых. "
+        "Не добавляй названия реакций, которых нет в тексте. "
         "Если claims сообщает, что формула не написана, не пиши пункты формулы."
     )
     if language == "en":
@@ -382,7 +503,7 @@ def _polish(draft: dict, provider, language: str) -> dict | None:
         "background": draft["background"],
         **{key: str(parsed[key]) for key in _POLISH_KEYS},
     }
-    if not _same_numbers(draft, candidate):
+    if not _same_numbers(draft, candidate) or _added_reaction(_join(candidate), _join(draft)):
         return None
     return candidate
 

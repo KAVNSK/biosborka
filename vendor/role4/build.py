@@ -84,6 +84,8 @@ PARAM_PATTERNS = {
         'viability_reagent': (r'(CellTiter-Glo Luminescent Cell Viability Assay \(Promega, G7573\))', 'реагент'),
         'instrument': (r'измерял люминесценцию на приборе\s*(\w+)', 'прибор'),
         'mixing_speed': (r'орбитальном шейкере[^.]*?(\d+\s*g)', 'ускорение при перемешивании'),
+        'shaker_time': (r'орбитальном шейкере\s*(\d+\s*мин)', 'время на шейкере'),
+        'centrifuge': (r'центрифугировал\s*(\d+\s*мин)\s*при\s*(\d+\s*об/мин)', 'центрифугирование'),
     },
 }
 
@@ -348,7 +350,7 @@ def check(ds, rules):
     for (aid, key), info in UPSTREAM_QUOTES.items():
         if aid in assays and key not in assays[aid]['parameters']:
             add('R13', f'методика {aid}, параметр {key}',
-                f'в первоисточнике есть: «{info["quote"]}» ({info["where"]}), в записке параметр отсутствует')
+                f'в записке нет параметра из {info["where"]}: «{info["quote"]}». В текст заявки это число не переносить')
 
     # R14 дубликаты структур
     seen = defaultdict(list)
