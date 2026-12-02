@@ -8,7 +8,8 @@ from pathlib import Path
 from docx import Document
 from docx.shared import Inches
 from rdkit import Chem
-from rdkit.Chem import Draw
+from rdkit.Chem import Draw, rdDepictor
+from rdkit.Chem.Draw import rdMolDraw2D
 
 
 def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict], figure_dir: Path, cspe_dir: Path | None = None, image_records=None) -> None:
@@ -57,6 +58,7 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
         else:
             caption = f"Узкая формула покрывает соединения {labels}. Остальные номера в эту формулу не входят: одного скелета на все структуры нет."
         document.add_paragraph(caption)
+    _broad_figures(document, markush_slots, figure_dir, draft["language"])
     document.add_heading(titles["review"], level=1)
     document.add_paragraph(draft["scientific_review"])
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -129,6 +131,84 @@ def _markush_figure(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) 
     path = figure_dir / "markush_conservative.png"
     Draw.MolToFile(molecule, str(path), size=(900, 400))
     return path
+
+
+def _broad_figures(document: Document, slots: list[dict], figure_dir: Path, language: str) -> None:
+    broad = next((item for item in slots if item["slot"] == "broad"), {})
+    smiles = [
+        item.get("smiles")
+        for model in broad.get("models") or []
+        for item in model.get("hypothetical") or []
+        if item.get("smiles")
+    ]
+    if not smiles:
+        return
+    figure_dir.mkdir(parents=True, exist_ok=True)
+    balanced = next((item for item in slots if item["slot"] == "balanced"), {})
+    source = next((model for model in balanced.get("models") or [] if model.get("fragment_a")), None)
+    scaffold = figure_dir / "markush_broad.png"
+    if source is not None and _write_scaffold(source, scaffold):
+        if language == "en":
+            caption = "Broad Markush formula. Y is wider than in the narrow formula. The added structures were not in the experiment."
+        else:
+            caption = "Широкая формула Маркуша. Положение Y шире, чем в узкой формуле. Добавленные структуры в опыте не были."
+        document.add_paragraph(caption)
+        document.add_picture(str(scaffold), width=Inches(5.5))
+    for index, item in enumerate(smiles, start=1):
+        molecule = Chem.MolFromSmiles(item)
+        if molecule is None:
+            continue
+        path = figure_dir / f"markush_broad_{index}.png"
+        Draw.MolToFile(molecule, str(path), size=(900, 400))
+        if language == "en":
+            caption = "Broad Markush formula, added structure. It is not in the source files, and no IC50 was measured."
+        else:
+            caption = "Широкая формула Маркуша, добавленная структура. В исходных файлах её нет, IC50 не измерялся."
+        document.add_paragraph(caption)
+        document.add_picture(str(path), width=Inches(5.5))
+
+
+def _write_scaffold(model: dict, path: Path) -> bool:
+    strategy = model.get("strategy")
+    fragment_a = model.get("fragment_a")
+    if not fragment_a:
+        return False
+    fragment_b = model.get("fragment_b")
+    if strategy == "OBSERVED_RGROUP":
+        molecule = Chem.MolFromSmiles(fragment_a)
+        if molecule is None:
+            return False
+        Draw.MolToFile(molecule, str(path), size=(900, 400))
+        return True
+    labels = {}
+    if strategy == "VARIABLE_LINKER" and fragment_b:
+        parts = [fragment_a, "[*:1]-[100*]-[*:2]", fragment_b]
+        labels = {100: "L"}
+    elif strategy == "MULTI_REGION" and fragment_b:
+        parts = [fragment_a, "[*:1]-[100*]-[*:2]", fragment_b, "[*:3]-[200*]"]
+        labels = {100: "X", 200: "R"}
+    elif strategy == "RECURSIVE_MULTI_REGION" and fragment_b and model.get("fragment_c"):
+        parts = [fragment_a, "[*:1]-[100*]-[*:2]", fragment_b, "[*:3]-[200*]-[*:4]", model["fragment_c"]]
+        labels = {100: "X", 200: "Y"}
+    else:
+        return False
+    molecule = Chem.MolFromSmiles(".".join(parts))
+    if molecule is None:
+        return False
+    try:
+        molecule = Chem.molzip(molecule)
+        Chem.SanitizeMol(molecule)
+    except Exception:
+        return False
+    rdDepictor.Compute2DCoords(molecule)
+    drawer = rdMolDraw2D.MolDraw2DCairo(1200, 500)
+    for atom in molecule.GetAtoms():
+        if atom.GetAtomicNum() == 0 and atom.GetIsotope() in labels:
+            drawer.drawOptions().atomLabels[atom.GetIdx()] = labels[atom.GetIsotope()]
+    drawer.DrawMolecule(molecule)
+    drawer.FinishDrawing()
+    path.write_bytes(drawer.GetDrawingText())
+    return True
 
 
 def _formula_images(document: Document, bundle: dict, image_records: list[dict], language: str) -> None:

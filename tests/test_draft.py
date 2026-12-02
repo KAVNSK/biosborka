@@ -56,6 +56,30 @@ class DraftTests(unittest.TestCase):
         self.assertIn("Формулировка без новых чисел.", draft["summary"])
         self.assertEqual(draft["claims_status"], "BLOCKED")
 
+    def test_broad_formula_stays_in_the_text_and_in_the_drawing(self):
+        slots = json.loads(json.dumps(SLOTS))
+        slots[2] = {
+            "slot": "broad",
+            "status": "ready",
+            "models": [{"hypothetical": [{"smiles": "CCO", "kind": "HYPOTHETICAL", "class_id": "ethyl"}]}],
+        }
+        draft = write_draft(BUNDLE, "ru", slots)
+        self.assertIn("Широкая формула Маркуша нарисована", draft["detailed_description"])
+        self.assertIn("В пункт формулы они не входят", draft["detailed_description"])
+
+        from pathlib import Path
+        from docx import Document
+
+        from patentbridge.docx_export import write_docx
+
+        folder = Path(__file__).resolve().parents[1] / "work" / "broad-docx-test"
+        folder.mkdir(parents=True, exist_ok=True)
+        path = folder / "application.docx"
+        write_docx(path, draft, BUNDLE, slots, folder / "figures")
+        texts = [paragraph.text for paragraph in Document(path).paragraphs]
+        self.assertTrue(any(text.startswith("Широкая формула Маркуша") for text in texts))
+        self.assertTrue((folder / "figures" / "markush_broad_1.png").is_file())
+
     def test_a_shorter_procedure_that_drops_the_mass_is_rejected(self):
         class Drops:
             def complete(self, system, user):

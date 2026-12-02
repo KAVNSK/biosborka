@@ -91,6 +91,10 @@ def run(input_dir: Path, output_dir: Path, settings: Settings | None = None) -> 
         "ocsr_detail": ocsr_report["reason"],
         "images": len(images),
         "balanced_breadth_gain": next(item["breadth_gain"] for item in built["markush_slots"] if item["slot"] == "balanced"),
+        "broad_structures": sum(
+            len(model.get("hypothetical") or [])
+            for model in next(item for item in built["markush_slots"] if item["slot"] == "broad").get("models") or []
+        ),
         "outputs": {
             "bundle": str(output_dir / "bundle.json"),
             "docx": str(output_dir / "application.docx"),

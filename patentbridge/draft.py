@@ -27,6 +27,9 @@ def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider
             used_model = True
     draft["claims_status"] = "BLOCKED" if bundle.get("selected_markush_id") is None else "DRAFT"
     draft["polished"] = used_model
+    note = _breadth_lines(markush_slots, language)
+    if note:
+        draft["detailed_description"] = draft["detailed_description"].rstrip() + "\n" + "\n".join(note)
     return draft
 
 
@@ -146,11 +149,31 @@ def _english(bundle: dict, slots: list[dict]) -> dict:
 
 def _breadth_lines(slots: list[dict], language: str) -> list[str]:
     broad = next((item for item in slots if item["slot"] == "broad"), {})
-    if broad.get("status") != "module_not_connected":
-        return []
+    structures = [
+        item
+        for model in broad.get("models") or []
+        for item in model.get("hypothetical") or []
+        if item.get("smiles")
+    ]
+    if broad.get("status") == "module_not_connected" or not broad:
+        if language == "en":
+            return ["No broad formula is built: the substituent-class file is empty."]
+        return ["Широкая формула не построена: список классов заместителей пуст."]
+    if not structures:
+        if language == "en":
+            return ["The broad formula was checked. The classes added no structures."]
+        return ["Широкая формула проверена. Классы новых структур не добавили."]
     if language == "en":
-        return ["No broad formula is built: the substituent-class file is empty."]
-    return ["Широкая формула не построена: список классов заместителей пуст."]
+        return [
+            "The broad Markush formula is drawn in the Markush section. "
+            "Its structures are not in the source files and have no IC50. "
+            "They stay out of the claim."
+        ]
+    return [
+        "Широкая формула Маркуша нарисована в разделе Markush. "
+        "Её структур нет в исходных файлах, IC50 не измерялся. "
+        "В пункт формулы они не входят."
+    ]
 
 
 def _slot_lines(slots: list[dict], language: str) -> list[str]:
@@ -160,13 +183,11 @@ def _slot_lines(slots: list[dict], language: str) -> list[str]:
         if balanced.get("breadth_gain") == 0:
             lines.append("The product of observed substituents added no new structures.")
         lines.extend(_refusal_lines(balanced.get("refusals") or [], "en"))
-        lines.extend(_breadth_lines(slots, "en"))
         return lines
     lines = ["Узкая формула собрана только из наблюдаемых графов. Более широкие варианты остаются черновиком и не открывают формулу изобретения."]
     if balanced.get("breadth_gain") == 0:
         lines.append("Произведение наблюдаемых заместителей не добавило новых структур.")
     lines.extend(_refusal_lines(balanced.get("refusals") or [], "ru"))
-    lines.extend(_breadth_lines(slots, "ru"))
     return lines
 
 

@@ -66,6 +66,11 @@ def _summary(report: dict) -> None:
     print(f"Соединений: {report.get('compounds')}")
     print(f"Узких формул: {report.get('selected_markush_models')}")
     print(f"Пункт формулы: {claims}")
+    broad = (report.get("markush_slots") or {}).get("broad")
+    if report.get("broad_structures"):
+        print("Широкая формула: нарисована в разделе Markush")
+    elif broad == "module_not_connected":
+        print("Широкая формула: выключена, список классов пуст")
     if report.get("validation_errors"):
         print("Ошибки:")
         for item in report["validation_errors"]:
