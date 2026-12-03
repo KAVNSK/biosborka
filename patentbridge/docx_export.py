@@ -44,19 +44,15 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
     document.add_heading(titles["table"], level=1)
     _activity_table(document, bundle, draft["language"])
     document.add_heading("Markush", level=1)
-    figure = _markush_figure(markush_slots, figure_dir, cspe_dir)
-    if figure is None:
+    figures = _markush_figures(markush_slots, figure_dir, cspe_dir)
+    if not figures:
         document.add_paragraph("Валидный рисунок узкого Маркуша для этого прогона отсутствует.")
-    else:
+    for figure, labels in figures:
         document.add_picture(str(figure), width=Inches(5.5))
-        covered = []
-        for model in next(item for item in markush_slots if item["slot"] == "conservative")["models"]:
-            covered.extend(model["covered_compound_ids"])
-        labels = ", ".join(_patent_label(bundle, item) for item in covered)
         if draft["language"] == "en":
-            caption = f"The narrow formula covers compounds {labels}. The other numbers are outside this formula."
+            caption = f"Narrow formula for compounds {labels}."
         else:
-            caption = f"Узкая формула покрывает соединения {labels}. Остальные номера в эту формулу не входят: одного скелета на все структуры нет."
+            caption = f"Узкая формула для соединений {labels}."
         document.add_paragraph(caption)
     _broad_figures(document, markush_slots, figure_dir, draft["language"])
     document.add_heading(titles["review"], level=1)
@@ -107,6 +103,45 @@ def _cell(result: dict | None) -> str:
     return f"{result['value']} ({result['category']})"
 
 
+def _markush_figures(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) -> list[tuple[Path, str]]:
+    narrow = next(item for item in slots if item["slot"] == "conservative")
+    figures = []
+    figure_dir.mkdir(parents=True, exist_ok=True)
+    for index, model in enumerate(narrow["models"], start=1):
+        picture = _one_figure(model, figure_dir, cspe_dir, index)
+        if picture is None:
+            continue
+        labels = ", ".join(
+            sorted(
+                (item.removeprefix("C") for item in model.get("covered_compound_ids") or []),
+                key=lambda value: int(value) if value.isdigit() else 0,
+            )
+        )
+        figures.append((picture, labels))
+    return figures
+
+
+def _one_figure(model: dict, figure_dir: Path, cspe_dir: Path | None, index: int) -> Path | None:
+    source = model.get("visualization_file")
+    if source and cspe_dir is not None:
+        png = (Path(cspe_dir) / source).with_suffix(".png")
+        if png.is_file():
+            dest = figure_dir / f"markush_{index}.png"
+            shutil.copy(png, dest)
+            if index == 1:
+                shutil.copy(png, figure_dir / "markush_conservative.png")
+            return dest
+    smiles = model.get("visualization_smiles")
+    if not smiles:
+        return None
+    molecule = Chem.MolFromSmiles(smiles)
+    if molecule is None:
+        return None
+    path = figure_dir / f"markush_{index}.png"
+    Draw.MolToFile(molecule, str(path), size=(900, 400))
+    return path
+
+
 def _markush_figure(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) -> Path | None:
     narrow = next(item for item in slots if item["slot"] == "conservative")
     if not narrow["models"]:
@@ -149,9 +184,9 @@ def _broad_figures(document: Document, slots: list[dict], figure_dir: Path, lang
     scaffold = figure_dir / "markush_broad.png"
     if source is not None and _write_scaffold(source, scaffold):
         if language == "en":
-            caption = "Broad Markush formula. Y is wider than in the narrow formula. The added structures were not in the experiment."
+            caption = "Broad formula. The added structure was not in the experiment and is not in the claim."
         else:
-            caption = "Широкая формула Маркуша. Положение Y шире, чем в узкой формуле. Добавленные структуры в опыте не были."
+            caption = "Широкая формула. Добавленная структура в опыте не была и в пункт формулы не входит."
         document.add_paragraph(caption)
         document.add_picture(str(scaffold), width=Inches(5.5))
     for index, item in enumerate(smiles, start=1):

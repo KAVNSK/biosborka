@@ -4,6 +4,14 @@
 
 ```bash
 python -m pip install -r requirements.txt
+python -m uvicorn patentbridge.api:app --host 127.0.0.1 --port 8080
+```
+
+Страница открывается на `http://127.0.0.1:8080/`. Четыре файла выбираются кнопками, папку результата называть не нужно.
+
+Та же сборка из командной строки:
+
+```bash
 python -m patentbridge run --input inputs --output work/run1
 ```
 

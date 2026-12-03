@@ -33,6 +33,32 @@ def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider
     return draft
 
 
+def rewrite_formula_text(draft: dict, bundle: dict, slots: list[dict]) -> dict:
+    """Replace the formula paragraph and the claim. Procedures already in the draft stay."""
+
+    language = draft.get("language") or "ru"
+    if language == "en":
+        description = _slot_lines(slots, "en")
+        description.append("The technical problem and the technical result are not stated: there is no separate source for them.")
+        empty = "No valid narrow Markush was produced for this run."
+    else:
+        description = _slot_lines(slots, "ru")
+        description.append("Задача изобретения и технический результат не заданы: отдельного источника для них нет.")
+        empty = "Валидная узкая формула Маркуша для этого прогона не получена."
+    narrow = next(item for item in slots if item["slot"] == "conservative")
+    if narrow["models"]:
+        for model in narrow["models"]:
+            description.append(_model_sentence(model, language, bundle))
+    else:
+        description.append(empty)
+    description.extend(_breadth_lines(slots, language))
+    updated = dict(draft)
+    updated["detailed_description"] = "\n".join(description)
+    updated["claims"] = _claims_text(bundle, language)
+    updated["claims_status"] = "BLOCKED" if bundle.get("selected_markush_id") is None else "DRAFT"
+    return updated
+
+
 def numbers_outside_bundle(text: str, bundle: dict, extra_texts: list[str] | None = None) -> list[str]:
     """A number is allowed when it already appears in the bundle evidence, results, or compound ids."""
 
@@ -223,6 +249,7 @@ def _covered_labels(model: dict, bundle: dict, language: str) -> str:
             labels.append(f"{patent} (laboratory number {lab})")
         else:
             labels.append(f"{patent} (лабораторный номер {lab})")
+    labels.sort(key=lambda label: int(re.match(r"\d+", label).group()) if re.match(r"\d+", label) else 0)
     return ", ".join(labels)
 
 

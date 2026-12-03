@@ -43,6 +43,7 @@ class Settings:
     markush_id: str | None = None
     scheme_path: Path | None = None
     ocsr_path: Path | None = None
+    classes_path: Path | None = None
     temperature: float = 0.0
 
     def resolved_key(self) -> str | None:

@@ -491,6 +491,35 @@ def _map_numbers(smiles: str) -> tuple:
     return tuple(sorted(atom.GetAtomMapNum() for atom in molecule.GetAtoms() if atom.GetAtomMapNum()))
 
 
+def check_class_rows(rows: list[dict]) -> str | None:
+    """Refuse a class row before chemistry starts. The live class file is not involved."""
+
+    from rdkit import Chem
+
+    for index, row in enumerate(rows, start=1):
+        variant = str(row.get("variant_smiles") or "").strip()
+        smarts = str(row.get("class_smarts") or "").strip()
+        replacements = [str(item).strip() for item in row.get("replacement_smiles") or [] if str(item).strip()]
+        if not variant and not smarts and not replacements:
+            continue
+        if not variant or not smarts or not replacements:
+            return f"Строка {index}: нужны заместитель, класс и замена."
+        molecule = Chem.MolFromSmiles(variant)
+        query = Chem.MolFromSmarts(smarts)
+        if molecule is None or query is None:
+            return f"Строка {index}: RDKit не читает заместитель или класс."
+        if not molecule.HasSubstructMatch(query):
+            return f"Строка {index}: класс не покрывает заместитель."
+        points = _map_numbers(variant)
+        for replacement in replacements:
+            other = Chem.MolFromSmiles(replacement)
+            if other is None or not other.HasSubstructMatch(query):
+                return f"Строка {index}: замена не входит в класс."
+            if _map_numbers(replacement) != points:
+                return f"Строка {index}: у замены другие точки присоединения."
+    return None
+
+
 def _load_expansions(path: Path) -> list[dict]:
     if path is None or not Path(path).is_file():
         return []

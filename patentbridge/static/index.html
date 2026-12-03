@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PatentBridge</title>
+  <style>
+    body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; color: #1c1c1c; background: #f6f4ef; }
+    main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
+    h2 { font-size: 1.15rem; margin: 1.6rem 0 0.6rem; }
+    fieldset { border: 1px solid #d7d1c6; border-radius: 8px; margin: 0 0 1rem; padding: 0.8rem 1rem 1rem; background: #fff; }
+    legend { padding: 0 0.3rem; }
+    label { display: block; margin: 0.7rem 0 0.2rem; }
+    input, select, button { font: inherit; }
+    input[type="number"], input[type="password"], input[type="text"], select { width: 100%; box-sizing: border-box; padding: 0.35rem 0.5rem; }
+    .file input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+    .file { position: relative; }
+    .pick { display: inline-block; margin-right: 0.6rem; background: #fff; color: #243628; border: 1px solid #243628; border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; }
+    .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .check { display: flex; gap: 0.5rem; align-items: center; margin-top: 0.8rem; }
+    button { background: #243628; color: #fff; border: 0; border-radius: 6px; padding: 0.55rem 1rem; cursor: pointer; }
+    button:disabled { background: #8d8a83; cursor: wait; }
+    button.secondary, button.linkish { background: #fff; color: #243628; border: 1px solid #243628; }
+    .class-row { display: grid; gap: 0.4rem; margin-top: 0.8rem; }
+    #status { min-height: 1.4rem; margin: 0.8rem 0; }
+    .card { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.8rem 1rem; margin: 0.7rem 0; }
+    .card img { max-width: 100%; height: auto; }
+    .structures { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+    .structures figure { margin: 0; width: 9rem; background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.3rem; text-align: center; }
+    .structures img { width: 100%; height: auto; }
+    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .slots div { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.6rem; }
+    .error { color: #8a1f1f; }
+    a { color: #243628; }
+    #help { margin-top: 2.5rem; }
+    #help li { margin: 0.35rem 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>PatentBridge</h1>
+  <p>Черновик заявки из четырёх файлов. Химию считает RDKit.</p>
+
+  <form id="job">
+    <fieldset>
+      <legend>Файлы</legend>
+      <label class="file" for="sdf">Структуры, SDF<br><input id="sdf" name="sdf" type="file" accept=".sdf" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
+      <label class="file" for="xlsx">Таблица IC50, Excel<br><input id="xlsx" name="xlsx" type="file" accept=".xlsx" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
+      <label class="file" for="bio">Записка биолога<br><input id="bio" name="bio" type="file" accept=".docx" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
+      <label class="file" for="synth">Записка синтетика<br><input id="synth" name="synth" type="file" accept=".docx" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
+    </fieldset>
+
+    <fieldset>
+      <legend>Как считать</legend>
+      <label for="language">Язык черновика</label>
+      <select id="language" name="language">
+        <option value="ru" selected>Русский</option>
+        <option value="en">Английский</option>
+      </select>
+      <div class="row">
+        <div>
+          <label for="limit_a">Категория A до, нМ</label>
+          <input id="limit_a" name="limit_a" type="number" value="50" min="0" step="any" required>
+        </div>
+        <div>
+          <label for="limit_b">Категория B до, нМ</label>
+          <input id="limit_b" name="limit_b" type="number" value="1000" min="0" step="any" required>
+        </div>
+        <div>
+          <label for="limit_c">Категория C до, нМ</label>
+          <input id="limit_c" name="limit_c" type="number" value="10000" min="0" step="any" required>
+        </div>
+      </div>
+      <p>Всё выше третьего числа — категория D. Граница входит в нижнюю категорию.</p>
+      <label class="check"><input id="compress" name="compress" type="checkbox" checked> Сжать методики</label>
+      <label for="api_key">Ключ DeepSeek</label>
+      <input id="api_key" name="api_key" type="password" autocomplete="off">
+      <p id="key-note"></p>
+    </fieldset>
+
+    <details>
+      <summary>Распознавание картинок и широкая формула</summary>
+      <fieldset>
+        <legend>Распознавание</legend>
+        <p>Пустой блок прогон не меняет. На файлах со SDF граф берётся из SDF. Интерпретатор — это путь к python.exe на этом компьютере: браузер сам путь не передаёт.</p>
+        <label for="molscribe_python">Интерпретатор MolScribe</label>
+        <input id="molscribe_python" name="molscribe_python" type="text" placeholder="C:\molscribe_env\python.exe">
+        <label class="file" for="checkpoint">Файл весов MolScribe<br><input id="checkpoint" name="checkpoint" type="file" accept=".pth"><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
+        <label for="decimer_python">Интерпретатор DECIMER</label>
+        <input id="decimer_python" name="decimer_python" type="text" placeholder="C:\decimer_env\python.exe">
+        <label for="segmentation_python">Интерпретатор сегментации</label>
+        <input id="segmentation_python" name="segmentation_python" type="text" placeholder="C:\segmentation_env\python.exe">
+      </fieldset>
+      <fieldset>
+        <legend>Широкая формула</legend>
+        <p>Пустые строки выключают широкий вариант. Новая структура в пункт формулы не входит.</p>
+        <div id="classes"></div>
+        <button class="secondary" type="button" id="add-class">Ещё строка</button>
+      </fieldset>
+    </details>
+
+    <p><button id="submit" type="submit">Собрать</button></p>
+  </form>
+
+  <p id="status"></p>
+  <div id="result"></div>
+
+  <section id="help">
+    <h2>Инструкция</h2>
+    <ol>
+      <li>Четыре файла кладутся каждый в своё окно: структуры, таблица, записка биолога, записка синтетика. Имя файла роли не играет.</li>
+      <li>Язык и пороги можно не трогать. Русский черновик и границы 50, 1000 и 10000 нМ уже стоят. Категория D — всё, что выше третьего числа. Граница входит в нижнюю категорию.</li>
+      <li>Сжатие методик ходит в DeepSeek. Число, которого не было в файлах, в текст не попадает. Если правка модели это нарушает, в заявке остаётся текст из файлов. Без ключа модель не вызывается.</li>
+      <li>«Собрать» занимает больше минуты и само создаёт папку результата.</li>
+      <li>Формулу выбирают на карточке после расчёта. До этого пункт формулы закрыт. Химия второй раз не считается.</li>
+      <li>DOCX скачивается с этой же страницы.</li>
+    </ol>
+    <h2>Пояснения</h2>
+    <ul>
+      <li>На файлах организаторов три узкие формулы: соединения 1–9, пара 13 и 14, кубан 10, 11 и 15. Соединение 12 остаётся отдельным примером: в бензольном кольце стоит азот, и из-за него общие края девятки сжимаются.</li>
+      <li>В DOCX попадают рисунок выбранной формулы и картинки только тех соединений, которые в неё входят.</li>
+      <li>Пустые распознавание и широкая формула прогон не портят. Граф из SDF картинка не заменяет. Замена из широкого класса в пункт формулы не входит.</li>
+    </ul>
+  </section>
+</main>
+<script>
+const form = document.querySelector("#job");
+const status = document.querySelector("#status");
+const result = document.querySelector("#result");
+const classes = document.querySelector("#classes");
+
+function addClassRow() {
+  const row = document.createElement("div");
+  row.className = "class-row";
+  row.innerHTML = [
+    '<label>Заместитель, который уже есть<input name="class_variant" type="text" placeholder="CO[*:1]"></label>',
+    '<label>Класс, SMARTS<input name="class_smarts" type="text"></label>',
+    '<label>Замена<input name="class_replacement" type="text" placeholder="C[*:1]"></label>'
+  ].join("");
+  classes.appendChild(row);
+}
+addClassRow();
+document.querySelector("#add-class").addEventListener("click", addClassRow);
+document.querySelectorAll(".file input").forEach((input) => {
+  input.addEventListener("change", () => {
+    const chosen = input.parentElement.querySelector(".chosen");
+    chosen.textContent = input.files && input.files[0] ? input.files[0].name : "файл не выбран";
+  });
+});
+
+fetch("/ui/key").then((response) => response.json()).then((body) => {
+  document.querySelector("#key-note").textContent = body.saved
+    ? "Ключ уже сохранён. Пустое поле его не стирает."
+    : "Ключа пока нет. Без него методики не сжимаются.";
+});
+
+function escapeText(value) {
+  return String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+}
+
+function show(view) {
+  const errors = (view.errors || []).map((item) => `<p class="error">${escapeText(item)}</p>`).join("");
+  const refusals = (view.refusals || []).map((item) => `<p>${escapeText(item)}</p>`).join("");
+  const remarks = (view.remarks || []).map((item) => `<li>${escapeText(item)}</li>`).join("");
+  const rejected = (view.rejected || []).map((item) => `<p>${escapeText(item)}</p>`).join("");
+  const pictures = (view.structures || []).map((item) => `<figure><img src="${escapeText(item.image)}" alt="Соединение ${escapeText(item.number)}"><figcaption>Соединение ${escapeText(item.number)}</figcaption></figure>`).join("");
+  const cards = (view.formulas || []).map((card) => {
+    const image = card.figure ? `<img src="${escapeText(card.figure)}" alt="Формула ${escapeText(card.id)}">` : "";
+    return `<article class="card">${image}<p>${escapeText(card.text)}</p><button type="button" class="take" data-id="${escapeText(card.id)}">Взять эту</button></article>`;
+  }).join("");
+  result.innerHTML = `
+    <section class="card">
+      <p>Статус: ${escapeText(view.status)}. Соединений: ${escapeText(view.compounds)}. Пункт формулы ${escapeText(view.claims)}.</p>
+      <p>${escapeText(view.procedures)}</p>
+      <div class="slots">
+        <div><strong>Узкая</strong><p>Формул: ${escapeText((view.formulas || []).length)}. Пункт ${escapeText(view.claims)}.</p></div>
+        <div><strong>Средняя</strong><p>${escapeText(view.medium || "")}</p></div>
+        <div><strong>Широкая</strong><p>${escapeText(view.broad || "")}</p></div>
+      </div>
+      ${pictures ? `<div class="structures">${pictures}</div>` : ""}
+      <p>Картинки нарисованы из SDF. Картинка из Excel граф не заменяет.</p>
+      ${refusals}
+      <p>${escapeText(view.broad)}</p>
+      ${rejected}
+      ${errors}
+      ${remarks ? `<ul>${remarks}</ul>` : ""}
+      <p><a href="${escapeText(view.docx)}">Скачать DOCX</a></p>
+    </section>
+    ${cards}`;
+  result.querySelectorAll(".take").forEach((button) => {
+    button.addEventListener("click", () => choose(button.dataset.id));
+  });
+}
+
+form.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const button = document.querySelector("#submit");
+  button.disabled = true;
+  status.textContent = "Химия считается. С моделью это больше минуты.";
+  result.innerHTML = "";
+  try {
+    const response = await fetch("/ui/runs", { method: "POST", body: new FormData(form) });
+    const body = await response.json();
+    if (!response.ok) throw new Error(body.detail || "Прогон не собран.");
+    form.dataset.runId = body.run_id;
+    status.textContent = "";
+    show(body.view);
+  } catch (error) {
+    status.textContent = error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+
+async function choose(markushId) {
+  status.textContent = "Открываю пункт формулы.";
+  const response = await fetch(`/ui/runs/${form.dataset.runId}/formula`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ markush_id: markushId })
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    status.textContent = body.detail || "Формула не открыта.";
+    return;
+  }
+  status.textContent = "";
+  show(body.view);
+}
+</script>
+</body>
+</html>

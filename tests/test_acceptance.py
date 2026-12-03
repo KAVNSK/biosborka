@@ -111,10 +111,17 @@ class AcceptanceTests(unittest.TestCase):
         findings = json.loads((OUTPUT / "findings.json").read_text(encoding="utf-8"))
         self.assertTrue(any(item["rule_id"] == "R13" for item in findings))
         self.assertIn("Гипотеза", draft_file["scientific_review"])
-        self.assertIn("общее ядро слишком мало", draft_file["detailed_description"])
+        self.assertIn("Одиночные структуры", draft_file["detailed_description"])
+        self.assertIn("соединения 1, 2, 3, 4, 5, 6, 7, 8, 9", draft_file["detailed_description"])
+        self.assertIn("соединения 13, 14", draft_file["detailed_description"])
         self.assertEqual(compounds["1"]["original_ids"], ["1"])
         chosen = json.loads(json.dumps(bundle))
-        error = apply_markush_choice(chosen, slots, Settings(approve_markush=True, api_key=""))
+        cubane = next(
+            model
+            for model in next(item for item in slots if item["slot"] == "conservative")["models"]
+            if set(model["covered_compound_ids"]) == {"C10", "C11", "C15"}
+        )
+        error = apply_markush_choice(chosen, slots, Settings(approve_markush=True, markush_id=cubane["id"], api_key=""))
         self.assertIsNone(error)
         self.assertEqual(validate_with_role5(chosen), [])
         approved = write_draft(chosen, "ru", slots)

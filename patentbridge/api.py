@@ -5,11 +5,22 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
+from fastapi.responses import FileResponse, Response
 from pydantic import BaseModel, Field
 
 from patentbridge.config import Settings
+from patentbridge.page import (
+    PAGE,
+    accept_page_formula,
+    class_rows_from_form,
+    compound_png,
+    docx_path,
+    figure_file,
+    key_is_saved,
+    start_page_run,
+    view_for,
+)
 from patentbridge.pipeline import run
 
 app = FastAPI(title="PatentBridge", version="0.1.0")
@@ -74,6 +85,134 @@ def download_docx(run_id: str):
 @app.get("/health")
 def health() -> dict:
     return {"status": "ok"}
+
+
+@app.get("/")
+def home():
+    return FileResponse(PAGE, media_type="text/html; charset=utf-8")
+
+
+@app.get("/ui/key")
+def key_status() -> dict:
+    return {"saved": key_is_saved()}
+
+
+class FormulaChoice(BaseModel):
+    markush_id: str
+
+
+@app.post("/ui/runs")
+async def create_page_run(
+    sdf: UploadFile = File(...),
+    xlsx: UploadFile = File(...),
+    bio: UploadFile = File(...),
+    synth: UploadFile = File(...),
+    language: str = Form("ru"),
+    limit_a: str = Form("50"),
+    limit_b: str = Form("1000"),
+    limit_c: str = Form("10000"),
+    compress: str | None = Form(None),
+    api_key: str = Form(""),
+    molscribe_python: str = Form(""),
+    decimer_python: str = Form(""),
+    segmentation_python: str = Form(""),
+    checkpoint: UploadFile | None = File(None),
+    class_variant: list[str] | None = Form(None),
+    class_smarts: list[str] | None = Form(None),
+    class_replacement: list[str] | None = Form(None),
+) -> dict:
+    uploads = {
+        "sdf": (sdf.filename or "structures.sdf", await sdf.read()),
+        "xlsx": (xlsx.filename or "table.xlsx", await xlsx.read()),
+        "bio": (bio.filename or "bio.docx", await bio.read()),
+        "synth": (synth.filename or "synth.docx", await synth.read()),
+    }
+    checkpoint_payload = None
+    if checkpoint is not None and checkpoint.filename:
+        payload = await checkpoint.read()
+        if payload:
+            checkpoint_payload = (checkpoint.filename, payload)
+    try:
+        rows = class_rows_from_form(_form_list(class_variant), _form_list(class_smarts), _form_list(class_replacement))
+        started = start_page_run(
+            uploads,
+            language=language,
+            limit_a=limit_a,
+            limit_b=limit_b,
+            limit_c=limit_c,
+            compress=compress is not None,
+            api_key=api_key,
+            interpreters={
+                "molscribe_python": molscribe_python,
+                "decimer_python": decimer_python,
+                "segmentation_python": segmentation_python,
+            },
+            checkpoint=checkpoint_payload,
+            class_rows=rows,
+        )
+    except (FileNotFoundError, FileExistsError, ValueError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    RUNS[started["run_id"]] = started["report"]
+    return {"run_id": started["run_id"], "view": started["view"]}
+
+
+@app.post("/ui/runs/{run_id}/formula")
+def choose_formula(run_id: str, body: FormulaChoice) -> dict:
+    try:
+        chosen = accept_page_formula(run_id, body.markush_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    RUNS[run_id] = chosen["report"]
+    return {"run_id": run_id, "view": chosen["view"]}
+
+
+@app.get("/ui/runs/{run_id}")
+def page_run(run_id: str) -> dict:
+    try:
+        return view_for(run_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@app.get("/ui/runs/{run_id}/figure/{model_id}")
+def page_figure(run_id: str, model_id: str):
+    try:
+        path = figure_file(run_id, model_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(path, media_type="image/png")
+
+
+@app.get("/ui/runs/{run_id}/compound/{compound_id}")
+def page_compound(run_id: str, compound_id: str):
+    try:
+        payload = compound_png(run_id, compound_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return Response(payload, media_type="image/png")
+
+
+@app.get("/ui/runs/{run_id}/docx")
+def page_docx(run_id: str):
+    try:
+        path = docx_path(run_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(
+        path,
+        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        filename="application.docx",
+    )
+
+
+def _form_list(value: list[str] | str | None) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, str):
+        return [value]
+    return list(value)
 
 
 def _report(run_id: str) -> dict:

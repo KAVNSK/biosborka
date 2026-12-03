@@ -1,0 +1,104 @@
+[
+  {
+    "CID": 2331,
+    "SMILES": "C1=CC=C(C=C1)C(=O)N",
+    "ExactMass": "121.052763847",
+    "Title": "Benzamide"
+  },
+  {
+    "CID": 69274,
+    "SMILES": "CC1=CC=C(C=C1)C(=O)N",
+    "ExactMass": "135.068413911",
+    "Title": "4-Methylbenzamide"
+  },
+  {
+    "CID": 12084,
+    "SMILES": "C1=CC(=CC=C1C(=O)N)Cl",
+    "ExactMass": "155.0137915",
+    "Title": "4-Chlorobenzamide"
+  },
+  {
+    "CID": 76959,
+    "SMILES": "COC1=CC=C(C=C1)C(=O)N",
+    "ExactMass": "151.063328530",
+    "Title": "4-Methoxybenzamide"
+  },
+  {
+    "CID": 71572,
+    "SMILES": "C1=CC(=CC=C1C(=O)N)F",
+    "ExactMass": "139.043341977",
+    "Title": "4-Fluorobenzamide"
+  },
+  {
+    "CID": 69683,
+    "SMILES": "C1=CC(=CC=C1C(=O)N)Br",
+    "ExactMass": "198.96328",
+    "Title": "4-Bromobenzamide"
+  },
+  {
+    "CID": 936,
+    "SMILES": "C1=CC(=CN=C1)C(=O)N",
+    "ExactMass": "122.048012819",
+    "Title": "Nicotinamide"
+  },
+  {
+    "CID": 15074,
+    "SMILES": "C1=CN=CC=C1C(=O)N",
+    "ExactMass": "122.048012819",
+    "Title": "Isonicotinamide"
+  },
+  {
+    "CID": 15070,
+    "SMILES": "C1=CC=NC(=C1)C(=O)N",
+    "ExactMass": "122.048012819",
+    "Title": "2-Pyridinecarboxamide"
+  },
+  {
+    "CID": 75244,
+    "SMILES": "C1=CC=C2C(=C1)C=CC=C2C(=O)N",
+    "ExactMass": "171.068413911",
+    "Title": "1-Naphthalenecarboxamide"
+  },
+  {
+    "CID": 75245,
+    "SMILES": "C1=CC=C2C=C(C=CC2=C1)C(=O)N",
+    "ExactMass": "171.068413911",
+    "Title": "2-Naphthalenecarboxamide"
+  },
+  {
+    "CID": 602506,
+    "SMILES": "C1=CC=C(C=C1)C2=CC=C(C=C2)C(=O)N",
+    "ExactMass": "197.084063974",
+    "Title": "4-Phenylbenzamide"
+  },
+  {
+    "CID": 904,
+    "SMILES": "CC(=O)NC1=CC=CC=C1",
+    "ExactMass": "135.068413911",
+    "Title": "Acetanilide"
+  },
+  {
+    "CID": 7684,
+    "SMILES": "CC1=CC=C(C=C1)NC(=O)C",
+    "ExactMass": "149.084063974",
+    "Title": "4-Methylacetanilide"
+  },
+  {
+    "CID": 10871,
+    "SMILES": "CC(=O)NC1=CC=C(C=C1)Cl",
+    "ExactMass": "169.0294416",
+    "Title": "N-(4-Chlorophenyl)acetamide"
+  },
+  {
+    "CID": 5827,
+    "SMILES": "CC(=O)NC1=CC=C(C=C1)OC",
+    "ExactMass": "165.078978594",
+    "Title": "N-(4-Methoxyphenyl)Acetamide"
+  },
+  {
+    "CID": 7168,
+    "SMILES": "C1=CC=C(C=C1)C(=O)NC2=CC=CC=C2",
+    "ExactMass": "197.084063974",
+    "Title": "Benzanilide"
+  }
+]

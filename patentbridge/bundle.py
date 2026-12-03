@@ -357,7 +357,11 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         )
 
     slot_reports = build_slots(
-        cspe["models"], cspe["molecules"], cspe.get("mcs") or [], clusters=cspe.get("clusters") or []
+        cspe["models"],
+        cspe["molecules"],
+        cspe.get("mcs") or [],
+        classes_path=settings.classes_path,
+        clusters=cspe.get("clusters") or [],
     )
     conservative = next(item for item in slot_reports if item["slot"] == "conservative")
     markush_records = []
