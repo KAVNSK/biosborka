@@ -11,5 +11,6 @@ archive/
 ocsr.json
 weights/*
 !weights/.gitkeep
+*.pth
 results/*
 !results/README.md

@@ -6,11 +6,13 @@ import json
 import re
 
 
-def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider=None, cards=None) -> dict:
+def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider=None, cards=None, problem: str = "", result: str = "") -> dict:
     if language == "en":
-        draft = _english(bundle, markush_slots)
+        draft = _english(bundle, markush_slots, problem, result)
     else:
-        draft = _russian(bundle, markush_slots)
+        draft = _russian(bundle, markush_slots, problem, result)
+    draft["technical_problem"] = (problem or "").strip()
+    draft["technical_result"] = (result or "").strip()
     draft["technical_field"] = technical_field(bundle, language)
     draft["background"] = background(cards or [], provider, language)
     if language == "en":
@@ -39,7 +41,7 @@ def rewrite_formula_text(draft: dict, bundle: dict, slots: list[dict]) -> dict:
     language = draft.get("language") or "ru"
     if language == "en":
         description = _slot_lines(slots, "en")
-        description.append("The technical problem and the technical result are not stated: there is no separate source for them.")
+        description.extend(_aim_lines(language, draft.get("technical_problem", ""), draft.get("technical_result", ""), bundle))
         empty = "No valid narrow Markush was produced for this run."
     else:
         description = _slot_lines(slots, "ru")
@@ -86,7 +88,7 @@ def numbers_outside_bundle(text: str, bundle: dict, extra_texts: list[str] | Non
     return unknown
 
 
-def _russian(bundle: dict, slots: list[dict]) -> dict:
+def _russian(bundle: dict, slots: list[dict], problem: str = "", result: str = "") -> dict:
     data = bundle["scientific_data"]
     count = len(data["compounds"])
     narrow = next(item for item in slots if item["slot"] == "conservative")
@@ -95,7 +97,7 @@ def _russian(bundle: dict, slots: list[dict]) -> dict:
         "Биологическая активность приведена только там, где в таблице есть измеренный IC50."
     )
     description = _slot_lines(slots, "ru")
-    description.append("Задача изобретения и технический результат не заданы: отдельного источника для них нет.")
+    description.extend(_aim_lines("ru", problem, result, bundle))
     if narrow["models"]:
         for model in narrow["models"]:
             description.append(_model_sentence(model, "ru", bundle))
@@ -130,8 +132,8 @@ def _russian(bundle: dict, slots: list[dict]) -> dict:
     }
 
 
-def _english(bundle: dict, slots: list[dict]) -> dict:
-    russian = _russian(bundle, slots)
+def _english(bundle: dict, slots: list[dict], problem: str = "", result: str = "") -> dict:
+    russian = _russian(bundle, slots, problem, result)
     data = bundle["scientific_data"]
     count = len(data["compounds"])
     narrow = next(item for item in slots if item["slot"] == "conservative")
@@ -140,7 +142,7 @@ def _english(bundle: dict, slots: list[dict]) -> dict:
         "Biological activity is stated only where a measured IC50 is present in the table."
     )
     description = _slot_lines(slots, "en")
-    description.append("The technical problem and the technical result are not stated: there is no separate source for them.")
+    description.extend(_aim_lines("en", problem, result, bundle))
     if narrow["models"]:
         for model in narrow["models"]:
             description.append(_model_sentence(model, "en", bundle))
@@ -483,16 +485,76 @@ def _review(bundle: dict, language: str) -> str:
     return "\n".join(lines)
 
 
+def _aim_lines(language: str, problem: str, result: str, bundle: dict) -> list[str]:
+    problem = _kept_statement(problem, bundle)
+    result = _kept_statement(result, bundle)
+    if language == "en":
+        lines = []
+        if problem:
+            lines.append("Technical problem, as stated by the user: " + problem)
+        if result:
+            lines.append("Technical result, as stated by the user: " + result)
+        if lines and (not problem or not result):
+            lines.append("The part that was not typed has no source in the files.")
+        return lines or ["The technical problem and the technical result are not stated: there is no separate source for them."]
+    lines = []
+    if problem:
+        lines.append("Задача изобретения, как её задал пользователь: " + problem)
+    if result:
+        lines.append("Технический результат, как его задал пользователь: " + result)
+    if lines and (not problem or not result):
+        lines.append("То, что не вписано, в исходных файлах отдельно не задано.")
+    return lines or ["Задача изобретения и технический результат не заданы: отдельного источника для них нет."]
+
+
+def _kept_statement(text: str, bundle: dict) -> str:
+    text = (text or "").strip()
+    if not text or numbers_outside_bundle(text, bundle):
+        return ""
+    return text
+
+
+def _patent_of(bundle: dict, compound_id: str) -> str:
+    compound = next((item for item in bundle["scientific_data"]["compounds"] if item["id"] == compound_id), None)
+    if compound is None:
+        return compound_id.removeprefix("C")
+    patent, _lab = patent_and_lab(compound)
+    return patent
+
+
+def _hypothesis_detail(lead: str, cell_higher: list[str], enzyme_only: list[str], language: str) -> str:
+    parts = [lead]
+    if cell_higher:
+        joined = ", ".join(cell_higher)
+        if language == "en":
+            parts.append(f"Where both values were measured, the cellular IC50 is higher for compounds {joined}.")
+        else:
+            parts.append(f"Где измерены оба значения, клеточный IC50 выше у соединений {joined}.")
+    if enzyme_only:
+        joined = ", ".join(enzyme_only)
+        if language == "en":
+            parts.append(f"Compounds {joined} have an enzymatic IC50 and no cellular IC50, so they stay out of that comparison.")
+        else:
+            parts.append(f"У соединений {joined} есть ферментный IC50 и нет клеточного, поэтому в это сравнение они не входят.")
+    return " ".join(parts)
+
+
 def _hypothesis_line(bundle: dict, language: str = "ru") -> str:
     paired = []
+    cell_higher = []
+    enzyme_only = []
     by_compound: dict[str, dict[str, float]] = {}
     for row in bundle["scientific_data"].get("results") or []:
         if row.get("availability") != "PRESENT" or row.get("value") is None:
             continue
         by_compound.setdefault(row["compound_id"], {})[row["assay_id"]] = float(row["value"])
-    for values in by_compound.values():
+    for compound_id, values in by_compound.items():
         if "usp1_enzymatic" in values and "cell_proliferation" in values:
             paired.append((values["usp1_enzymatic"], values["cell_proliferation"]))
+            if values["cell_proliferation"] > values["usp1_enzymatic"]:
+                cell_higher.append(_patent_of(bundle, compound_id))
+        elif "usp1_enzymatic" in values:
+            enzyme_only.append(_patent_of(bundle, compound_id))
     if len(paired) < 3:
         if language == "en":
             return "The hypothesis was not checked: there are too few pairs with both enzymatic and cellular IC50."
@@ -511,13 +573,19 @@ def _hypothesis_line(bundle: dict, language: str = "ru") -> str:
                 disagree += 1
     if agree > disagree:
         if language == "en":
-            return (
+            return _hypothesis_detail(
                 "Hypothesis, not an experimental fact: where both IC50 values were measured, "
-                "a lower enzymatic IC50 more often goes with a lower cellular IC50."
+                "a lower enzymatic IC50 more often goes with a lower cellular IC50.",
+                cell_higher,
+                enzyme_only,
+                "en",
             )
-        return (
+        return _hypothesis_detail(
             "Гипотеза, не экспериментальный факт: где измерены оба IC50, "
-            "меньший ферментный IC50 чаще совпадает с меньшим клеточным IC50."
+            "меньший ферментный IC50 чаще совпадает с меньшим клеточным IC50.",
+            cell_higher,
+            enzyme_only,
+            "ru",
         )
     if language == "en":
         return "The hypothesis is not supported by the measured pairs: a lower enzymatic IC50 does not more often go with a lower cellular IC50."

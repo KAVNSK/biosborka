@@ -60,6 +60,9 @@ def refine_families(molecules: list[dict], cspe_dir: Path | None = None) -> dict
             folder = Path(cspe_dir) / "markush"
             folder.mkdir(parents=True, exist_ok=True)
             render(model, folder / f"{cluster_id}.svg")
+            from patentbridge.depict import redraw_formula
+
+            redraw_formula(model, folder / f"{cluster_id}.png")
         models.append(model)
         clusters.append(
             {

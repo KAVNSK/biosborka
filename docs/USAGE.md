@@ -28,7 +28,7 @@ python -m patentbridge run --input inputs --output work/run2 --accept-formula
 Если формул несколько, номер берётся из `markush_slots.json`:
 
 ```bash
-python -m patentbridge run --input inputs --output work/run2 --formula M-CLUSTER_002
+python -m patentbridge run --input inputs --output work/run2 --formula M-F002
 ```
 
 Свои границы IC50: `--scheme моя_схема.json`. Английский текст: `--language en`. Полный отчёт в консоль: `--json`.

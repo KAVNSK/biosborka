@@ -138,7 +138,4 @@ class AcceptanceTests(unittest.TestCase):
         missed = json.loads(json.dumps(bundle))
         self.assertIsNotNone(apply_markush_choice(missed, slots, Settings(markush_id="NO-SUCH", api_key="")))
         self.assertIsNone(missed["selected_markush_id"])
-
-
-if __name__ == "__main__":
     unittest.main()

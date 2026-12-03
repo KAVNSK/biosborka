@@ -94,8 +94,21 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
             continue
         cid = f"C{number}"
         smiles = molecule["canonical_smiles"]
+        from_user = _from_user(molecule)
         evidence_id = f"E-STRUCT-{number}"
-        evidence.append(_evidence(evidence_id, "SDF", f"Compound_No {number}", smiles, "REPORTED_STRUCTURE", "RDKit canonical SMILES"))
+        if from_user:
+            evidence.append(
+                _evidence(
+                    evidence_id,
+                    "USER",
+                    f"Соединение {number}, картинка",
+                    smiles,
+                    "REPORTED_STRUCTURE",
+                    "Пользователь проверил структуру",
+                )
+            )
+        else:
+            evidence.append(_evidence(evidence_id, "SDF", f"Compound_No {number}", smiles, "REPORTED_STRUCTURE", "RDKit canonical SMILES"))
         compounds.append(
             {
                 "id": cid,
@@ -113,6 +126,8 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         if block and not mass_ok:
             if mass is None:
                 question = "В методике нет [M+H]+, поэтому она не подтверждает структуру."
+            elif from_user:
+                question = "Масса LC-MS не сходится с массой структуры, принятой по картинке."
             else:
                 question = "Масса LC-MS не сходится с массой структуры из SDF."
             unresolved.append(
@@ -169,7 +184,11 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         role4_compounds.append(
             {
                 "compound_id": number,
-                "structure": {"smiles": smiles, "inchikey": molecule.get("inchikey"), "provenance": {"source_id": "sdf-activity"}},
+                "structure": {
+                    "smiles": smiles,
+                    "inchikey": molecule.get("inchikey"),
+                    "provenance": {"source_id": "user-image" if from_user else "sdf-activity"},
+                },
                 "synthesis": {"described": described},
             }
         )
@@ -411,12 +430,7 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
             "schema_version": "0.1.0",
             "project_id": "USP1",
             "dataset_kind": "REAL",
-            "sources": [
-                {"id": "SDF", "filename": source_files["sdf"].name, "language": "EN", "role": "PROJECT_DATA"},
-                {"id": "XLS", "filename": source_files["xlsx"].name, "language": "RU", "role": "PROJECT_DATA"},
-                {"id": "BIO", "filename": source_files["bio"].name, "language": "RU", "role": "PROJECT_DATA"},
-                {"id": "SYN", "filename": source_files["synth"].name, "language": "RU", "role": "PROJECT_DATA"},
-            ],
+            "sources": _bundle_sources(source_files, molecules),
             "evidence": evidence,
             "compounds": compounds,
             "markush": markush_records,
@@ -470,6 +484,22 @@ def build_bundle(cspe: dict, source_files: dict, settings: Settings, scheme: dic
         "model_procedures": model_procedures,
         "selection_error": selection_error,
     }
+
+
+def _from_user(molecule: dict) -> bool:
+    return any(source.get("source_format") == "user" for source in molecule.get("sources") or [])
+
+
+def _bundle_sources(source_files: dict, molecules: list[dict]) -> list[dict]:
+    sources = [
+        {"id": "SDF", "filename": source_files["sdf"].name, "language": "EN", "role": "PROJECT_DATA"},
+        {"id": "XLS", "filename": source_files["xlsx"].name, "language": "RU", "role": "PROJECT_DATA"},
+        {"id": "BIO", "filename": source_files["bio"].name, "language": "RU", "role": "PROJECT_DATA"},
+        {"id": "SYN", "filename": source_files["synth"].name, "language": "RU", "role": "PROJECT_DATA"},
+    ]
+    if any(_from_user(molecule) for molecule in molecules):
+        sources.append({"id": "USER", "filename": "проверенная картинка", "language": "ru", "role": "PROJECT_DATA"})
+    return sources
 
 
 def _assign_patent_numbers(compounds: list[dict], evidence: list[dict]) -> None:

@@ -13,11 +13,14 @@ from patentbridge.config import Settings
 from patentbridge.page import (
     PAGE,
     accept_page_formula,
+    accept_page_image,
     class_rows_from_form,
     compound_png,
     docx_path,
     figure_file,
     key_is_saved,
+    slot_figure,
+    source_image,
     start_page_run,
     view_for,
 )
@@ -101,6 +104,11 @@ class FormulaChoice(BaseModel):
     markush_id: str
 
 
+class ImageStructure(BaseModel):
+    number: int
+    smiles: str
+
+
 @app.post("/ui/runs")
 async def create_page_run(
     sdf: UploadFile = File(...),
@@ -120,6 +128,8 @@ async def create_page_run(
     class_variant: list[str] | None = Form(None),
     class_smarts: list[str] | None = Form(None),
     class_replacement: list[str] | None = Form(None),
+    technical_problem: str = Form(""),
+    technical_result: str = Form(""),
 ) -> dict:
     uploads = {
         "sdf": (sdf.filename or "structures.sdf", await sdf.read()),
@@ -149,11 +159,25 @@ async def create_page_run(
             },
             checkpoint=checkpoint_payload,
             class_rows=rows,
+            technical_problem=technical_problem,
+            technical_result=technical_result,
         )
     except (FileNotFoundError, FileExistsError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     RUNS[started["run_id"]] = started["report"]
     return {"run_id": started["run_id"], "view": started["view"]}
+
+
+@app.post("/ui/runs/{run_id}/image")
+def accept_image(run_id: str, body: ImageStructure) -> dict:
+    try:
+        chosen = accept_page_image(run_id, body.number, body.smiles)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    RUNS[run_id] = chosen["report"]
+    return {"run_id": run_id, "view": chosen["view"]}
 
 
 @app.post("/ui/runs/{run_id}/formula")
@@ -180,6 +204,24 @@ def page_run(run_id: str) -> dict:
 def page_figure(run_id: str, model_id: str):
     try:
         path = figure_file(run_id, model_id)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(path, media_type="image/png")
+
+
+@app.get("/ui/runs/{run_id}/slot-figure/{name}")
+def page_slot_figure(run_id: str, name: str):
+    try:
+        path = slot_figure(run_id, name)
+    except FileNotFoundError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return FileResponse(path, media_type="image/png")
+
+
+@app.get("/ui/runs/{run_id}/source-image/{number}")
+def page_source_image(run_id: str, number: int):
+    try:
+        path = source_image(run_id, number)
     except FileNotFoundError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     return FileResponse(path, media_type="image/png")

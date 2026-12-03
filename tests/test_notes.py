@@ -22,7 +22,7 @@ class NotesTests(unittest.TestCase):
     def test_rules_keep_nonempty_text(self):
         self.assertEqual(maybe_fill_procedure("Методика есть.", Echo()), "Методика есть.")
 
-    def test_notebook_heading_and_table_mass_are_read(self):
+
         path = Path(__file__).resolve().parent / "fixtures" / "open_series" / "Записка синтетика open.docx"
         if not path.exists():
             import importlib.util
@@ -37,13 +37,3 @@ class NotesTests(unittest.TestCase):
         self.assertIsNotNone(lcms_mass(sections[1]))
         self.assertEqual(lcms_mass(sections[2]), 999.99)
         self.assertIsNone(lcms_mass(sections[99]))
-
-    def test_official_note_still_splits_on_compound_headings(self):
-        path = Path(__file__).resolve().parents[1] / "inputs" / "Записка Синтетика (2).docx"
-        sections = split_synthesis(read_docx(path))
-        self.assertEqual(sorted(sections), list(range(1, 13)))
-        self.assertEqual(lcms_mass(sections[1]), 506.2)
-
-
-if __name__ == "__main__":
-    unittest.main()

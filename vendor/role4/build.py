@@ -350,7 +350,7 @@ def check(ds, rules):
     for (aid, key), info in UPSTREAM_QUOTES.items():
         if aid in assays and key not in assays[aid]['parameters']:
             add('R13', f'методика {aid}, параметр {key}',
-                f'в записке нет параметра из {info["where"]}: «{info["quote"]}». В текст заявки это число не переносить')
+                f'в первоисточнике есть: «{info["quote"]}» ({info["where"]}), в записке параметр отсутствует')
 
     # R14 дубликаты структур
     seen = defaultdict(list)

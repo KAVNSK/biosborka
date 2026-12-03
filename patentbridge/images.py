@@ -137,6 +137,10 @@ def annotate_images(images: list[dict], molecules: list[dict], cspe_dir: Path, a
         )
         updated = dict(image)
         updated.update(decision)
+        if smiles.get(number) is None:
+            primary, alternative = _proposal_pair(predictions.get(number))
+            updated["model_smiles"] = primary
+            updated["model_smiles_alt"] = alternative
         annotated.append(updated)
     return annotated
 
@@ -173,6 +177,39 @@ def decide_image(sdf_smiles: str | None, prediction: dict | None, approve_image:
     if approve_image and selected:
         return {"recognition": status, "unresolved": False, "review_required": False, "smiles": selected}
     return {"recognition": status, "unresolved": True, "review_required": True, "smiles": None}
+
+
+def canonical_structure(smiles: str) -> str:
+    """Return one ordinary molecule. Query labels and broken text are refused."""
+
+    from rdkit import Chem
+
+    molecule = Chem.MolFromSmiles((smiles or "").strip())
+    if molecule is None or molecule.GetNumHeavyAtoms() < 1:
+        raise ValueError("RDKit не читает эту структуру. Поправьте SMILES и примите ещё раз.")
+    if any(atom.GetAtomicNum() == 0 for atom in molecule.GetAtoms()):
+        raise ValueError("Нужна обычная молекула, без меток X, Y и R.")
+    if len(Chem.GetMolFrags(molecule)) != 1:
+        raise ValueError("Структура должна быть одной молекулой, без разрывов.")
+    return Chem.MolToSmiles(Chem.RemoveHs(molecule), isomericSmiles=True)
+
+
+def _proposal_pair(prediction: dict | None) -> tuple[str, str]:
+    prediction = prediction or {}
+    first = _content(prediction.get("molscribe_prediction"))
+    second = _content(prediction.get("decimer_prediction"))
+    if not first:
+        first, second = second, ""
+    if second == first:
+        second = ""
+    return first, second
+
+
+def _content(record) -> str:
+    if not isinstance(record, dict):
+        return ""
+    content = record.get("content")
+    return content.strip() if isinstance(content, str) else ""
 
 
 def _predictions(cspe_dir: Path) -> dict[int, dict]:

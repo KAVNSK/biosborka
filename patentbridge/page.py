@@ -11,7 +11,9 @@ from pathlib import Path
 from patentbridge.config import ROOT, Settings
 from patentbridge.draft import _model_sentence, _refusal_lines
 from patentbridge.markush_registry import check_class_rows
-from patentbridge.pipeline import open_formula, run
+from patentbridge.bundle import _number
+from patentbridge.images import canonical_structure
+from patentbridge.pipeline import accept_user_structure, open_formula, run
 
 GUI_ROOT = ROOT / "work" / "gui"
 PAGE = Path(__file__).resolve().parent / "static" / "index.html"
@@ -107,6 +109,8 @@ def start_page_run(
     interpreters: dict[str, str],
     checkpoint: tuple[str, bytes] | None,
     class_rows: list[dict],
+    technical_problem: str = "",
+    technical_result: str = "",
 ) -> dict:
     missing = [name for name in ("sdf", "xlsx", "bio", "synth") if name not in uploads]
     if missing:
@@ -144,8 +148,16 @@ def start_page_run(
         scheme_path=folder / "scheme.json",
         ocsr_path=ocsr_path,
         classes_path=classes_path,
+        technical_problem=technical_problem,
+        technical_result=technical_result,
     )
     report = run(incoming, output, settings, sources=sources)
+    return {"run_id": run_id, "report": report, "view": view_for(run_id)}
+
+
+def accept_page_image(run_id: str, number: int, smiles: str) -> dict:
+    output = _output(run_id)
+    report = accept_user_structure(output, number, smiles)
     return {"run_id": run_id, "report": report, "view": view_for(run_id)}
 
 
@@ -201,15 +213,15 @@ def view_for(run_id: str) -> dict:
         "procedures": "Текст взят из файлов." if not report.get("model_procedures") else "Часть методик сжата моделью.",
         "docx": f"/ui/runs/{run_id}/docx",
         "medium": _medium_sentence(balanced),
-        "structures": [
-            {
-                "id": compound["id"],
-                "number": str((compound.get("original_ids") or ["?"])[0]),
-                "image": f"/ui/runs/{run_id}/compound/{compound['id']}",
-            }
-            for compound in bundle["scientific_data"]["compounds"]
-            if (compound.get("structure") or {}).get("smiles")
-        ],
+        "structures": _structure_cards(bundle, run_id),
+        "examples": _example_sentence(bundle["scientific_data"]["compounds"], narrow.get("models") or []),
+        "evidence": _table_rows(bundle["scientific_data"].get("evidence") or []),
+        "matrix": _evidence_matrix(bundle),
+        "unresolved": _link_rows(bundle.get("unresolved_relationships") or []),
+        "detector": _gap_rows(findings, bundle.get("unresolved_relationships") or []),
+        "narrow_figure": cards[0]["figure"] if cards else None,
+        "broad_figure": _slot_figure_url(output, run_id),
+        "image_reviews": _image_reviews(output, run_id),
     }
 
 
@@ -223,10 +235,16 @@ def compound_png(run_id: str, compound_id: str) -> bytes:
 
     bundle = json.loads((_output(run_id) / "bundle.json").read_text(encoding="utf-8"))
     compound = next((item for item in bundle["scientific_data"]["compounds"] if item["id"] == compound_id), None)
-    smiles = ((compound or {}).get("structure") or {}).get("smiles")
+    smiles = ((compound or {}).get("structure") or {}).get("smiles") or (compound or {}).get("smiles")
     molecule = Chem.MolFromSmiles(smiles or "")
     if molecule is None:
         raise FileNotFoundError("Структура не рисуется.")
+    from rdkit.Chem import rdDepictor
+
+    from patentbridge.depict import place_cubane
+
+    rdDepictor.Compute2DCoords(molecule)
+    place_cubane(molecule)
     image = Draw.MolToImage(molecule, size=(360, 220))
     buffer = io.BytesIO()
     image.save(buffer, format="PNG")
@@ -238,6 +256,211 @@ def _medium_sentence(balanced: dict) -> str:
     if gain:
         return f"Средняя формула добавила структур: {gain}. В пункт они не входят."
     return "Средняя формула новых структур не добавила."
+
+
+def slot_figure(run_id: str, name: str) -> Path:
+    if name not in {"markush_broad", "markush_broad_1"}:
+        raise FileNotFoundError("Рисунка этой формулы нет.")
+    path = _output(run_id) / "figures" / f"{name}.png"
+    if not path.is_file():
+        raise FileNotFoundError("Рисунка этой формулы нет.")
+    return path
+
+
+def _structure_cards(bundle: dict, run_id: str) -> list[dict]:
+    activities = {}
+    for row in bundle["scientific_data"].get("results") or []:
+        if row.get("availability") != "PRESENT" or row.get("value") is None:
+            continue
+        activities.setdefault(row["compound_id"], {})[row["assay_id"]] = row["value"]
+    cards = []
+    for compound in bundle["scientific_data"]["compounds"]:
+        smiles = (compound.get("structure") or {}).get("smiles") or compound.get("smiles")
+        if not smiles:
+            continue
+        measured = activities.get(compound["id"], {})
+        cards.append(
+            {
+                "id": compound["id"],
+                "number": str((compound.get("original_ids") or ["?"])[0]),
+                "image": f"/ui/runs/{run_id}/compound/{compound['id']}",
+                "smiles": smiles,
+                "enzyme": _ic50(measured.get("usp1_enzymatic")),
+                "cell": _ic50(measured.get("cell_proliferation")),
+            }
+        )
+    return cards
+
+
+def _ic50(value) -> str:
+    if value is None:
+        return "нет"
+    number = float(value)
+    text = str(int(number)) if number.is_integer() else str(number)
+    return f"{text} нМ"
+
+
+def _example_sentence(compounds: list[dict], models: list[dict]) -> str:
+    covered = set()
+    for model in models:
+        covered.update(model.get("covered_compound_ids") or [])
+    labels = []
+    for compound in compounds:
+        if compound["id"] in covered:
+            continue
+        label = str((compound.get("original_ids") or ["?"])[0])
+        if label not in labels:
+            labels.append(label)
+    labels.sort(key=lambda text: int(text) if text.isdigit() else 10**9)
+    if not labels:
+        return "Все соединения с графом вошли в узкие формулы."
+    if len(labels) == 1:
+        return f"Соединение {labels[0]} осталось примером: ни одна узкая формула его не собрала."
+    joined = ", ".join(labels)
+    return f"Соединения {joined} остались примерами: ни одна узкая формула их не собрала."
+
+
+def _table_rows(records: list[dict]) -> list[dict]:
+    rows = []
+    for item in records:
+        text = " ".join(str(item.get("original_text") or "").split())
+        if len(text) > 160:
+            text = text[:157] + "..."
+        rows.append(
+            {
+                "source": item.get("source_id") or "",
+                "where": item.get("locator") or "",
+                "text": text,
+            }
+        )
+    return rows
+
+
+def _evidence_matrix(bundle: dict) -> list[dict]:
+    activities = {}
+    for row in bundle["scientific_data"].get("results") or []:
+        if row.get("availability") != "PRESENT" or row.get("value") is None:
+            continue
+        activities.setdefault(row["compound_id"], {})[row["assay_id"]] = _ic50(row["value"])
+    synthesized = {item.get("compound_id") for item in bundle["scientific_data"].get("syntheses") or []}
+    open_counts = {}
+    for item in bundle.get("unresolved_relationships") or []:
+        for compound_id in item.get("candidate_entity_ids") or []:
+            open_counts[compound_id] = open_counts.get(compound_id, 0) + 1
+    rows = []
+    for compound in bundle["scientific_data"]["compounds"]:
+        smiles = (compound.get("structure") or {}).get("smiles") or compound.get("smiles")
+        if not smiles:
+            continue
+        measured = activities.get(compound["id"], {})
+        open_count = open_counts.get(compound["id"], 0)
+        rows.append(
+            {
+                "number": str((compound.get("original_ids") or ["?"])[0]),
+                "structure": "есть",
+                "synthesis": "есть" if compound["id"] in synthesized else "нет",
+                "enzyme": measured.get("usp1_enzymatic", "нет"),
+                "cell": measured.get("cell_proliferation", "нет"),
+                "open": str(open_count) if open_count else "нет",
+            }
+        )
+    return rows
+
+
+def _gap_rows(findings: list[dict], unresolved: list[dict]) -> list[dict]:
+    severity = {"blocking": "блокирует", "major": "существенно", "minor": "замечание"}
+    rows = []
+    for item in findings:
+        rows.append(
+            {
+                "rule": item.get("rule_id") or "",
+                "name": item.get("rule") or "",
+                "severity": severity.get(item.get("severity"), item.get("severity") or ""),
+                "object": item.get("object") or "",
+                "detail": item.get("detail") or "",
+                "recommendation": item.get("recommendation") or "",
+            }
+        )
+    for item in unresolved:
+        rows.append(
+            {
+                "rule": item.get("id") or "",
+                "name": "Неразобранная связь",
+                "severity": "существенно",
+                "object": item.get("locator") or "",
+                "detail": item.get("question") or "",
+                "recommendation": item.get("question") or "",
+            }
+        )
+    return rows
+
+
+def _link_rows(records: list[dict]) -> list[dict]:
+    return [
+        {
+            "source": item.get("source_id") or "",
+            "where": item.get("locator") or "",
+            "text": item.get("question") or "",
+        }
+        for item in records
+    ]
+
+
+def _slot_figure_url(output: Path, run_id: str) -> str | None:
+    for name in ("markush_broad_1", "markush_broad"):
+        if (output / "figures" / f"{name}.png").is_file():
+            return f"/ui/runs/{run_id}/slot-figure/{name}"
+    return None
+
+
+def source_image(run_id: str, number: int) -> Path:
+    output = _output(run_id)
+    images = json.loads((output / "image_records.json").read_text(encoding="utf-8"))
+    record = next((item for item in images if item.get("compound_number") == int(number)), None)
+    if record is None:
+        raise FileNotFoundError("Картинка соединения не найдена.")
+    path = Path(record.get("path") or "")
+    if not path.is_file() or not _inside(output, path):
+        raise FileNotFoundError("Картинка соединения не найдена.")
+    return path
+
+
+def _image_reviews(output: Path, run_id: str) -> list[dict]:
+    path = output / "image_records.json"
+    molecules_path = output / "cspe" / "molecules.json"
+    if not path.is_file() or not molecules_path.is_file():
+        return []
+    known = set()
+    for molecule in json.loads(molecules_path.read_text(encoding="utf-8")):
+        number = _number(molecule)
+        if number is not None:
+            known.add(number)
+    reviews = []
+    for image in json.loads(path.read_text(encoding="utf-8")):
+        number = image.get("compound_number")
+        if number is None or number in known or image.get("recognition") == "USER_CONFIRMED":
+            continue
+        primary = image.get("model_smiles") or ""
+        alternative = image.get("model_smiles_alt") or ""
+        reviews.append(
+            {
+                "number": number,
+                "image": f"/ui/runs/{run_id}/source-image/{number}",
+                "model_smiles": primary,
+                "model_smiles_alt": alternative,
+                "prefill": _readable_smiles(primary) or _readable_smiles(alternative),
+            }
+        )
+    return reviews
+
+
+def _readable_smiles(smiles: str) -> str:
+    if not smiles:
+        return ""
+    try:
+        return canonical_structure(smiles)
+    except ValueError:
+        return ""
 
 
 def docx_path(run_id: str) -> Path:

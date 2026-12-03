@@ -44,6 +44,8 @@ class Settings:
     scheme_path: Path | None = None
     ocsr_path: Path | None = None
     classes_path: Path | None = None
+    technical_problem: str = ""
+    technical_result: str = ""
     temperature: float = 0.0
 
     def resolved_key(self) -> str | None:

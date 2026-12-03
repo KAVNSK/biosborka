@@ -6,14 +6,14 @@
   <title>PatentBridge</title>
   <style>
     body { margin: 0; font: 16px/1.45 "Segoe UI", sans-serif; color: #1c1c1c; background: #f6f4ef; }
-    main { max-width: 42rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+    main { max-width: 56rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
     h1 { font-size: 1.6rem; margin-bottom: 0.3rem; }
     h2 { font-size: 1.15rem; margin: 1.6rem 0 0.6rem; }
     fieldset { border: 1px solid #d7d1c6; border-radius: 8px; margin: 0 0 1rem; padding: 0.8rem 1rem 1rem; background: #fff; }
     legend { padding: 0 0.3rem; }
     label { display: block; margin: 0.7rem 0 0.2rem; }
     input, select, button { font: inherit; }
-    input[type="number"], input[type="password"], input[type="text"], select { width: 100%; box-sizing: border-box; padding: 0.35rem 0.5rem; }
+    input[type="number"], input[type="password"], input[type="text"], select, textarea { width: 100%; box-sizing: border-box; padding: 0.35rem 0.5rem; font: inherit; }
     .file input { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
     .file { position: relative; }
     .pick { display: inline-block; margin-right: 0.6rem; background: #fff; color: #243628; border: 1px solid #243628; border-radius: 6px; padding: 0.35rem 0.7rem; cursor: pointer; }
@@ -27,8 +27,12 @@
     .card { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.8rem 1rem; margin: 0.7rem 0; }
     .card img { max-width: 100%; height: auto; }
     .structures { display: flex; flex-wrap: wrap; gap: 0.6rem; }
-    .structures figure { margin: 0; width: 9rem; background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.3rem; text-align: center; }
+    .structures button { width: 9rem; background: #fff; color: #1c1c1c; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.3rem; text-align: center; }
     .structures img { width: 100%; height: auto; }
+    .scroll { max-height: 18rem; overflow: auto; border: 1px solid #d7d1c6; border-radius: 8px; background: #fff; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid #d7d1c6; }
+    #structure-detail { margin-top: 0.6rem; }
     .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
     .slots div { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.6rem; }
     .error { color: #8a1f1f; }
@@ -77,6 +81,11 @@
       <label for="api_key">Ключ DeepSeek</label>
       <input id="api_key" name="api_key" type="password" autocomplete="off">
       <p id="key-note"></p>
+      <label for="problem">Задача изобретения</label>
+      <textarea id="problem" name="technical_problem" rows="2"></textarea>
+      <label for="result">Технический результат</label>
+      <textarea id="result" name="technical_result" rows="2"></textarea>
+      <p>Этого нет ни в записках, ни в таблице. Пустые поля так и оставят в заявке: задача и результат не заданы.</p>
     </fieldset>
 
     <details>
@@ -120,7 +129,7 @@
     <ul>
       <li>На файлах организаторов три узкие формулы: соединения 1–9, пара 13 и 14, кубан 10, 11 и 15. Соединение 12 остаётся отдельным примером: в бензольном кольце стоит азот, и из-за него общие края девятки сжимаются.</li>
       <li>В DOCX попадают рисунок выбранной формулы и картинки только тех соединений, которые в неё входят.</li>
-      <li>Пустые распознавание и широкая формула прогон не портят. Граф из SDF картинка не заменяет. Замена из широкого класса в пункт формулы не входит.</li>
+      <li>Пустые распознавание и широкая формула прогон не портят. Граф из SDF картинка не заменяет. Если графа нет, а есть только картинка, страница просит проверить SMILES. Пока он не принят, соединение в формулу не входит. Замена из широкого класса в пункт формулы не входит.</li>
     </ul>
   </section>
 </main>
@@ -164,32 +173,92 @@ function show(view) {
   const refusals = (view.refusals || []).map((item) => `<p>${escapeText(item)}</p>`).join("");
   const remarks = (view.remarks || []).map((item) => `<li>${escapeText(item)}</li>`).join("");
   const rejected = (view.rejected || []).map((item) => `<p>${escapeText(item)}</p>`).join("");
-  const pictures = (view.structures || []).map((item) => `<figure><img src="${escapeText(item.image)}" alt="Соединение ${escapeText(item.number)}"><figcaption>Соединение ${escapeText(item.number)}</figcaption></figure>`).join("");
+  const pictures = (view.structures || []).map((item) => `<button type="button" class="pick-structure" data-id="${escapeText(item.id)}"><img src="${escapeText(item.image)}" alt="Соединение ${escapeText(item.number)}"><span>Соединение ${escapeText(item.number)}</span></button>`).join("");
+  const reviews = (view.image_reviews || []).map((item) => {
+    const picture = item.image ? `<img src="${escapeText(item.image)}" alt="Картинка соединения ${escapeText(item.number)}">` : "";
+    const model = item.model_smiles
+      ? `<p>Модель прочитала: <code>${escapeText(item.model_smiles)}</code></p>`
+      : "<p>Модель структуру не прочитала.</p>";
+    const alt = item.model_smiles_alt ? `<p>Вторая модель прочитала: <code>${escapeText(item.model_smiles_alt)}</code></p>` : "";
+    const value = item.prefill ? ` value="${escapeText(item.prefill)}"` : "";
+    return `<article class="card" data-number="${escapeText(item.number)}"><h2>Соединение ${escapeText(item.number)}: только картинка</h2>${picture}${model}${alt}<label>SMILES после проверки<input class="fix" type="text"${value}></label><p><button type="button" class="accept-image">Принять структуру</button></p></article>`;
+  }).join("");
   const cards = (view.formulas || []).map((card) => {
     const image = card.figure ? `<img src="${escapeText(card.figure)}" alt="Формула ${escapeText(card.id)}">` : "";
     return `<article class="card">${image}<p>${escapeText(card.text)}</p><button type="button" class="take" data-id="${escapeText(card.id)}">Взять эту</button></article>`;
   }).join("");
+  const reviewBlock = reviews
+    ? `<section><h2>Проверьте картинки без графа</h2><p>Пока SMILES не принят, соединение в формулу не входит. Принятие заново собирает формулы, и уже выбранный пункт закрывается.</p>${reviews}</section>`
+    : "";
+  const narrowImage = view.narrow_figure ? `<img src="${escapeText(view.narrow_figure)}" alt="Узкая формула">` : "";
+  const broadImage = view.broad_figure ? `<img src="${escapeText(view.broad_figure)}" alt="Широкая формула">` : "";
+  const evidenceRows = (view.evidence || []).map((row) => `<tr><td>${escapeText(row.source)}</td><td>${escapeText(row.where)}</td><td>${escapeText(row.text)}</td></tr>`).join("");
+  const matrixRows = (view.matrix || []).map((row) => `<tr><td>${escapeText(row.number)}</td><td>${escapeText(row.structure)}</td><td>${escapeText(row.synthesis)}</td><td>${escapeText(row.enzyme)}</td><td>${escapeText(row.cell)}</td><td>${escapeText(row.open)}</td></tr>`).join("");
+  const detectorRows = (view.detector || []).map((row) => `<tr><td>${escapeText(row.rule)}</td><td>${escapeText(row.severity)}</td><td>${escapeText(row.object)}</td><td>${escapeText(row.detail)}</td><td>${escapeText(row.recommendation)}</td></tr>`).join("");
   result.innerHTML = `
-    <section class="card">
+    <section>
+      <h2>Материалы</h2>
       <p>Статус: ${escapeText(view.status)}. Соединений: ${escapeText(view.compounds)}. Пункт формулы ${escapeText(view.claims)}.</p>
       <p>${escapeText(view.procedures)}</p>
-      <div class="slots">
-        <div><strong>Узкая</strong><p>Формул: ${escapeText((view.formulas || []).length)}. Пункт ${escapeText(view.claims)}.</p></div>
-        <div><strong>Средняя</strong><p>${escapeText(view.medium || "")}</p></div>
-        <div><strong>Широкая</strong><p>${escapeText(view.broad || "")}</p></div>
-      </div>
-      ${pictures ? `<div class="structures">${pictures}</div>` : ""}
-      <p>Картинки нарисованы из SDF. Картинка из Excel граф не заменяет.</p>
-      ${refusals}
-      <p>${escapeText(view.broad)}</p>
-      ${rejected}
       ${errors}
-      ${remarks ? `<ul>${remarks}</ul>` : ""}
-      <p><a href="${escapeText(view.docx)}">Скачать DOCX</a></p>
     </section>
-    ${cards}`;
+    <section>
+      <h2>Структуры</h2>
+      ${reviewBlock}
+      ${pictures ? `<div class="structures">${pictures}</div>` : ""}
+      <div id="structure-detail"></div>
+      <p>Картинки соединений нарисованы из принятого графа. Картинка из Excel сама граф не заменяет.</p>
+    </section>
+    <section>
+      <h2>Формулы</h2>
+      <div class="slots">
+        <div><strong>Узкая</strong>${narrowImage}<p>Формул: ${escapeText((view.formulas || []).length)}. Пункт ${escapeText(view.claims)}.</p><p>${escapeText(view.examples || "")}</p></div>
+        <div><strong>Средняя</strong><p>${escapeText(view.medium || "")}</p></div>
+        <div><strong>Широкая</strong>${broadImage}<p>${escapeText(view.broad || "")}</p>${rejected}</div>
+      </div>
+      ${refusals}
+      ${cards}
+    </section>
+    <section>
+      <h2>Матрица свидетельств</h2>
+      <div class="scroll"><table><thead><tr><th>Соединение</th><th>Структура</th><th>Синтез</th><th>IC50 фермент</th><th>IC50 клетка</th><th>Не разобрано</th></tr></thead><tbody>${matrixRows}</tbody></table></div>
+      <h2>Детектор пробелов</h2>
+      ${detectorRows ? `<div class="scroll"><table><thead><tr><th>Правило</th><th>Вес</th><th>Объект</th><th>Пробел</th><th>Что сделать</th></tr></thead><tbody>${detectorRows}</tbody></table></div>` : "<p>Правила пробелов замечаний не дали.</p>"}
+      <details><summary>Все записи свидетельств</summary><div class="scroll"><table><thead><tr><th>Источник</th><th>Где</th><th>Запись</th></tr></thead><tbody>${evidenceRows}</tbody></table></div></details>
+    </section>
+    <section>
+      <h2>Заявка</h2>
+      <p>Пункт формулы ${escapeText(view.claims)}. Выбор карточки химию заново не считает.</p>
+      <p><a href="${escapeText(view.docx)}">Скачать DOCX</a></p>
+    </section>`;
   result.querySelectorAll(".take").forEach((button) => {
     button.addEventListener("click", () => choose(button.dataset.id));
+  });
+  result.querySelectorAll(".accept-image").forEach((button) => {
+    button.addEventListener("click", () => {
+      const article = button.closest("article");
+      acceptImage(article.dataset.number, article.querySelector(".fix").value);
+    });
+  });
+  result.querySelectorAll(".pick-structure").forEach((button) => {
+    button.addEventListener("click", () => showStructure((view.structures || []).find((item) => item.id === button.dataset.id)));
+  });
+}
+
+function showStructure(item) {
+  const box = document.querySelector("#structure-detail");
+  if (!box || !item) return;
+  box.replaceChildren();
+  const lines = [
+    "Соединение " + item.number,
+    "SMILES: " + item.smiles,
+    "Ферментный IC50: " + item.enzyme,
+    "Клеточный IC50: " + item.cell
+  ];
+  lines.forEach((line) => {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = line;
+    box.appendChild(paragraph);
   });
 }
 
@@ -212,6 +281,22 @@ form.addEventListener("submit", async (event) => {
     button.disabled = false;
   }
 });
+
+async function acceptImage(number, smiles) {
+  status.textContent = "Проверяю структуру и заново собираю формулы.";
+  const response = await fetch(`/ui/runs/${form.dataset.runId}/image`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ number: Number(number), smiles })
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    status.textContent = body.detail || "Структура не принята.";
+    return;
+  }
+  status.textContent = "";
+  show(body.view);
+}
 
 async function choose(markushId) {
   status.textContent = "Открываю пункт формулы.";
