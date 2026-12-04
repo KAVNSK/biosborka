@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 from patentbridge.config import CSPE_DIR
+from patentbridge.depict import place_cubane
 
 
 def run_cspe(sdf_path: Path, output_dir: Path, threshold: float = 0.6, ocsr: dict | None = None, companion_files: list[Path] | None = None, adaptive_markush: bool = False) -> dict:
@@ -26,7 +27,10 @@ def run_cspe(sdf_path: Path, output_dir: Path, threshold: float = 0.6, ocsr: dic
         sys.path.insert(0, str(CSPE_DIR))
     from cspe.pipeline import CSPEPipeline
 
-    report = CSPEPipeline(similarity_threshold=threshold, ocsr=ocsr, adaptive_markush=adaptive_markush).run(staging, output_dir)
+    report = CSPEPipeline(
+        similarity_threshold=threshold, ocsr=ocsr, adaptive_markush=adaptive_markush,
+        depiction_layout=place_cubane,
+    ).run(staging, output_dir)
     mcs_path = output_dir / "mcs_report.json"
     return {
         "report": report,

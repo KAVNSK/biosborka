@@ -22,10 +22,11 @@ def csv_dump(path,rows):
             w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
 
 class CSPEPipeline:
-    def __init__(self, similarity_threshold=0.6, ocsr=None, adaptive_markush=False):
+    def __init__(self, similarity_threshold=0.6, ocsr=None, adaptive_markush=False, *, depiction_layout=None):
         if not 0<=similarity_threshold<=1:raise ValueError('threshold must be in [0,1]')
         self.threshold=similarity_threshold
         self.adaptive_markush=adaptive_markush
+        self.depiction_layout = depiction_layout
         self.ocsr=ocsr # None or explicit paths to isolated model environments
 
     def run(self,input_dir,output_dir):
@@ -159,7 +160,9 @@ class CSPEPipeline:
                         cand=candidates(cid,group);all_candidates.extend(cand)
                         chosen,ev=select(cand,group);evaluations.extend(ev)
                     if chosen is None:cl['status']='NO_VALID_MARKUSH';continue
-                    render(chosen,out/'markush'/f'{cid}.svg');models.append(chosen);cl['status']='VALIDATED'
+                    render(chosen, out/'markush'/f'{cid}.svg', layout=self.depiction_layout)
+                    models.append(chosen)
+                    cl['status']='VALIDATED'
                 except Exception as e:cl.update(status='MARKUSH_ERROR',error=str(e))
         dump(out/'molecules.json',molecules);dump(out/'clusters.json',clusters);dump(out/'markush_candidates.json',all_candidates);dump(out/'selected_markush_models.json',models);dump(out/'strategy_evaluation.json',evaluations);dump(out/'mcs_report.json',mcs_reports);dump(out/'unresolved.json',unresolved)
         csv_dump(out/'molecules.csv',[{k:v for k,v in m.items() if k!='sources'} for m in molecules]);csv_dump(out/'selected_strategies.csv',[m['validation'] for m in models])

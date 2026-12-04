@@ -11,57 +11,18 @@ from rdkit.Geometry import Point3D
 _CUBANE = Chem.MolFromSmiles("C12C3C4C1C5C4C3C25")
 
 
-def redraw_formula(model: dict, png_path) -> None:
-    """Replace the engine picture when it contains cubane. Other formulas stay as drawn."""
-
-    from pathlib import Path
-
-    from rdkit.Chem import Draw
-
-    molecule = _formula_molecule(model)
-    if molecule is None or not place_cubane(molecule):
-        return
-    drawer = Draw.rdMolDraw2D.MolDraw2DCairo(1200, 700)
-    options = drawer.drawOptions()
-    for atom in molecule.GetAtoms():
-        if atom.GetAtomicNum() == 0 and atom.GetIsotope() in (100, 200):
-            options.atomLabels[atom.GetIdx()] = "X" if atom.GetIsotope() == 100 else "Y"
-    drawer.DrawMolecule(molecule)
-    drawer.FinishDrawing()
-    Path(png_path).write_bytes(drawer.GetDrawingText())
-
-
-def _formula_molecule(model: dict):
-    from rdkit import Chem
-    from rdkit.Chem import rdDepictor
-
-    strategy = model.get("strategy")
-    fragment_a = model.get("fragment_a")
-    fragment_b = model.get("fragment_b")
-    if not fragment_a or not fragment_b or strategy not in {"VARIABLE_LINKER", "MULTI_REGION", "RECURSIVE_MULTI_REGION"}:
-        return None
-    parts = [fragment_a, "[*:1]-[100*]-[*:2]", fragment_b]
-    if strategy == "MULTI_REGION":
-        parts.append("[*:3]-[200*]")
-    elif strategy == "RECURSIVE_MULTI_REGION" and model.get("fragment_c"):
-        parts.extend(["[*:3]-[200*]-[*:4]", model["fragment_c"]])
-    try:
-        molecule = Chem.molzip(Chem.MolFromSmiles(".".join(parts)))
-        Chem.SanitizeMol(molecule)
-    except Exception:
-        return None
-    rdDepictor.Compute2DCoords(molecule)
-    return molecule
-
-
 def place_cubane(molecule: Chem.Mol) -> bool:
-    """Keep the ordinary layout and replace only the eight cage atoms with a cube."""
+    """Prepare a 2D layout, then draw each cubane cage in perspective."""
 
-    if molecule.GetNumConformers() == 0:
+    if molecule.GetNumConformers() == 0 or molecule.GetConformer().Is3D():
         rdDepictor.Compute2DCoords(molecule)
-    match = molecule.GetSubstructMatch(_CUBANE)
-    if len(match) != 8:
-        return False
+    matches = molecule.GetSubstructMatches(_CUBANE)
+    for match in matches:
+        _place_cage(molecule, match)
+    return bool(matches)
+
+
+def _place_cage(molecule: Chem.Mol, match: tuple[int, ...]) -> None:
     template = _cube_points()
     conf = molecule.GetConformer()
     current = [(conf.GetAtomPosition(index).x, conf.GetAtomPosition(index).y) for index in match]
@@ -84,7 +45,6 @@ def place_cubane(molecule: Chem.Mol) -> bool:
         dx = (point[0] - tx) * scale
         dy = (point[1] - ty) * scale
         conf.SetAtomPosition(index, Point3D(cx + dx * cos_a - dy * sin_a, cy + dx * sin_a + dy * cos_a, 0.0))
-    return True
 
 
 def _cube_points() -> list[tuple[float, float]]:

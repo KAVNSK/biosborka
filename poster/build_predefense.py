@@ -1,4 +1,4 @@
-"""Build the three submission PDFs and copy the verified demonstration artifacts."""
+"""Build the predefense presentation and copy the verified demonstration artifacts."""
 
 import io
 import json
@@ -93,7 +93,7 @@ def read(path):
 
 def runs():
     cases = {}
-    for label, folder in (("Исходный набор", OLD), ("Химрар2", NEW)):
+    for label, folder in (("Первый набор", OLD), ("Второй набор", NEW)):
         r = read(folder / "run_report.json")
         u = r["unified_markush"]
         if r["status"] != "ok" or u["observed"] != r["compounds"]:
@@ -105,131 +105,274 @@ def runs():
     return cases
 
 
-def slide(deck, title, subtitle, number):
-    view = Layout(deck.new_page(width=1280, height=720))
-    view.box(0, 0, 1280, 720, BG)
-    view.ellipse((1000, -250, 1460, 101), PALE)
+VISUALS = WORK / "predefense_slides"
+WHITE, AQUA = "#ffffff", "#d9eff1"
+COLUMNS = (54, 648)
+DECK_FILE = "01_Презентация_PatentBridge.pdf"
+
+
+def icon(p, name, x, y, size=34):
+    shapes = {
+        "folder": [[(2, 8), (2, 27), (30, 27), (30, 11), (17, 11), (13, 6), (2, 6), (2, 8)]],
+        "upload": [[(3, 21), (3, 28), (29, 28), (29, 21)], [(16, 23), (16, 4)], [(8, 12), (16, 4), (24, 12)]],
+        "structure": [[(16, 2), (28, 9), (28, 23), (16, 30), (4, 23), (4, 9), (16, 2)],
+                      [(16, 2), (16, 16), (4, 23)], [(16, 16), (28, 23)]],
+        "formula": [[(10, 4), (4, 4), (4, 28), (10, 28)], [(22, 4), (28, 4), (28, 28), (22, 28)],
+                    [(12, 12), (20, 20)], [(12, 20), (20, 12)]],
+        "check": [[(16, 2), (28, 6), (27, 18), (23, 25), (16, 30), (9, 25), (5, 18), (4, 6), (16, 2)],
+                  [(10, 15), (14, 19), (22, 11)]],
+        "document": [[(6, 2), (20, 2), (26, 8), (26, 30), (6, 30), (6, 2)],
+                     [(20, 2), (20, 8), (26, 8)], [(11, 14), (21, 14)], [(11, 20), (21, 20)], [(11, 25), (19, 25)]],
+        "next": [[(3, 29), (12, 17), (17, 22), (28, 7)], [(19, 7), (28, 7), (28, 16)]],
+    }
+    for path in shapes[name]:
+        p.page.draw_polyline([(x + size * px / 32, y + size * py / 32) for px, py in path],
+                             color=color(TEAL), width=2)
+
+
+def slide(deck, title, subtitle, number, *, stage=None):
+    p = Layout(deck.new_page(width=1280, height=720))
+    p.box(0, 0, 1280, 720, BG)
+    p.ellipse((914, -336, 1450, 82), AQUA)
+    p.ellipse((-380, 703, 432, 805), AQUA)
+    p.ellipse((990, 703, 1460, 805), AQUA)
+    ref = VISUALS / "reference.png"
+    if ref.is_file():
+        with Image.open(ref) as image:
+            left = image.crop((31, 12, 222, 52)).convert("RGB")
+            right = image.crop((1045, 11, 1255, 49)).convert("RGB")
+            for mark, x, y, w, h in ((left, 53, 26, 142, 31), (right, 1054, 23, 173, 33)):
+                if x > 1000:
+                    p.box(x - 5, y - 3, w + 10, h + 6, "#e5f4f4", radius=.20)
+                stream = io.BytesIO()
+                mark.save(stream, format="PNG")
+                p.picture(x, y, w, h, stream.getvalue())
+    else:
+        p.text(54, 29, "BioChamp", 22, bold=True)
+        p.text(1054, 27, "PatentBridge AI", 22, bold=True, ink=TEAL)
+    p.text(54, 76, title, 46, bold=True, width=1172)
+    if p.wrap(55, 142, subtitle, 23, 1170) > 200:
+        raise ValueError(f"Subtitle overflow: {title}")
+    p.box(54, 666, 1172, 1, LINE)
+    p.text(54, 679, "Предзащита BioChamp", 14, ink=MUTED)
+    if stage:
+        p.text(492, 678, stage, 14, ink=TEAL, bold=True, width=540)
     if number != 1:
-        view.text(68, 34, "PatentBridge AI", 23, bold=True, ink=TEAL)
-    view.text(68, 88, title, 47, bold=True, width=1140)
-    view.wrap(68, 152, subtitle, 24, 1140)
-    view.box(68, 662, 1144, 1, LINE)
-    view.text(68, 675, "BioChamp   Предзащита", 16, ink=MUTED)
-    view.text(1184, 675, str(number), 16, ink=MUTED)
-    return view
+        p.text(1193, 678, f"{number:02}", 15, bold=True)
+    return p
 
 
-def make_deck(cases, scheme, ligand):
+def panel(p, x, y, w, h, title, symbol=None):
+    p.box(x, y, w, h, WHITE, LINE, radius=.045)
+    p.box(x + 12, y + 11, w - 24, 46, PALE, radius=.14)
+    if symbol:
+        icon(p, symbol, x + 24, y + 20, 27)
+    inset = 64 if symbol else 26
+    p.text(x + inset, y + 19, title, 23, bold=True, width=w - inset - 16)
+
+
+def point(p, x, y, w, title, body, *, size=20):
+    y = p.wrap(x, y, title, size + 2, w, bold=True, ink=INK, leading=1.16)
+    return p.wrap(x, y + 6, body, size, w, leading=1.24)
+
+
+def highlight(p, title, body):
+    p.box(54, 576, 1172, 69, PALE, radius=.09)
+    icon(p, "check", 71, 594, 32)
+    p.text(120, 586, title, 20, bold=True, ink=TEAL, width=1084)
+    p.text(120, 614, body, 19, width=1084)
+
+
+def figures(p, path, x, y, w, h, crop=None):
+    if not path.is_file():
+        raise FileNotFoundError(f"Missing presentation evidence: {path}")
+    p.picture(x, y, w, h, image_crop(path, crop))
+
+
+def image_in_pdf(path, page_number, crop):
+    with pdf.open(path) as source:
+        page = source[page_number]
+        bounds = page.rect
+        rectangle = pdf.Rect(*[val * axis for val, axis in zip(crop, (bounds.width, bounds.height) * 2)])
+        return page.get_pixmap(matrix=pdf.Matrix(2.4, 2.4), clip=rectangle, alpha=False).tobytes()
+
+
+def make_deck(cases, imported, recommendations):
+    first, second = cases.values()
+    verified = (
+        first["compounds"], second["compounds"],
+        first["formulas"]["narrow"]["total"], second["formulas"]["narrow"]["total"],
+        first["ocr_images"], second["ocr_images"],
+    )
+    if verified != (15, 32, 15, 32, 15, 0):
+        raise ValueError(f"Figures and narration need review for changed runs: {verified}")
     deck = pdf.open()
-    p = slide(deck, "PatentBridge AI", "Черновик патентной заявки из лабораторных данных", 1)
-    p.box(68, 232, 9, 302, TEAL)
-    p.wrap(102, 241, "Связываем структуры, записки и измерения в одном проекте", 43, 560, bold=True, ink=INK)
-    p.wrap(102, 439, "Эксперт может проследить, на каком источнике основана формула или запись в документе.", 25, 532)
-    p.box(704, 235, 505, 321, "#ffffff", LINE, radius=.07)
-    p.picture(758, 274, 399, 206, ligand)
-    p.text(736, 513, "Структура из набора организаторов", 19, ink=MUTED)
 
-    p = slide(deck, "Пять экранов от загрузки до DOCX", "Источники и решения пользователя сохраняются вместе с результатом", 2)
-    steps = [
-        ("Материалы", "SDF, Excel и записки. Дополнительные hERG, PK и LC-MS."),
-        ("Структуры", "MolScribe и DECIMER. Проверка спорного рисунка и ручной ввод SMILES."),
-        ("Маркуш", "Одна общая схема, три уровня охвата и промежуточные семейства."),
-        ("Проверка", "Матрица источников, пробелы, патентные находки и рекомендации."),
-        ("Документы", "Редактируемый DOCX, проверяемые пункты и отчёты."),
+    p = slide(deck, "PatentBridge AI",
+              "От лабораторных данных к проекту патентной заявки на биологически активные соединения", 1)
+    panel(p, 54, 195, 570, 252, "Задача", "folder")
+    p.wrap(81, 268, "У одного соединения структура, методика синтеза и результаты экспериментов часто находятся в разных файлах.", 26, 511, ink=INK, leading=1.24)
+    p.wrap(81, 383, "Чтобы подготовить заявку, эти записи нужно сопоставить и проверить.", 22, 495, leading=1.2)
+    p.box(648, 195, 578, 252, WHITE, LINE, radius=.04)
+    figures(p, OLD / "figures/structures/compound_10.png", 691, 219, 492, 171)
+    p.text(675, 408, "Пример структуры из первого набора", 19, ink=MUTED)
+    steps = [("Материалы", "folder"), ("Структуры", "structure"), ("Формулы Маркуша", "formula"),
+             ("Проверка", "check"), ("Документы", "document")]
+    for index, (caption, symbol) in enumerate(steps):
+        x = 54 + index * 239
+        p.box(x, 469, 216, 92, WHITE, LINE, radius=.09)
+        icon(p, symbol, x + 91, 480, 31)
+        p.text(x + 14, 526, caption, 19, bold=True, width=190)
+        if index < len(steps) - 1:
+            p.page.draw_polyline([(x + 221, 510), (x + 232, 510), (x + 228, 506),
+                                  (x + 232, 510), (x + 228, 514)], color=color(TEAL), width=2)
+    highlight(p, "Подход", "Проверяем связи между структурой, экспериментом и пунктом формулы до выпуска черновика.")
+
+    p = slide(deck, "Входные данные",
+              "У структуры, измерения и текста свой источник. Сервис связывает их по идентификатору соединения.", 2,
+              stage="Материалы")
+    cards = (
+        ("Структуры", "structure", "SDF", "Файл задаёт атомы и связи. По нему сверяем результат распознавания."),
+        ("Эксперименты", "folder", "XLSX", "Таблица содержит результаты измерений и может включать рисунки химических структур."),
+        ("Лабораторные записки", "document", "DOCX", "Из записок извлекаются описания синтеза и испытаний, а также ссылки на номера соединений."),
+    )
+    for i, (heading, symbol, ext, detail) in enumerate(cards):
+        x = 54 + 396 * i
+        panel(p, x, 193, 380, 353, heading, symbol)
+        p.box(x + 24, 266, 76, 33, PALE, radius=.16)
+        p.text(x + 34, 272, ext, 17, bold=True, ink=TEAL)
+        p.wrap(x + 24, 314, detail, 23, 332, leading=1.24)
+    figures(p, OLD / "figures/structures/compound_1.png", 80, 421, 318, 98)
+    image = next((OLD / "structure_images").glob("*/sheet_001/image_0001.png"))
+    figures(p, image, 476, 421, 326, 98)
+    p.text(874, 447, "Дополнительные материалы", 18, bold=True)
+    p.wrap(874, 473, "Проверка hERG, фармакокинетика и аналитические методы.", 18, 322, leading=1.15)
+    highlight(p, "Прослеживаемость", "У извлечённой записи сохраняется ссылка на её место в источнике.")
+
+    p = slide(deck, "Загрузка в веб-интерфейсе",
+              "Пользователь ведёт проект на пяти экранах, от загрузки файлов до скачивания документов.", 3,
+              stage="Материалы")
+    panel(p, 54, 193, 756, 363, "Экран «Материалы»", "upload")
+    figures(p, VISUALS / "materials.png", 72, 262, 719, 248)
+    p.text(77, 521, "Интерфейс с выбранными файлами первого набора", 16, ink=MUTED)
+    panel(p, 829, 193, 397, 363, "Действия пользователя")
+    point(p, 854, 268, 343, "Приложить файлы", "Структуры, таблица активности и две лабораторные записки.")
+    point(p, 854, 363, 343, "Выбрать параметры", "Язык заявки, пороги активности и подключение DeepSeek.")
+    p.wrap(854, 479, "Техническая задача и результат вводятся отдельными полями.", 19, 343, leading=1.2)
+    highlight(p, "Настройки в форме", "Из формы можно загрузить данные и перейти к проверке результата.")
+
+    p = slide(deck, "Химическая обработка",
+              "Сервис нормализует структуры, сверяет рисунки и группирует родственные соединения.", 4,
+              stage="Структуры")
+    panel(p, 54, 193, 755, 361, "Экран «Структуры»", "structure")
+    figures(p, VISUALS / "structures.png", 74, 257, 715, 78)
+    p.text(80, 340, "Пример карточки с расхождением", 19, bold=True)
+    figures(p, VISUALS / "image_review.png", 77, 371, 709, 160, (0, 0, 1170, 667))
+    panel(p, 829, 193, 397, 361, "Что делает сервис")
+    point(p, 854, 266, 339, "Сверяет два источника", "Модели MolScribe и DECIMER читают рисунок. Сервис сверяет ответ со структурой SDF.")
+    point(p, 854, 401, 339, "Запрашивает сверку", "При наличии только рисунка пользователь проверяет или исправляет запись структуры.")
+    highlight(p, "11 из 15 рисунков совпали с SDF в первом наборе",
+              "Четыре рисунка потребовали сверки. Все исходные структуры SDF сохранились.")
+
+    p = slide(deck, "Единая формула Маркуша",
+              "Формула описывает общие фрагменты и указывает, какие варианты могут занимать переменные позиции.", 5,
+              stage="Формулы Маркуша")
+    for x, label, data, folder in zip(COLUMNS, ("Первый набор", "Второй набор"), (first, second), (OLD, NEW)):
+        panel(p, x, 193, 578, 285, label, "formula")
+        figures(p, folder / "unified_narrow.png", x + 31, 256, 514, 105, (20, 65, 750, 281))
+        p.text(x + 33, 365, "Число структур по уровням охвата", 16, ink=MUTED)
+        for index, (key, caption) in enumerate((("narrow", "Узкая"), ("medium", "Средняя"), ("broad", "Широкая"))):
+            left = x + 29 + index * 177
+            p.box(left, 386, 162, 73, PALE if index == 0 else BG, radius=.10)
+            p.text(left + 12, 391, str(data["formulas"][key]["total"]), 30, ink=TEAL, bold=True)
+            p.text(left + 12, 430, caption, 17)
+    figures(p, VISUALS / "formulas.png", 72, 494, 1136, 59)
+    highlight(p, "Узкие формулы восстановили 15 из 15 и 32 из 32 исходных структур",
+              "Семейства доступны отдельно. Новые сочетания средней и широкой формул помечаются как гипотезы.")
+
+    p = slide(deck, "Научно-патентная валидация",
+              "Эксперт видит, какие данные подтверждают пример или пункт, и где нужна дополнительная проверка.", 6,
+              stage="Проверка")
+    panel(p, 54, 193, 578, 363, "Матрица свидетельств", "check")
+    figures(p, VISUALS / "matrix.png", 78, 266, 528, 72, (0, 0, 895, 126))
+    point(p, 79, 347, 518, "Связь с экспериментом", "Для каждого примера видно, есть ли структура, методика синтеза и данные об активности.")
+    point(p, 79, 452, 518, "Проверка пунктов формулы", "Сервис сверяет охват со структурами и отмечает пробелы в данных.")
+    panel(p, 648, 193, 578, 363, "Предшествующий уровень техники", "folder")
+    point(p, 672, 266, 529, "Получение публикаций", "Поиск по заголовкам и рефератам через EPO OPS или импорт находок из других источников.")
+    point(p, 672, 365, 529, "Предварительная оценка", "DeepSeek подсказывает, какой абзац публичного источника сверить с признаками пункта.")
+    p.box(672, 467, 529, 62, PALE, radius=.12)
+    public = imported["unique_publications"]
+    advice = len(recommendations["recommendations"])
+    p.text(691, 486, f"Тест импорта: {public} публикации, {advice} рекомендации", 19, bold=True, ink=TEAL, width=491)
+    highlight(p, "Заключение о новизне даёт патентный специалист",
+              "Проверен импорт публичных находок. Живой запрос к EPO требует учётных данных.")
+
+    p = slide(deck, "Генерация документов",
+              "Сервис собирает редактируемый проект заявки из структурированных данных и результатов проверки.", 7,
+              stage="Документы")
+    panel(p, 54, 193, 722, 364, "Экран «Документы»", "document")
+    figures(p, VISUALS / "downloads.png", 79, 267, 667, 70, (0, 0, 1256, 129))
+    point(p, 79, 350, 669, "Проект патентной заявки · DOCX",
+          "Область техники, уровень техники, сущность изобретения, подробное описание, примеры и проекты пунктов.")
+    point(p, 79, 456, 669, "Внутренний отчёт · DOCX",
+          "Свидетельства, обнаруженные пробелы и замечания для научной редакции.")
+    panel(p, 793, 193, 433, 364, "Язык и модель")
+    point(p, 818, 267, 380, "Русский или английский", "Английский проект включает независимый пункт по узкой формуле.")
+    point(p, 818, 397, 380, "DeepSeek по выбору", "Модель проверяет черновик и предлагает уточнения. Структурный охват вычисляется отдельно.")
+    highlight(p, "Готово к экспертной редакции", "В обоих прогонах получены DOCX и замечания DeepSeek.")
+
+    p = slide(deck, "Что получили на двух наборах",
+              "Материалы обоих наборов обработали до DOCX и проверили обратной сборкой узкой формулы.", 8,
+              stage="Результаты проверки")
+    for x, title, data in zip(COLUMNS, ("Первый набор", "Второй набор"), (first, second)):
+        panel(p, x, 193, 578, 181, title, "document")
+        p.text(x + 24, 264, str(data["compounds"]), 43, bold=True, ink=TEAL)
+        p.text(x + 105, 278, "структур в проекте заявки", 23, bold=True)
+        p.text(x + 27, 332, f"Русский DOCX и {data['model_remarks']} замечаний DeepSeek", 19)
+    panel(p, 54, 391, 578, 163, "Как проверили", "check")
+    p.wrap(81, 458, "Собрали молекулы обратно из узкой формулы и сопоставили их с исходными структурами.", 22, 510, leading=1.18)
+    panel(p, 648, 391, 578, 163, "Английский проект по второму набору", "document")
+    p.picture(674, 456, 523, 78,
+              image_in_pdf(WORK / "pct_demo/render_verified/application.pdf", 83, (.113, .638, .919, .759)))
+    highlight(p, "Один независимый пункт в английском проекте", "Разрешённые сочетания в пункте точно охватывают 32 входные структуры.")
+
+    p = slide(deck, "Распределение ролей",
+              "Команда объединила химический анализ, научную проверку и подготовку патентных документов.", 9)
+    roles = [
+        ("Интеграция", "Архитектура, единый формат данных, сборка модулей и проверка системы.", "structure"),
+        ("Интерфейс", "Сценарий работы пользователя, экраны проекта, просмотр и экспорт.", "upload"),
+        ("Химический анализ", "Обработка структур, распознавание рисунков и формулы Маркуша.", "formula"),
+        ("Научная проверка", "Матрица свидетельств, правила согласованности и выявление пробелов.", "check"),
+        ("Патентная часть", "Разделы заявки и правила проверки обоснованности пунктов.", "document"),
     ]
-    for i, (head, detail) in enumerate(steps):
-        y = 224 + i * 75
-        p.box(69, y, 1141, 60, "#ffffff" if i % 2 else PALE)
-        p.text(90, y + 12, f"{i + 1:02}", 23, ink=TEAL, bold=True)
-        p.text(159, y + 11, head, 26, bold=True, width=181)
-        p.text(359, y + 15, detail, 23, width=815)
+    for index, (heading, detail, symbol) in enumerate(roles):
+        y = 193 + index * 87
+        p.box(54, y, 1172, 74, WHITE if index % 2 else PALE, LINE, radius=.11)
+        icon(p, symbol, 75, y + 20, 33)
+        p.text(124, y + 15, f"Участник {index + 1}", 21, ink=TEAL, bold=True)
+        p.text(280, y + 14, heading, 24, bold=True, width=283)
+        p.wrap(577, y + 18, detail, 20, 614, leading=1.16)
 
-    p = slide(deck, "Узкая формула восстановила все 47 графов", "Проверка гипотезы: обратная сборка узкой формулы для каждого набора", 3)
-    for i, (label, data) in enumerate(cases.items()):
-        x = 68 + i * 580
-        p.box(x, 227, 563, 228, "#ffffff", LINE, radius=.06)
-        p.text(x + 24, 249, label, 30, bold=True)
-        for j, (key, caption) in enumerate((("narrow", "Узкая"), ("medium", "Средняя"), ("broad", "Широкая"))):
-            tx = x + 24 + j * 175
-            p.text(tx, 309, str(data["formulas"][key]["total"]), 55, bold=True, ink=TEAL)
-            p.text(tx, 378, caption, 22)
-    p.wrap(69, 487, "На исходном наборе распознавание совпало с SDF для 11 из 15 рисунков. Четыре рисунка отмечены для проверки.", 25, 1140)
-    p.wrap(69, 560, "Добавленные структуры помечаются как гипотезы без экспериментальных данных.", 22, 1130)
+    p = slide(deck, "Планы развития",
+              "Следующий этап проверяет качество на новых материалах и сокращает объём ручной сверки.", 10)
+    plans = [
+        ("Поиск по структурам", "folder", "Дополнить текстовый поиск поиском сходных структур и отработать живой запрос к EPO OPS.", "Эксперт быстрее найдёт относящиеся к заявке публикации."),
+        ("Сложные рисунки", "structure", "Отдельно оценить наборы без SDF и улучшить распознавание каркасных соединений.", "Сверка человеком остаётся доступной из карточки."),
+        ("Английские пункты", "document", "Добавить зависимые пункты, проверку их связей и пилот с патентными специалистами.", "Пилот покажет, где требуются правки документа."),
+    ]
+    for index, (heading, symbol, plan, outcome) in enumerate(plans):
+        x = 54 + 396 * index
+        panel(p, x, 193, 380, 363, heading, symbol)
+        p.wrap(x + 25, 276, plan, 24, 326, ink=INK, leading=1.2)
+        p.box(x + 23, 447, 334, 85, PALE, radius=.10)
+        p.wrap(x + 36, 461, outcome, 20, 303, leading=1.2)
+    highlight(p, "Применение", "Химики и патентные специалисты могут использовать проект как основу совместной редакции.")
 
-    p = slide(deck, "Передача черновика патентному эксперту", "Следующий этап соединяет проверенный структурный охват с проверкой опубликованных документов", 4)
-    p.box(69, 228, 635, 335, "#ffffff", LINE, radius=.06)
-    p.picture(102, 269, 565, 170, scheme)
-    p.wrap(94, 458, "В английском DOCX один независимый пункт с 32 разрешёнными структурами.", 26, 575, bold=True, ink=INK)
-    p.wrap(752, 234, "Сейчас", 28, 430, bold=True, ink=INK)
-    p.wrap(752, 288, "Импорт двух публичных публикаций. DeepSeek предложил три действия по проверке выдержек.", 24, 440)
-    p.wrap(752, 411, "Дальше", 28, 430, bold=True, ink=INK)
-    p.wrap(752, 466, "Живой поиск EPO OPS, поиск по структурам и проверка найденного раскрытия специалистом.", 24, 440)
-
-    p = slide(deck, "Команда проекта", "Распределение задач по ролям кейса", 5)
-    for i, (role, outcome) in enumerate([
-        ("Участник 1", "Архитектура, интеграция модулей и прогоны"),
-        ("Участник 2", "Пользовательский сценарий и интерфейс"),
-        ("Участник 3", "Химический движок, графы и Маркуш"),
-        ("Участник 4", "Научные правила и полнота данных"),
-        ("Участник 5", "Структура заявки и проверка притязаний"),
-    ]):
-        y = 226 + i * 64
-        p.box(68, y + 47, 1144, 1, LINE)
-        p.text(72, y + 4, role, 26, ink=TEAL, bold=True)
-        p.text(315, y + 7, outcome, 24)
-    p.text(72, 577, "К показу: два прогона организаторов и английский проект пункта.", 23, width=1110)
-    deck.set_metadata({"title": "PatentBridge AI — предзащита", "author": "PatentBridge AI"})
+    deck.set_metadata({"title": "PatentBridge AI. Предзащита", "author": "PatentBridge AI",
+                       "subject": "Сценарий работы и результаты проверки на двух наборах"})
     deck.subset_fonts()
-    deck.save(OUT / "01_Презентация_PatentBridge.pdf", garbage=4, deflate=True)
-
-
-def make_poster(cases, scheme):
-    document = pdf.open()
-    width, height = (mm * 72 / 25.4 for mm in (594, 842))
-    p = Layout(document.new_page(width=width, height=height), width / 900)
-    p.box(0, 0, 900, 1275, BG)
-    p.ellipse((610, -220, 1106, 125), PALE)
-    p.ellipse((-343, 1239, 585, 1480), PALE)
-    p.text(53, 39, "BioChamp", 23, bold=True)
-    p.text(681, 39, "PatentBridge AI", 23, ink=TEAL, bold=True)
-    p.text(53, 102, "От лабораторных данных", 53, bold=True, width=789)
-    p.text(53, 162, "к черновику заявки", 53, bold=True, width=789)
-    p.wrap(54, 233, "Подготовка проекта заявки на биологически активные соединения", 25, 790)
-    p.box(54, 300, 792, 2, TEAL)
-
-    panels = [
-        ("Материалы", "SDF, Excel с рисунками и лабораторные записки"),
-        ("Структуры", "Сопоставление графов и проверка спорных изображений"),
-        ("Маркуш", "Единая формула, три уровня охвата и разрешённые сочетания"),
-        ("Проверка", "Матрица свидетельств, пробелы и патентные находки"),
-        ("Документы", "Черновик DOCX и отдельный научный отчёт"),
-    ]
-    for i, (head, body) in enumerate(panels):
-        y = 320 + i * 76
-        p.box(54, y, 792, 63, "#ffffff", LINE, radius=.08)
-        p.box(62, y + 8, 48, 47, PALE, radius=.10)
-        p.text(73, y + 14, f"{i+1:02}", 21, ink=TEAL, bold=True)
-        p.text(128, y + 15, head, 23, bold=True, width=165)
-        p.wrap(315, y + 11, body, 19, 501)
-
-    p.box(54, 724, 792, 228, "#ffffff", LINE, radius=.06)
-    p.text(76, 745, "Единая формула для набора «Химрар2»", 29, bold=True, width=748)
-    p.picture(79, 791, 460, 124, scheme)
-    p.wrap(550, 801, "Концевое кольцо видно явно. Позиции раскрыты таблицей вариантов.", 20, 256)
-    p.box(54, 975, 792, 227, PALE, radius=.06)
-    p.text(78, 993, "Результаты обратной сборки", 27, bold=True)
-    for i, (_, data) in enumerate(cases.items()):
-        x = 78 + i * 393
-        count = data["compounds"]
-        p.text(x, 1040, f"{count}/{count}", 48, bold=True, ink=TEAL)
-        p.text(x, 1104, ("Исходный набор", "Химрар2")[i], 22)
-        range_text = " / ".join(str(data["formulas"][key]["total"]) for key in ("narrow", "medium", "broad"))
-        p.text(x, 1138, range_text + " по уровням охвата", 20, ink=MUTED, width=360)
-    p.text(54, 1232, "Узкая формула охватывает исходные графы. Расширения отмечены как гипотезы.", 17, ink=MUTED, width=794)
-    document.set_metadata({"title": "PatentBridge AI — постер A1", "author": "PatentBridge AI"})
-    document.subset_fonts()
-    document.save(OUT / "02_Постер_PatentBridge_A1.pdf", garbage=4, deflate=True)
-
+    deck.save(OUT / DECK_FILE, garbage=4, deflate=True)
+    deck.close()
 
 
 def main():
@@ -237,15 +380,12 @@ def main():
     results = OUT / "Прогоны"
     results.mkdir(exist_ok=True)
     summaries = runs()
-    scheme = image_crop(NEW / "unified_narrow.png", (25, 62, 780, 282))
-    ligand = image_crop(OLD / "figures" / "structures" / "compound_10.png")
     pct = read(EN / "pct_claims.json")
     assert len(pct["claims"]) == 1 and len(pct["structural_scope"]["allowed"]) == 32
     imported = read(WORK / "pct_demo" / "predefense_import.json")
     recommendations = read(WORK / "pct_demo" / "predefense_recommendations.json")
     assert imported["unique_publications"] == 2 and len(recommendations["recommendations"]) == 3
-    make_deck(summaries, scheme, ligand)
-    make_poster(summaries, scheme)
+    make_deck(summaries, imported, recommendations)
     for folder, stem in ((OLD, "Организаторы_15"), (NEW, "Химрар2_32")):
         copy2(folder / "application.docx", results / f"{stem}_RU.docx")
         for mode, name in (("narrow", "узкая"), ("medium", "средняя"), ("broad", "широкая")):
@@ -261,7 +401,6 @@ def main():
                 archive.write(path, path.relative_to(OUT))
     (OUT / "Состав_пакета.txt").write_text(
         "01 — презентация для выступления на 3 минуты.\n"
-        "02 — постер PDF, вертикальный A1, 594 × 842 мм.\n"
         "04 — архив с приложениями для загрузки на платформу.\n"
         "В папке «Прогоны» лежит распакованная копия приложений: проекты DOCX, PNG и сводка JSON.\n"
         "Файл «Сценарий_для_команды.md» предназначен для репетиции.\n"

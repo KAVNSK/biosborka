@@ -34,8 +34,13 @@
     th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid #d7d1c6; }
     #structure-detail { margin-top: 0.6rem; }
     pre { white-space: pre-wrap; font: inherit; margin: 0.4rem 0 0.8rem; }
-    .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
+    .slots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
     .slots div { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.6rem; }
+    .slots img { display: block; max-width: 100%; height: auto; }
+    .slots, [data-screen="formulas"] .card, .image-comparison { overflow-wrap: anywhere; }
+    .image-comparison { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+    .image-comparison figure { margin: 0; min-width: 0; }
+    .image-comparison img { display: block; max-height: 15rem; object-fit: contain; }
     .error { color: #8a1f1f; }
     a { color: #243628; }
     #help { margin-top: 2.5rem; }
@@ -119,7 +124,7 @@
       </fieldset>
       <fieldset>
         <legend>Широкая формула</legend>
-        <p>Здесь можно задать дополнительные замены для семейных формул. Для общей формулы сервис отдельно проверяет поддерживаемые классы замен.</p>
+        <p>До нажатия «Собрать» задайте исходный заместитель, класс SMARTS и конкретную замену. Эти правила расширяют семейные формулы. Единую формулу сервис рассчитывает по встроенным правилам.</p>
         <div id="classes"></div>
         <button class="secondary" type="button" id="add-class">Ещё строка</button>
       </fieldset>
@@ -138,7 +143,7 @@
       <li>Язык и пороги можно не трогать. Русский черновик и границы 50, 1000 и 10000 нМ уже стоят. Выше третьего числа — вне заданных категорий. Граница входит в нижнюю категорию.</li>
       <li>При наличии ключа DeepSeek готовит отдельные замечания к черновику с привязкой к источникам. Он не меняет текст DOCX автоматически. Химические графы проверяет RDKit; черновик строится по исходным данным.</li>
       <li>Нажмите «Собрать». После расчёта откроются экраны «Структуры», «Маркуш», «Проверка» и «Документы». Распознавание нескольких рисунков на CPU может занять несколько минут.</li>
-      <li>Формулу выбирают на карточке после расчёта. До этого пункт формулы закрыт. Химия второй раз не считается.</li>
+      <li>После расчёта кнопка «Взять эту» выбирает семейного кандидата для русского проекта пункта. Чтобы сформировать пункт из выбранной формулы, отдельно подтвердите её кнопкой «Одобрить выбранную формулу». Структуры и единые формулы при этом сохраняются.</li>
       <li>DOCX скачивается с этой же страницы.</li>
     </ol>
     <h2>Пояснения</h2>
@@ -215,8 +220,13 @@ function show(view) {
   const remarks = (view.remarks || []).map((item) => `<li>${escapeText(item)}</li>`).join("");
   const rejected = (view.rejected || []).map((item) => `<p>${escapeText(item)}</p>`).join("");
   const pictures = (view.structures || []).map((item) => `<button type="button" class="pick-structure" data-id="${escapeText(item.id)}"><img src="${escapeText(item.image)}" alt="Соединение ${escapeText(item.number)}"><span>Соединение ${escapeText(item.number)}</span></button>`).join("");
+  const structuresByNumber = new Map((view.structures || []).map((item) => [String(item.number), item]));
   const reviews = (view.image_reviews || []).map((item) => {
-    const picture = item.image ? `<img src="${escapeText(item.image)}" alt="Картинка соединения ${escapeText(item.number)}">` : "";
+    const accepted = structuresByNumber.get(String(item.number));
+    const picture = item.image ? `<figure><figcaption>Исходный рисунок</figcaption><img src="${escapeText(item.image)}" alt="Исходный рисунок соединения ${escapeText(item.number)}"></figure>` : "";
+    const rendered = item.existing_smiles && accepted?.image
+      ? `<figure><figcaption>Структура из SDF, использована в расчёте</figcaption><img src="${escapeText(accepted.image)}" alt="Структура из SDF для соединения ${escapeText(item.number)}"></figure>`
+      : "";
     const model = item.model_smiles
       ? `<p>Модель прочитала: <code>${escapeText(item.model_smiles)}</code></p>`
       : "<p>Модель структуру не прочитала.</p>";
@@ -225,7 +235,7 @@ function show(view) {
     const action = item.existing_smiles
       ? `<p>Сверьте рисунок со структурой из SDF. В расчёте сохранён граф <code>${escapeText(item.existing_smiles)}</code>.</p>`
       : `<label>SMILES после проверки<input class="fix" type="text"${value}></label><p><button type="button" class="accept-image">Принять структуру</button></p>`;
-    return `<article class="card" data-number="${escapeText(item.number)}"><h3>Соединение ${escapeText(item.number)}</h3>${picture}${model}${alt}${action}</article>`;
+    return `<article class="card" data-number="${escapeText(item.number)}"><h3>Соединение ${escapeText(item.number)}</h3><div class="image-comparison">${picture}${rendered}</div>${model}${alt}${action}</article>`;
   }).join("");
   const cards = (view.formulas || []).map((card) => {
     const image = card.figure ? `<img src="${escapeText(card.figure)}" alt="Формула ${escapeText(card.id)}">` : "";

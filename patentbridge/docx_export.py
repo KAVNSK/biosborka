@@ -12,8 +12,10 @@ from docx.shared import Inches, Mm, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from rdkit import Chem
-from rdkit.Chem import Draw, rdDepictor
+from rdkit.Chem import Draw
 from rdkit.Chem.Draw import rdMolDraw2D
+
+from patentbridge.depict import place_cubane
 
 
 def heading_texts(path: Path) -> list[str]:
@@ -319,8 +321,6 @@ def _fragment_figure(smiles, figure_dir, model_id, variable_id):
     digest = sha256(str(smiles).encode()).hexdigest()[:12]
     path = folder / f"{safe_model}_{safe_var}_{digest}.png"
     if not path.is_file():
-        from patentbridge.depict import place_cubane
-        rdDepictor.Compute2DCoords(molecule)
         place_cubane(molecule)
         drawer = rdMolDraw2D.MolDraw2DCairo(650, 360)
         options = drawer.drawOptions()
@@ -372,8 +372,6 @@ def _structure_figure(document: Document, compound: dict, figure_dir: Path, numb
     folder = Path(figure_dir) / "structures"
     folder.mkdir(parents=True, exist_ok=True)
     image = folder / f"compound_{number}.png"
-    from patentbridge.depict import place_cubane
-    rdDepictor.Compute2DCoords(molecule)
     place_cubane(molecule)
     # Regenerate: a previous run may have cached the flattened RDKit layout.
     Draw.MolToFile(molecule, str(image), size=(900, 500), kekulize=True)
@@ -592,6 +590,7 @@ def _one_figure(model: dict, figure_dir: Path, cspe_dir: Path | None, index: int
     if molecule is None:
         return None
     path = figure_dir / f"markush_{index}.png"
+    place_cubane(molecule)
     Draw.MolToFile(molecule, str(path), size=(900, 400))
     return path
 
@@ -618,6 +617,7 @@ def _markush_figure(slots: list[dict], figure_dir: Path, cspe_dir: Path | None) 
     if molecule is None:
         return None
     path = figure_dir / "markush_conservative.png"
+    place_cubane(molecule)
     Draw.MolToFile(molecule, str(path), size=(900, 400))
     return path
 
@@ -648,6 +648,7 @@ def _broad_figures(document: Document, slots: list[dict], figure_dir: Path, lang
         if molecule is None:
             continue
         path = figure_dir / f"markush_broad_{index}.png"
+        place_cubane(molecule)
         Draw.MolToFile(molecule, str(path), size=(900, 400))
         if language == "en":
             caption = "Broad Markush formula, added structure. It is not in the source files, and no IC50 was measured."
@@ -667,6 +668,7 @@ def _write_scaffold(model: dict, path: Path) -> bool:
         molecule = Chem.MolFromSmiles(fragment_a)
         if molecule is None:
             return False
+        place_cubane(molecule)
         Draw.MolToFile(molecule, str(path), size=(900, 400))
         return True
     labels = {}
@@ -689,7 +691,7 @@ def _write_scaffold(model: dict, path: Path) -> bool:
         Chem.SanitizeMol(molecule)
     except Exception:
         return False
-    rdDepictor.Compute2DCoords(molecule)
+    place_cubane(molecule)
     drawer = rdMolDraw2D.MolDraw2DCairo(1200, 500)
     for atom in molecule.GetAtoms():
         if atom.GetAtomicNum() == 0 and atom.GetIsotope() in labels:

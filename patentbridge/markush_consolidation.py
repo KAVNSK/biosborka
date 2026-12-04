@@ -187,11 +187,10 @@ def propose_consolidations(markush_slots: list[dict], bundle: dict, molecules: l
                     render_dir = Path(render_dir)
                     render_dir.mkdir(parents=True, exist_ok=True)
                     from cspe.markush import render
-                    from patentbridge.depict import redraw_formula
+                    from patentbridge.depict import place_cubane
                     svg_path = render_dir / f"{merged['id']}.svg"
                     png_path = render_dir / f"{merged['id']}.png"
-                    render(merged, svg_path)
-                    redraw_formula(merged, png_path)
+                    render(merged, svg_path, layout=place_cubane)
                     merged["figure_svg"] = str(svg_path)
                     merged["figure_png"] = str(png_path)
                 except Exception as exc:

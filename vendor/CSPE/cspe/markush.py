@@ -105,13 +105,15 @@ def select(models,records):
     i=min(valid,key=lambda i:(-evaluations[i]['constant_atoms'],evaluations[i]['variable_regions'],priority[models[i]['strategy']]))
     return dict(models[i],validation=evaluations[i]),evaluations
 
-def render(model,path):
+def render(model,path,*,layout=None):
     strategy=model['strategy']; a=model['fragment_a']; b=model['fragment_b']
     labels={100:'L'} if strategy=='VARIABLE_LINKER' else {100:'X',200:'R' if strategy=='MULTI_REGION' else 'Y'}
     parts=[a,'[*:1]-[100*]-[*:2]',b]
     if strategy=='MULTI_REGION':parts+=['[*:3]-[200*]']
     elif strategy=='RECURSIVE_MULTI_REGION':parts+=['[*:3]-[200*]-[*:4]',model['fragment_c']]
-    mol=Chem.molzip(Chem.MolFromSmiles('.'.join(parts)));Chem.SanitizeMol(mol);rdDepictor.Compute2DCoords(mol)
+    mol=Chem.molzip(Chem.MolFromSmiles('.'.join(parts)));Chem.SanitizeMol(mol)
+    prepare = layout or rdDepictor.Compute2DCoords
+    prepare(mol)
     drawer=Draw.rdMolDraw2D.MolDraw2DSVG(1200,500)
     for atom in mol.GetAtoms():
         if atom.GetAtomicNum()==0:drawer.drawOptions().atomLabels[atom.GetIdx()]=labels[atom.GetIsotope()]
@@ -130,6 +132,9 @@ def render(model,path):
             if k in model:variants[k[0].upper()]=model[k]
     model['variant_visualizations']={}
     for label,registry in variants.items():
-        svg=Draw.MolsToGridImage([Chem.MolFromSmiles(s) for s in registry.values()],molsPerRow=4,subImgSize=(350,300),legends=list(registry),useSVG=True)
+        fragments = [Chem.MolFromSmiles(smiles) for smiles in registry.values()]
+        for fragment in fragments:
+            prepare(fragment)
+        svg=Draw.MolsToGridImage(fragments,molsPerRow=4,subImgSize=(350,300),legends=list(registry),useSVG=True)
         target=path.with_name(f'{path.stem}_{label}.svg');target.write_text(svg,encoding='utf-8')
         model['variant_visualizations'][label]=f'markush/{target.name}' 

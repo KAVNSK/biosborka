@@ -262,10 +262,8 @@ def view_for(run_id: str) -> dict:
 def compound_png(run_id: str, compound_id: str) -> bytes:
     """Draw one SDF structure. The picture is not a substitute for the graph."""
 
-    import io
-
     from rdkit import Chem
-    from rdkit.Chem import Draw
+    from rdkit.Chem.Draw import rdMolDraw2D
 
     bundle = json.loads((_output(run_id) / "bundle.json").read_text(encoding="utf-8"))
     compound = next((item for item in bundle["scientific_data"]["compounds"] if item["id"] == compound_id), None)
@@ -273,16 +271,13 @@ def compound_png(run_id: str, compound_id: str) -> bytes:
     molecule = Chem.MolFromSmiles(smiles or "")
     if molecule is None:
         raise FileNotFoundError("Структура не рисуется.")
-    from rdkit.Chem import rdDepictor
-
     from patentbridge.depict import place_cubane
 
-    rdDepictor.Compute2DCoords(molecule)
     place_cubane(molecule)
-    image = Draw.MolToImage(molecule, size=(360, 220))
-    buffer = io.BytesIO()
-    image.save(buffer, format="PNG")
-    return buffer.getvalue()
+    drawer = rdMolDraw2D.MolDraw2DCairo(360, 220)
+    drawer.DrawMolecule(molecule)
+    drawer.FinishDrawing()
+    return drawer.GetDrawingText()
 
 
 def _medium_sentence(balanced: dict) -> str:

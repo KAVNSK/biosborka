@@ -10,7 +10,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 from rdkit import Chem, DataStructs
-from rdkit.Chem import rdDepictor, rdFMCS, rdFingerprintGenerator
+from rdkit.Chem import rdFMCS, rdFingerprintGenerator
 from rdkit.Chem.Draw import rdMolDraw2D
 from patentbridge.depict import place_cubane
 
@@ -223,7 +223,6 @@ def common_highlights(values):
 def draw_structure(value, highlights, width, height, schematic=False):
     import io
     mol = Chem.MolFromSmiles(value)
-    rdDepictor.Compute2DCoords(mol)
     place_cubane(mol)
     drawer = rdMolDraw2D.MolDraw2DCairo(width, height)
     opts = drawer.drawOptions()

@@ -755,11 +755,7 @@ def apply_markush_choice(bundle: dict, slots: list[dict], settings: Settings) ->
         return f"Укажите markush_id: узких формул больше одной ({names})."
 
     record = records[model["id"]]
-    if settings.approve_markush:
-        record["approval"] = "APPROVED"
-        approval = "APPROVED"
-    else:
-        approval = record.get("approval") or "DRAFT_REQUIRES_EXPERT_REVIEW"
+    record["approval"] = "APPROVED" if settings.approve_markush else "DRAFT"
 
     variables = {}
     for key in ("r_variants", "x_variants", "y_variants"):

@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 from patentbridge.config import CSPE_DIR
+from patentbridge.depict import place_cubane
 
 FAMILY_THRESHOLD = 0.55
 CORE_FRACTION_LIMIT = 0.5
@@ -59,10 +60,7 @@ def refine_families(molecules: list[dict], cspe_dir: Path | None = None, thresho
         if cspe_dir is not None:
             folder = Path(cspe_dir) / "markush"
             folder.mkdir(parents=True, exist_ok=True)
-            render(model, folder / f"{cluster_id}.svg")
-            from patentbridge.depict import redraw_formula
-
-            redraw_formula(model, folder / f"{cluster_id}.png")
+            render(model, folder / f"{cluster_id}.svg", layout=place_cubane)
         models.append(model)
         clusters.append(
             {
