@@ -116,10 +116,12 @@ def validate_draft_numbers(draft, bundle, claim_package=None, extra_texts=None):
             if any(not isinstance(n, int) or n >= number for n in refs):
                 structural_errors.append("invalid claim reference: " + claim["id"])
                 continue
-            phrase = marker + ", ".join(map(str, refs))
+            phrases = [marker + ", ".join(map(str, refs))]
+            if marker == "по любому из пп. " and len(refs) == 1:
+                phrases.append(f"по п. {refs[0]}")
             # Require a boundary; do not exempt a prefix of a different number/list.
             # A comma followed by whitespace and words is normal punctuation.
-            pattern = re.escape(phrase) + r"(?!\d|,\s*\d)"
+            pattern = "(?:" + "|".join(map(re.escape, phrases)) + r")(?!\d|,\s*\d)"
             text, count = re.subn(pattern, marker, text, count=1)
             if count != 1:
                 structural_errors.append("claim reference text mismatch: " + claim["id"])
@@ -237,7 +239,17 @@ def _english(bundle: dict, slots: list[dict], problem: str = "", result: str = "
     else:
         description.append("No validated narrow Markush formula was generated. Claims remain blocked pending expert selection and approval of a structural generalization.")
     description.extend(_breadth_lines(slots, "en"))
-    description.append("Experimental method narratives are retained in their source language (Russian); a verified English translation is required before filing an English-language application.")
+    assay_titles = {
+        "usp1_enzymatic": "USP1/UAF1 biochemical assay",
+        "cell_proliferation": "MDA-MB-436 cellular assay",
+        "herg": "hERG assay",
+        "pk_oral_rat": "Pharmacokinetic study",
+        "lcms_characterization": "LC-MS conditions",
+    }
+    for assay in data.get("assays", []):
+        procedure = _public_sanitize(assay.get("procedure") or "", bundle)
+        if procedure:
+            description.append(f"{assay_titles.get(assay['id'], assay['id'])}:\n{procedure}")
     examples = []
     for compound in compounds:
         patent, _lab = patent_and_lab(compound)

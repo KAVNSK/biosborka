@@ -102,6 +102,7 @@ def build_pct_claims(unified: dict, bundle: dict) -> dict:
         seen.add(graph)
         allowed.append({
             "fragments": row,
+            "row": len(allowed) + 1,
             "compound_ids": sorted({c["id"] for c in supporting}),
             "evidence_ids": sorted({e for c in supporting for e in c["evidence_ids"]}),
         })
@@ -124,7 +125,41 @@ def build_pct_claims(unified: dict, bundle: dict) -> dict:
         "is one of the combinations listed in the combination table of this claim."
     )
     report["status"] = "REVIEW_REQUIRED"
-    report["checks"]["numbering_and_dependencies"] = "PASS_ONE_INDEPENDENT_CLAIM"
-    report["claims"] = [{"number": 1, "type": "COMPOUND_GENUS", "depends_on": [], "text": text}]
+    claims = [{"number": 1, "type": "COMPOUND_GENUS", "depends_on": [], "text": text}]
+    syntheses = {item["compound_id"] for item in data.get("syntheses", []) if item.get("procedure")}
+    measured = {item["compound_id"] for item in data.get("results", [])
+                if item.get("assay_id") == "usp1_enzymatic" and item.get("availability") == "PRESENT"}
+    preferred = [entry for entry in allowed if set(entry["compound_ids"]) & syntheses & measured]
+    for entry in (preferred or allowed[:1])[:3] if len(allowed) > 1 else []:
+        number = len(claims) + 1
+        combination = " / ".join(entry["fragments"])
+        claims.append({
+            "number": number, "type": "COMPOUND_SPECIFIC", "depends_on": [1],
+            "text": f"{number}. The compound of claim 1, wherein the complete ordered combination of fragments is {combination}.",
+            "structural_scope": entry,
+        })
+    if preferred and len(claims) > 1:
+        _add_project_proposals(claims, evidence, preferred[0])
+    report["checks"]["numbering_and_dependencies"] = "PASS"
+    report["claims"] = claims
     report["structural_scope"] = {"formula": "I", "positions": positions, "allowed": allowed}
     return report
+
+
+def _add_project_proposals(claims, evidence, example):
+    brief = evidence.get("E-PROJECT-BRIEF", {})
+    brief_text = (brief.get("original_text") or "").lower()
+    if "компози" in brief_text:
+        number = len(claims) + 1
+        claims.append({
+            "number": number, "type": "COMPOSITION", "depends_on": [],
+            "text": f"{number}. A pharmaceutical composition comprising a compound as defined in claim 2 and a pharmaceutically acceptable carrier.",
+            "claim_references": [2], "proposal_only": True, "evidence_ids": ["E-PROJECT-BRIEF", *example["evidence_ids"]],
+        })
+    if "онколог" in brief_text and "репарац" in brief_text:
+        number = len(claims) + 1
+        claims.append({
+            "number": number, "type": "THERAPEUTIC_USE", "depends_on": [],
+            "text": f"{number}. A compound as defined in claim 2 for use in treating a cancer associated with impaired DNA repair.",
+            "claim_references": [2], "proposal_only": True, "evidence_ids": ["E-PROJECT-BRIEF", *example["evidence_ids"]],
+        })

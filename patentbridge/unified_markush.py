@@ -309,6 +309,22 @@ def terminal_consensus(slot):
     return canonical(editable)
 
 
+def draw_unified_scaffold(positions):
+    """Draw the common scheme with the same position labels in every export."""
+    scaffold = []
+    for slot in positions:
+        sample = next(iter(slot["variants"].values()))["smiles"]
+        if len(slot["variants"]) == 1:
+            scaffold.append(sample)
+        else:
+            ports = [a.GetAtomMapNum() for a in Chem.MolFromSmiles(sample).GetAtoms() if a.GetAtomMapNum()]
+            variable = f"[{100 + slot['position']}*]"
+            consensus = terminal_consensus(slot) if len(ports) == 1 else None
+            scaffold.append(consensus or variable + "".join(f"([*:{port}])" for port in ports))
+    combined = canonical(Chem.molzip(Chem.MolFromSmiles(".".join(scaffold))))
+    return draw_structure(combined, [], 780, 225, schematic=True)
+
+
 def render_narrow_sheet(path, label, family, width_label="Узкая"):
     """Render a self-contained Markush definition on one sheet."""
     sequence = family["positions"]
@@ -327,19 +343,8 @@ def render_narrow_sheet(path, label, family, width_label="Узкая"):
     ink, muted = "#102a43", "#364f64"
     heading = f"{width_label} формула Маркуша" if family["status"] == "EXACT_SHARED_TEMPLATE" else "Исходные структуры"
     ctx.text((24, 20), f"{heading} · {label} · {len(allowed)} структур", ink, font=title)
-    scaffold = []
-    for slot in sequence:
-        sample = next(iter(slot["variants"].values()))["smiles"]
-        if len(slot["variants"]) == 1:
-            scaffold.append(sample)
-        else:
-            ports = [a.GetAtomMapNum() for a in Chem.MolFromSmiles(sample).GetAtoms() if a.GetAtomMapNum()]
-            variable = f"[{100 + slot['position']}*]"
-            consensus = terminal_consensus(slot) if len(ports) == 1 else None
-            scaffold.append(consensus or variable + "".join(f"([*:{port}])" for port in ports))
-    combined = canonical(Chem.molzip(Chem.MolFromSmiles(".".join(scaffold))))
     if family["status"] == "EXACT_SHARED_TEMPLATE":
-        image.paste(draw_structure(combined, [], 780, 225, schematic=True), (24, 61))
+        image.paste(draw_unified_scaffold(sequence), (24, 61))
     else:
         ctx.text((24, 110), "Подтверждённое разбиение с общими структурными позициями не найдено.", muted, font=small)
     ctx.text((24, 292), "Буквы у позиций кольца уточняются совместно по рисункам вариантов ниже.", muted, font=small)

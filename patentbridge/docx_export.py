@@ -1,7 +1,8 @@
-"""Editable DOCX: four sections, one activity table, and the narrow Markush depiction when it exists."""
+"""Export an editable patent draft and a separate scientific review."""
 
 from __future__ import annotations
 
+import io
 import re
 import shutil
 from hashlib import sha256
@@ -11,6 +12,7 @@ from docx import Document
 from docx.shared import Inches, Mm, Pt, RGBColor
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
+from PIL import ImageChops, Image
 from rdkit import Chem
 from rdkit.Chem import Draw
 from rdkit.Chem.Draw import rdMolDraw2D
@@ -75,10 +77,24 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
     for key in ("technical_field", "background", "technical_problem", "technical_result", "summary", "drawings_description", "detailed_description"):
         document.add_heading(titles[key], level=1)
         for block in draft.get(key, "").split("\n\n"):
-            if block.strip(): document.add_paragraph(block.strip())
+            text = block.strip()
+            if key == "detailed_description" and text.startswith((
+                "Широкая формула не построена:", "Широкая формула проверена.",
+                "Широкая формула Маркуша нарисована в разделе Markush.",
+                "No broad formula is built:", "The broad formula was checked.",
+                "The broad Markush formula is drawn in the Markush section.",
+            )):
+                continue
+            if text:
+                document.add_paragraph(text)
 
     if unified and unified.get("status") == "EXACT_SHARED_TEMPLATE":
         _unified_definition(document, unified, bundle, figure_dir, ru)
+    proposals = (pct_claims or {}).get("claims", []) if not ru else draft.get("claim_candidates", [])
+    proposed_types = {item["type"] for item in proposals
+                      if item.get("proposal_only") and item.get("validation_decision") != "BLOCK"}
+    if proposed_types:
+        _proposed_embodiments(document, proposed_types, ru)
     _markush_definitions(document, markush_slots, bundle, figure_dir, cspe_dir, ru)
 
     common_methods = draft.get("common_methods") or []
@@ -99,7 +115,7 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
             document.add_heading(heading, level=2)
             for block in str(method.get("text") or "").split("\n"):
                 if block.strip():
-                    if block.strip().startswith("Стадия "):
+                    if block.strip().startswith(("Стадия ", "Stage ")):
                         document.add_heading(block.strip(), level=3)
                     else:
                         document.add_paragraph(block.strip())
@@ -113,27 +129,32 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
 
     document.add_heading(titles["claims"], level=1)
     candidates = draft.get("claim_candidates") or []
-    if pct_claims and pct_claims["claims"]:
+    if pct_claims is not None and not pct_claims["claims"]:
+        document.add_paragraph("An English structural claim could not be generated from the verified input.")
+    elif pct_claims is not None:
         document.add_paragraph("DRAFT PCT CLAIM FOR EXPERT REVIEW")
-        for claim in pct_claims["claims"]:
-            document.add_paragraph(claim["text"])
+        document.add_paragraph(pct_claims["claims"][0]["text"])
         scope = pct_claims["structural_scope"]
+        _unified_scaffold_picture(document, scope["positions"])
         _unified_fragment_table(document, scope["positions"], figure_dir, False)
         table = document.add_table(rows=1, cols=1)
         table.style = "Table Grid"
         table.rows[0].cells[0].text = "Permitted ordered combinations for claim 1"
         for entry in scope["allowed"]:
             table.add_row().cells[0].text = " / ".join(entry["fragments"])
+        for claim in pct_claims["claims"][1:]:
+            document.add_paragraph(claim["text"])
     elif candidates:
         document.add_paragraph("ПРОЕКТЫ ДЛЯ ЭКСПЕРТНОГО РАССМОТРЕНИЯ. Автоматическая проверка не заменяет проверку специалистом по патентному праву, оценку новизны, единства и достаточности раскрытия." if ru else "DRAFT CANDIDATES FOR EXPERT REVIEW. Automated checks do not replace patent counsel review, novelty, unity or sufficiency assessment.")
         core = [item for item in candidates if item.get("type") not in {"COMPOSITION", "THERAPEUTIC_USE"}]
-        proposals = [item for item in candidates if item.get("type") in {"COMPOSITION", "THERAPEUTIC_USE"}]
         if core:
             document.add_heading("Структурные пункты" if ru else "Structural claims", level=2)
             for item in core:
                 document.add_paragraph(item.get("text") or "")
                 _claim_structures(document, item, bundle, markush_slots, figure_dir, cspe_dir)
-        # Unsupported composition/use proposals stay in claims_sidecar and internal review.
+        for item in candidates:
+            if item.get("type") in proposed_types and item.get("proposal_only") and item.get("validation_decision") != "BLOCK":
+                document.add_paragraph(item["text"])
     else:
         document.add_paragraph(draft.get("claims", ""))
     # Unapproved broad structures remain in the internal artifacts only.
@@ -143,11 +164,26 @@ def write_docx(path: Path, draft: dict, bundle: dict, markush_slots: list[dict],
     document.save(str(path))
 
 
+def _proposed_embodiments(document, types, ru):
+    document.add_heading("Предлагаемые варианты осуществления" if ru else "Proposed embodiments", level=2)
+    if "COMPOSITION" in types:
+        document.add_paragraph(
+            "Предлагается фармацевтическая композиция, содержащая раскрытое соединение и фармацевтически приемлемый носитель. Экспериментальная рецептура не описана."
+            if ru else "A pharmaceutical composition comprising a disclosed compound and a pharmaceutically acceptable carrier is proposed. An experimental formulation is not disclosed."
+        )
+    if "THERAPEUTIC_USE" in types:
+        document.add_paragraph(
+            "Предлагается применение раскрытого ингибитора USP1 при онкологических заболеваниях, ассоциированных с нарушением репарации ДНК. Представленные исследования не устанавливают клиническую эффективность или безопасность."
+            if ru else "The disclosed USP1 inhibitor is proposed for use in cancers associated with impaired DNA repair. The reported studies do not establish clinical efficacy or safety."
+        )
+
+
 def _unified_definition(document, model, bundle, figure_dir, ru):
     from patentbridge.draft import patent_and_lab
     from patentbridge.unified_breadth import build_graph
 
     document.add_heading("Единая узкая формула Маркуша" if ru else "Unified narrow Markush formula", level=2)
+    _unified_scaffold_picture(document, model["positions"])
     document.add_paragraph("Позиции соединяются по одинаково пронумерованным точкам. Разрешены только сочетания из таблицы."
                            if ru else "Join identically numbered attachment points. Only the listed combinations are allowed.")
     _unified_fragment_table(document, model["positions"], figure_dir, ru)
@@ -165,6 +201,19 @@ def _unified_definition(document, model, bundle, figure_dir, ru):
         row = combinations.add_row()
         row.cells[0].text = ", ".join(labels.get(graph, [])) or "—"
         row.cells[1].text = " / ".join(choice)
+
+
+def _unified_scaffold_picture(document, positions):
+    from patentbridge.unified_markush import draw_unified_scaffold
+
+    image = draw_unified_scaffold(positions)
+    white = Image.new("RGB", image.size, "white")
+    bounds = ImageChops.difference(image, white).getbbox()
+    stream = io.BytesIO()
+    image.crop(bounds).save(stream, format="PNG")
+    stream.seek(0)
+    document.add_picture(stream, width=Inches(4.5))
+    document.paragraphs[-1].alignment = 1
 
 
 def _unified_fragment_table(document, positions, figure_dir, ru):
@@ -356,7 +405,7 @@ def _write_examples(document: Document, examples: str, bundle: dict, figure_dir:
                 _structure_figure(document, compound, figure_dir, int(match.group(1)))
         body = "\n".join(lines[1:]).strip()
         for paragraph in [part.strip() for part in body.splitlines() if part.strip()]:
-            if paragraph.startswith("Стадия "):
+            if paragraph.startswith(("Стадия ", "Stage ")):
                 document.add_heading(paragraph, level=3)
             else:
                 document.add_paragraph(paragraph)
@@ -398,15 +447,15 @@ def _activity_table(document: Document, bundle: dict, language: str) -> None:
         cells = table.rows[index].cells
         cells[0].text = patent
         for column, assay_id in enumerate(("usp1_enzymatic", "cell_proliferation", "herg"), start=1):
-            cells[column].text = _category_cell(by_key.get((compound["id"], assay_id)), assay_id, scheme)
+            cells[column].text = _category_cell(by_key.get((compound["id"], assay_id)), assay_id, scheme, language)
 
 
-def _category_cell(result: dict | None, assay_id: str, scheme: dict | None = None) -> str:
+def _category_cell(result: dict | None, assay_id: str, scheme: dict | None = None, language: str = "ru") -> str:
     if result is None or result.get("availability") != "PRESENT":
         return "—"
     category = result["category"]
     if category == "OUT_OF_RANGE":
-        return "вне диапазона"
+        return "out of range" if language == "en" else "вне диапазона"
     if not category:
         return "—"
     if assay_id == "herg":
@@ -415,7 +464,8 @@ def _category_cell(result: dict | None, assay_id: str, scheme: dict | None = Non
         ranges = {}
         for row in (scheme or {}).get("bins", []):
             lo, hi = row.get("min", 0), row.get("max")
-            ranges[row["label"]] = f">{lo}–{hi} нМ" if hi is not None else f">{lo} нМ"
+            unit = "nM" if language == "en" else "нМ"
+            ranges[row["label"]] = f">{lo}–{hi} {unit}" if hi is not None else f">{lo} {unit}"
     return f"{category} ({ranges[category]})" if category in ranges else str(category)
 
 
@@ -574,11 +624,15 @@ def _markush_figures(slots: list[dict], figure_dir: Path, cspe_dir: Path | None,
 
 def _one_figure(model: dict, figure_dir: Path, cspe_dir: Path | None, index: int) -> Path | None:
     figure_dir.mkdir(parents=True, exist_ok=True)
+    dest = figure_dir / f"markush_{index}.png"
+    if _write_scaffold(model, dest):
+        if index == 1:
+            shutil.copy(dest, figure_dir / "markush_conservative.png")
+        return dest
     source = model.get("visualization_file")
     if source and cspe_dir is not None:
         png = (Path(cspe_dir) / source).with_suffix(".png")
         if png.is_file():
-            dest = figure_dir / f"markush_{index}.png"
             shutil.copy(png, dest)
             if index == 1:
                 shutil.copy(png, figure_dir / "markush_conservative.png")

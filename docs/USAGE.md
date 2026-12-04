@@ -31,7 +31,7 @@ python -m patentbridge run --input inputs --output work/run2 --accept-formula
 python -m patentbridge run --input inputs --output work/run2 --formula M-F002
 ```
 
-Свои границы IC50: `--scheme моя_схема.json`. Английский пункт из единой узкой схемы: `--language en`. Полный отчёт: `--json`. Поиск и импорт публикаций описаны в [PCT_AND_SEARCH.md](PCT_AND_SEARCH.md).
+Свои границы IC50: `--scheme моя_схема.json`. Для английских структурных пунктов и перевода методик укажите `--language en` и настройте ключ модели. Полный отчёт: `--json`. Поиск и импорт публикаций описаны в [PCT_AND_SEARCH.md](PCT_AND_SEARCH.md).
 
 Папка результата должна быть новой и не лежать внутри исходников. Повтор в ту же папку останавливается до расчёта химии.
 

@@ -4,6 +4,7 @@ __pycache__/
 .env
 work/
 archive/
+# Local tests, fixtures and superseded run materials are stored under archive/local_verification/.
 .cursor/
 *.pdf
 *.zip
@@ -14,6 +15,7 @@ weights/*
 *.pth
 results/*
 !results/README.md
+!/results/patentbridge-organizer-results.zip
 
 # Local comparison checkouts. The maintained application is at the repository root.
 /PatentBridge_final/

@@ -173,6 +173,13 @@ def _publish(output_dir: Path, cspe: dict, images: list, sources: dict, settings
         settings, built["findings"],
     )
     draft = v22["draft"]
+    translation = None
+    if settings.language == "en":
+        from patentbridge.translation import translate_english_draft
+
+        translation = translate_english_draft(draft, provider)
+        if translation["remaining"]:
+            draft["detailed_description"] += "\n\nSome source passages still require English translation."
     model_review = review_draft(built["bundle"], draft, v22["gap_report"], provider)
     card_text = [f"{card['patent_id']}, {card['locator']}: {card['quote']}" for card in cards]
     unknown_numbers, number_errors = validate_draft_numbers(draft, built["bundle"], v22["claims_generated"].get("package"), card_text)
@@ -242,6 +249,7 @@ def _publish(output_dir: Path, cspe: dict, images: list, sources: dict, settings
         "provider": provider.name,
         "model": settings.model,
         "draft_polished": bool(draft.get("polished")),
+        "english_translation": translation,
         "model_procedures": built.get("model_procedures", []),
         "provider_errors": list(getattr(provider, "errors", [])),
         "model_review_status": model_review["status"],
@@ -354,7 +362,7 @@ def _publish_pct(output_dir, artifacts, bundle, narrow, language):
         return None
     pct = build_pct_claims(narrow, bundle)
     if pct["claims"]:
-        artifacts["draft"]["claims"] = pct["claims"][0]["text"] + "\nSee the two tables within claim 1."
+        artifacts["draft"]["claims"] = "\n".join(claim["text"] for claim in pct["claims"])
     else:
         artifacts["draft"]["claims"] = "English claims blocked: " + " ".join(pct["errors"])
     artifacts["draft"]["claims_status"] = pct["status"]

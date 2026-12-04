@@ -27,14 +27,16 @@ python -m patentbridge prior-art-review --input work/imported.json --output work
 CLI читает нормализованный CSV или библиографический XML EPO OPS. Файл результата можно передать в `run` или загрузить в GUI. Проверочная дата ниже условная и используется только для проверки сортировки публикаций:
 
 ```powershell
-python -m patentbridge prior-art-import --input tests/fixtures/prior_art_public.csv --output work/imported.json --source 'European Patent Office Publication Server' --query 'USP1: manually verified publication examples' --searched-on 2026-12-04 --cutoff 2025-04-01
-python -m patentbridge run --input work/demo_new32_final_inputs --output work/pct_en --language en --adaptive-markush --offline --prior-art-results work/imported.json
+python -m patentbridge prior-art-import --input materials/prior_art/publications_example.csv --output work/imported.json --source 'European Patent Office Publication Server' --query 'USP1: manually verified publication examples' --searched-on 2026-12-04 --cutoff 2025-04-01
+python -m patentbridge run --input work/demo_new32_final_inputs --output work/pct_en --language en --adaptive-markush --prior-art-results work/imported.json
 ```
 
 Поле `claim_review` в `prior_art_audit.json` передаёт найденные публикации на проверку применительно к номеру пункта. Дата, совпадение темы или подструктуры сами по себе не подтверждают раскрытие всех признаков. Статус новизны остаётся `NOT_ASSESSED`. Проверка импорта использует публичные EP4582427A1 и EP4516779A1. Два указателя на EP4582427A1 объединены под одним номером. Его титульный лист также указывает WO2024046471, опубликованный раньше самой EP-заявки. Хронология отдельной публикации не заменяет проверку других членов семейства. Живой запрос EPO OPS требует учётных данных. Контракт OAuth, CQL и разбора ответа проверен на подставном сервере.
 
 ## Формирование английского пункта
 
-Профиль `PCT_EN` выводит один независимый структурный пункт из единой узкой схемы. Определения фрагментов и разрешённые сочетания входят в сам пункт DOCX. Точный структурный охват сверяется обратной сборкой с графами входных соединений, а каждому допустимому сочетанию сопоставляются свидетельства в `pct_claims.json`. Неопределённый фрагмент, неподтверждённое расширение охвата или отсутствие общей схемы блокируют генерацию. Проверка зависимых английских пунктов понадобится при добавлении их генерации. До проверки экспертом выпуск заблокирован.
+Профиль `PCT_EN` выводит независимый структурный пункт из единой узкой схемы. Определения фрагментов и разрешённые сочетания входят в этот пункт. Зависимые пункты ссылаются на него и указывают конкретные сочетания из того же перечня. В итогах второго набора проекты пунктов о композиции и применении ссылаются на соединение с документированным синтезом и измерением активности, а в отчёте указаны свидетельства и проектное задание. Правовая форма и достаточность раскрытия остаются на экспертной проверке. Точный структурный охват сверяется обратной сборкой с входными графами, а каждому сочетанию сопоставляются свидетельства в `pct_claims.json`.
+
+Перевод использует настроенную модель. Проверка сравнивает числовые токены исходного и переведённого фрагментов, а результат и количество оставшихся блоков сохраняются в отчёте прогона. Остатки кириллицы блокируют сборку отправляемого английского DOCX.
 
 [EPO Open Patent Services](https://www.epo.org/en/searching-for-patents/data/web-services/ops) · [WIPO PATENTSCOPE](https://www.wipo.int/en/web/patentscope/faqs_patentscope) · [Europe PMC](https://www.ebi.ac.uk/training/online/courses/embl-ebi-programmatically/europe-pmc-programmatically/) · [PCT Rule 6](https://www.wipo.int/en/web/pct-system/texts/rules/r6) · [PCT Rule 11.10](https://www.wipo.int/en/web/pct-system/texts/rules/r11) · [Проверка новизны по WIPO](https://www.wipo.int/en/web/pct-system/texts/ispe/12_03_10)

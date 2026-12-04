@@ -3,19 +3,27 @@
 import io
 import json
 import os
+import re
+import sys
 from pathlib import Path
 from shutil import copy2
+from tempfile import TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 import pymupdf as pdf
 from PIL import Image, ImageChops
+from docx import Document
+from docx.oxml.ns import qn
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from patentbridge.docx_export import write_docx
+
 WORK = ROOT / "work"
 OUT = ROOT / "predefense"
-OLD, NEW = WORK / "demo_old15", WORK / "demo_new32_final"
-EN = WORK / "pct_demo" / "chimrar2_en_verified_2026-12-04"
+RUNS = WORK / "submission_runs"
+OLD, NEW, EN = (RUNS / name for name in ("first_ru", "second_ru", "second_en"))
 FONT_DIR = Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts"
 INK, MUTED, TEAL, PALE, LINE = "#102442", "#466077", "#0c858b", "#e7f4f5", "#d0e0e9"
 BG = "#fafcfd"
@@ -189,12 +197,15 @@ def figures(p, path, x, y, w, h, crop=None):
     p.picture(x, y, w, h, image_crop(path, crop))
 
 
-def image_in_pdf(path, page_number, crop):
+def claim_preview(path):
     with pdf.open(path) as source:
-        page = source[page_number]
-        bounds = page.rect
-        rectangle = pdf.Rect(*[val * axis for val, axis in zip(crop, (bounds.width, bounds.height) * 2)])
-        return page.get_pixmap(matrix=pdf.Matrix(2.4, 2.4), clip=rectangle, alpha=False).tobytes()
+        for page in source:
+            hits = page.search_for("1. A compound of Formula (I)")
+            if hits:
+                rectangle = pdf.Rect(65, max(0, hits[0].y0 - 20), page.rect.width - 55,
+                                     min(page.rect.height, hits[0].y0 + 65))
+                return page.get_pixmap(matrix=pdf.Matrix(2.4, 2.4), clip=rectangle, alpha=False).tobytes()
+    raise ValueError(f"{path}: independent claim not found")
 
 
 def make_deck(cases, imported, recommendations):
@@ -332,9 +343,8 @@ def make_deck(cases, imported, recommendations):
     panel(p, 54, 391, 578, 163, "Как проверили", "check")
     p.wrap(81, 458, "Собрали молекулы обратно из узкой формулы и сопоставили их с исходными структурами.", 22, 510, leading=1.18)
     panel(p, 648, 391, 578, 163, "Английский проект по второму набору", "document")
-    p.picture(674, 456, 523, 78,
-              image_in_pdf(WORK / "pct_demo/render_verified/application.pdf", 83, (.113, .638, .919, .759)))
-    highlight(p, "Один независимый пункт в английском проекте", "Разрешённые сочетания в пункте точно охватывают 32 входные структуры.")
+    p.picture(674, 456, 523, 78, claim_preview(EN / "application.pdf"))
+    highlight(p, "Английские структурные пункты", "Независимый пункт охватывает 32 входные структуры. Зависимые уточняют отдельные соединения.")
 
     p = slide(deck, "Распределение ролей",
               "Команда объединила химический анализ, научную проверку и подготовку патентных документов.", 9)
@@ -358,7 +368,7 @@ def make_deck(cases, imported, recommendations):
     plans = [
         ("Поиск по структурам", "folder", "Дополнить текстовый поиск поиском сходных структур и отработать живой запрос к EPO OPS.", "Эксперт быстрее найдёт относящиеся к заявке публикации."),
         ("Сложные рисунки", "structure", "Отдельно оценить наборы без SDF и улучшить распознавание каркасных соединений.", "Сверка человеком остаётся доступной из карточки."),
-        ("Английские пункты", "document", "Добавить зависимые пункты, проверку их связей и пилот с патентными специалистами.", "Пилот покажет, где требуются правки документа."),
+        ("Патентная редакция", "document", "Проверить правовую форму пунктов о композиции и применении на пилоте с патентными специалистами.", "Пилот покажет, где требуется дополнительное раскрытие."),
     ]
     for index, (heading, symbol, plan, outcome) in enumerate(plans):
         x = 54 + 396 * index
@@ -375,30 +385,115 @@ def make_deck(cases, imported, recommendations):
     deck.close()
 
 
+def rebuild_application(folder, path, figures, reference, expected, pct=None):
+    draft = read(folder / "draft.json")
+    narrow = read(folder / "unified_narrow.json")
+    if narrow["status"] != "EXACT_SHARED_TEMPLATE" or len(narrow["allowed"]) != expected:
+        raise ValueError(f"{path.name}: expected a verified unified formula for {expected} compounds")
+    write_docx(
+        path, draft, read(folder / "bundle.json"), read(folder / "markush_slots.json"), figures,
+        cspe_dir=folder / "cspe", unified=narrow, pct_claims=pct,
+    )
+    document = Document(path)
+    paragraphs = document.paragraphs
+    title = "Unified narrow Markush formula" if pct else "Единая узкая формула Маркуша"
+    claim_title = "Claims" if pct else "Формула изобретения"
+    headings = {paragraph.text: i for i, paragraph in enumerate(paragraphs)
+                if paragraph.style.name.startswith("Heading")}
+    required = (
+        ("Abstract", "Technical field", "Background", "Summary", "Detailed description", "Examples")
+        if pct else ("Реферат", "Область техники", "Уровень техники", "Сущность изобретения",
+                     "Подробное описание", "Примеры осуществления")
+    )
+    if any(heading not in headings for heading in (*required, title, claim_title)):
+        raise ValueError(f"{path.name}: required headings missing")
+    reference_image = Image.open(io.BytesIO(image_crop(reference, (20, 65, 750, 281))))
+    claims = [(i, paragraph.text) for i, paragraph in enumerate(paragraphs[headings[claim_title]+1:], headings[claim_title]+1)
+              if re.match(r"^\d+\.\s", paragraph.text)]
+    expected_claims = (pct["claims"] if pct else
+                       [item for item in draft.get("claim_candidates", [])
+                        if item.get("type") not in {"COMPOSITION", "THERAPEUTIC_USE"}
+                        or (item.get("proposal_only") and item.get("validation_decision") != "BLOCK")])
+    if not expected_claims or [text for _, text in claims] != [item["text"] for item in expected_claims]:
+        raise ValueError(f"{path.name}: unexpected or missing claims")
+    if pct and any(re.search(r"[\u0400-\u052f]", paragraph.text) for paragraph in paragraphs):
+        raise ValueError(f"{path.name}: untranslated text remains")
+    if pct and any(re.search(r"[\u0400-\u052f]", cell.text)
+                   for table in document.tables for row in table.rows for cell in row.cells):
+        raise ValueError(f"{path.name}: untranslated table remains")
+    for index in (headings[title], *([claims[0][0]] if pct else [])):
+        images = paragraphs[index + 1]._p.xpath(".//a:blip")
+        if len(images) != 1:
+            raise ValueError(f"{path.name}: unified scaffold is missing")
+        blob = document.part.related_parts[images[0].get(qn("r:embed"))].blob
+        diagram = Image.open(io.BytesIO(blob)).convert("RGB")
+        if diagram.size != reference_image.size or ImageChops.difference(diagram, reference_image).getbbox():
+            raise ValueError(f"{path.name}: unified scaffold differs from the presentation")
+    description_headers = ("Compound", "Fragment combination") if pct else ("Соединение", "Сочетание фрагментов")
+    expected_tables = {description_headers: [" / ".join(choice) for choice in narrow["allowed"].values()]}
+    if pct:
+        expected_tables[("Permitted ordered combinations for claim 1",)] = [
+            " / ".join(entry["fragments"]) for entry in pct["structural_scope"]["allowed"]
+        ]
+    for table in document.tables:
+        headers = tuple(cell.text for cell in table.rows[0].cells)
+        if headers not in expected_tables:
+            continue
+        rows = list(table.rows)[1:]
+        if [row.cells[-1].text for row in rows] != expected_tables[headers]:
+            raise ValueError(f"{path.name}: unexpected structural combinations")
+        if headers == description_headers and any(row.cells[0].text in {"", "—"} for row in rows):
+            raise ValueError(f"{path.name}: missing compound reference for a structural combination")
+        del expected_tables[headers]
+    if expected_tables:
+        raise ValueError(f"{path.name}: missing table of permitted combinations")
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     results = OUT / "Прогоны"
     results.mkdir(exist_ok=True)
     summaries = runs()
     pct = read(EN / "pct_claims.json")
-    assert len(pct["claims"]) == 1 and len(pct["structural_scope"]["allowed"]) == 32
-    imported = read(WORK / "pct_demo" / "predefense_import.json")
-    recommendations = read(WORK / "pct_demo" / "predefense_recommendations.json")
-    assert imported["unique_publications"] == 2 and len(recommendations["recommendations"]) == 3
+    expected_types = {"COMPOUND_GENUS", "COMPOUND_SPECIFIC", "COMPOSITION", "THERAPEUTIC_USE"}
+    if len(pct["structural_scope"]["allowed"]) != 32 or {row["type"] for row in pct["claims"]} != expected_types:
+        raise ValueError("The English claims do not contain the expected scope and types.")
+    audit = read(EN / "prior_art_audit.json")
+    imported = audit["imported_results"]
+    recommendations = audit["model_recommendations"]
     make_deck(summaries, imported, recommendations)
+    packaged = []
+    with TemporaryDirectory(dir=OUT) as directory:
+        stage = Path(directory)
+        for folder, name, reference, expected, claim in (
+            (OLD, "Организаторы_15_RU.docx", OLD, 15, None),
+            (NEW, "Химрар2_32_RU.docx", NEW, 32, None),
+            (EN, "Химрар2_32_PCT_EN.docx", NEW, 32, pct),
+        ):
+            rebuild_application(folder, stage / name, stage / Path(name).stem,
+                                reference / "unified_narrow.png", expected, claim)
+            packaged.append(name)
+        for name in packaged:
+            copy2(stage / name, results / name)
     for folder, stem in ((OLD, "Организаторы_15"), (NEW, "Химрар2_32")):
-        copy2(folder / "application.docx", results / f"{stem}_RU.docx")
         for mode, name in (("narrow", "узкая"), ("medium", "средняя"), ("broad", "широкая")):
-            copy2(folder / f"unified_{mode}.png", results / f"{stem}_Маркуш_{name}.png")
-    copy2(EN / "application.docx", results / "Химрар2_32_PCT_EN.docx")
-    (results / "Результаты_и_поиск.json").write_text(json.dumps({
-        "organizer_runs": summaries, "pct": {"claims": 1, "structures": 32, "status": pct["status"]},
+            filename = f"{stem}_Маркуш_{name}.png"
+            copy2(folder / f"unified_{mode}.png", results / filename)
+            packaged.append(filename)
+    summary_name = "Результаты_и_поиск.json"
+    (results / summary_name).write_text(json.dumps({
+        "organizer_runs": summaries,
+        "pct": {"claims": len(pct["claims"]), "structures": 32, "status": pct["status"],
+                "claim_types": [claim["type"] for claim in pct["claims"]],
+                "translation": read(EN / "run_report.json")["english_translation"]},
         "publications": imported["hits"], "model_recommendations": recommendations,
     }, ensure_ascii=False, indent=2), encoding="utf-8")
+    packaged.append(summary_name)
     with ZipFile(OUT / "04_Материалы_прогонов.zip", "w", compression=ZIP_DEFLATED) as archive:
-        for path in sorted(results.iterdir()):
-            if path.is_file():
-                archive.write(path, path.relative_to(OUT))
+        for filename in sorted(packaged):
+            path = results / filename
+            archive.write(path, path.relative_to(OUT))
+    copy2(OUT / "04_Материалы_прогонов.zip", ROOT / "results" / "patentbridge-organizer-results.zip")
     (OUT / "Состав_пакета.txt").write_text(
         "01 — презентация для выступления на 3 минуты.\n"
         "04 — архив с приложениями для загрузки на платформу.\n"

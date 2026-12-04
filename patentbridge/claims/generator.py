@@ -128,7 +128,6 @@ def generate_claim_package(bundle: dict, markush_slots: list[dict], language: st
     features: list[dict] = []
     sidecar_models: list[dict] = []
     claim_texts: list[dict] = []
-    structural_reference_claims: list[str] = []
     next_number = 1
 
     # Keep a union only for identifying structures that are not represented by
@@ -189,7 +188,6 @@ def generate_claim_package(bundle: dict, markush_slots: list[dict], language: st
             "text": text, "status_hint": "REVIEW", "formula_number": figure_number,
             "covered_compound_ids": covered,
         })
-        structural_reference_claims.append(root_id)
         next_number += 1
 
         # A dependent claim is generated for each observed member of this model,
@@ -263,21 +261,24 @@ def generate_claim_package(bundle: dict, markush_slots: list[dict], language: st
             "text": text, "status_hint": "REVIEW", "formula_number": None,
             "covered_compound_ids": [compound["id"]], "standalone_structure": True,
         })
-        structural_reference_claims.append(claim_id)
         next_number += 1
 
     brief, brief_text = _project_brief_evidence(data)
     brief_ids = [brief["id"]] if brief else []
-    reference_numbers = [str(claim["number"]) for claim in claims if claim["id"] in structural_reference_claims]
-    reference_phrase = ", ".join(reference_numbers)
-    references = list(structural_reference_claims)
+    synthesized = {item["compound_id"] for item in data.get("syntheses", []) if item.get("procedure")}
+    measured = {item["compound_id"] for item in data.get("results", [])
+                if item.get("availability") == "PRESENT" and item.get("assay_id") == "usp1_enzymatic"}
+    proposal_anchor = next((item for item in claim_texts if item["type"] == "COMPOUND_SPECIFIC"
+                            and set(item["covered_compound_ids"]) & synthesized & measured), None)
+    references = [proposal_anchor["id"]] if proposal_anchor else []
+    reference_phrase = f"п. {proposal_anchor['number']}" if proposal_anchor else ""
 
     # The source brief explicitly asks for compositions and oncology use. These
     # remain proposal-only: no formulation or clinical efficacy is inferred.
     if references and "компози" in brief_text:
         claim_id = f"CL{next_number:02d}"
         feature_id = f"F{next_number:02d}"
-        text = f"{next_number}. Фармацевтическая композиция, содержащая по меньшей мере одно соединение по любому из пп. {reference_phrase} и фармацевтически приемлемый носитель."
+        text = f"{next_number}. Фармацевтическая композиция, содержащая соединение по {reference_phrase} и фармацевтически приемлемый носитель."
         claims.append(_claim_base(
             claim_id, next_number, "COMPOSITION", text, feature_id,
             external_evidence=brief_ids, reference_claim_ids=references,
@@ -297,11 +298,11 @@ def generate_claim_package(bundle: dict, markush_slots: list[dict], language: st
         })
         next_number += 1
 
-    disclosed_use = any(word in brief_text for word in ("онколог", "рак", "репарац"))
+    disclosed_use = "онколог" in brief_text and "репарац" in brief_text
     if references and disclosed_use:
         claim_id = f"CL{next_number:02d}"
         feature_id = f"F{next_number:02d}"
-        text = f"{next_number}. Применение соединения по любому из пп. {reference_phrase} для получения лекарственного средства, предназначенного для лечения онкологического заболевания, ассоциированного с нарушением репарации ДНК."
+        text = f"{next_number}. Применение соединения по {reference_phrase} для получения лекарственного средства, предназначенного для лечения онкологического заболевания, ассоциированного с нарушением репарации ДНК."
         claims.append(_claim_base(
             claim_id, next_number, "THERAPEUTIC_USE", text, feature_id,
             external_evidence=brief_ids, reference_claim_ids=references,
