@@ -137,7 +137,7 @@ def annotate_images(images: list[dict], molecules: list[dict], cspe_dir: Path, a
         )
         updated = dict(image)
         updated.update(decision)
-        if smiles.get(number) is None:
+        if smiles.get(number) is None or decision.get("review_required"):
             primary, alternative = _proposal_pair(predictions.get(number))
             updated["model_smiles"] = primary
             updated["model_smiles_alt"] = alternative

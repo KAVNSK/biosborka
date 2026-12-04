@@ -5,12 +5,10 @@ from __future__ import annotations
 from math import atan2, cos, sin
 
 from rdkit import Chem
-from rdkit.Chem import AllChem
 from rdkit.Chem import rdDepictor
 from rdkit.Geometry import Point3D
 
 _CUBANE = Chem.MolFromSmiles("C12C3C4C1C5C4C3C25")
-_TEMPLATE: list[tuple[float, float]] | None = None
 
 
 def redraw_formula(model: dict, png_path) -> None:
@@ -90,19 +88,14 @@ def place_cubane(molecule: Chem.Mol) -> bool:
 
 
 def _cube_points() -> list[tuple[float, float]]:
-    global _TEMPLATE
-    if _TEMPLATE is not None:
-        return _TEMPLATE
-    molecule = Chem.AddHs(Chem.Mol(_CUBANE))
-    AllChem.EmbedMolecule(molecule, randomSeed=1)
-    AllChem.MMFFOptimizeMolecule(molecule)
-    conformer = molecule.GetConformer()
-    points = []
-    for index in range(8):
-        point = conformer.GetAtomPosition(index)
-        points.append((point.x - 0.55 * point.z, point.y + 0.35 * point.z))
-    _TEMPLATE = points
-    return points
+    # Atom order of _CUBANE: 0-1-2-3 is one four-membered face,
+    # 7-6-5-4 the other; cross-face bonds are 0-7, 1-6, 2-5, 3-4.
+    # An explicit graph-preserving perspective avoids a flattened ladder:
+    # a force-field conformer can project edge-on even when its 3D geometry is sound.
+    return [
+        (0.0, 0.0), (1.6, 0.0), (1.6, 1.6), (0.0, 1.6),
+        (0.55, 1.05), (2.15, 1.05), (2.15, -0.55), (0.55, -0.55),
+    ]
 
 
 def _alignment(match, template, outside, cx, cy, tx, ty, scale) -> tuple[float, float]:

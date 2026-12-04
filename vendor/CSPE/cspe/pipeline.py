@@ -22,9 +22,10 @@ def csv_dump(path,rows):
             w=csv.DictWriter(f,fieldnames=fields);w.writeheader();w.writerows(rows)
 
 class CSPEPipeline:
-    def __init__(self, similarity_threshold=0.5, ocsr=None):
+    def __init__(self, similarity_threshold=0.6, ocsr=None, adaptive_markush=False):
         if not 0<=similarity_threshold<=1:raise ValueError('threshold must be in [0,1]')
         self.threshold=similarity_threshold
+        self.adaptive_markush=adaptive_markush
         self.ocsr=ocsr # None or explicit paths to isolated model environments
 
     def run(self,input_dir,output_dir):
@@ -136,8 +137,13 @@ class CSPEPipeline:
         molecules=list(by_graph.values());models=[];evaluations=[];clusters=[];all_candidates=[];mcs_reports=[]
         if molecules:
             fps=FingerprintEngine().generate_batch(list(by_graph));matrix=SimilarityEngine().similarity_matrix(fps)
-            groups=ClusteringEngine().cluster(matrix,self.threshold)
-            for i,idx in enumerate(groups,1):
+            if self.adaptive_markush:
+                from cspe.adaptive import adaptive_groups
+                selected_groups, diagnostics = adaptive_groups(molecules,matrix,self.threshold)
+                dump(out/'adaptive_search.json',diagnostics)
+            else:
+                selected_groups=[(g,None) for g in ClusteringEngine().cluster(matrix,self.threshold)]
+            for i,(idx,preselected) in enumerate(selected_groups,1):
                 cid=f'CLUSTER_{i:03d}'; group=[molecules[j] for j in idx]
                 for r in group:r['cluster_id']=cid
                 cl=dict(cluster_id=cid,molecule_ids=[r['molecule_id'] for r in group],molecule_count=len(group),centroid=group[0]['molecule_id'])
@@ -145,8 +151,13 @@ class CSPEPipeline:
                 if len(group)<2:cl['status']='SINGLETON_NO_MARKUSH';continue
                 try:
                     mcs_reports.append(dict(cluster_id=cid,**MCSEngine().find([r['canonical_smiles'] for r in group])))
-                    cand=candidates(cid,group);all_candidates.extend(cand)
-                    chosen,ev=select(cand,group);evaluations.extend(ev)
+                    if preselected is not None:
+                        chosen=dict(preselected,cluster_id=cid)
+                        chosen['validation']=dict(chosen['validation'],cluster_id=cid)
+                        all_candidates.append(chosen);evaluations.append(chosen['validation'])
+                    else:
+                        cand=candidates(cid,group);all_candidates.extend(cand)
+                        chosen,ev=select(cand,group);evaluations.extend(ev)
                     if chosen is None:cl['status']='NO_VALID_MARKUSH';continue
                     render(chosen,out/'markush'/f'{cid}.svg');models.append(chosen);cl['status']='VALIDATED'
                 except Exception as e:cl.update(status='MARKUSH_ERROR',error=str(e))
@@ -155,7 +166,7 @@ class CSPEPipeline:
         with Chem.SDWriter(str(out/'molecules.sdf')) as writer:
             for r in molecules:
                 mol=Chem.MolFromSmiles(r['canonical_smiles']);mol.SetProp('_Name',r['molecule_id']);mol.SetProp('cluster_id',r['cluster_id']);writer.write(mol)
-        report=dict(schema_version='1.0',rdkit_version=rdBase.rdkitVersion,threshold=self.threshold,molecule_count=len(molecules),cluster_count=len(clusters),selected_models=len(models),unresolved_records=len(unresolved),unresolved_clusters=[c['cluster_id'] for c in clusters if c['status']!='VALIDATED'],scope='Conservative observed graphs only; no activity or legal claim inference')
+        report=dict(schema_version='1.0',rdkit_version=rdBase.rdkitVersion,threshold=self.threshold,adaptive_markush=self.adaptive_markush,molecule_count=len(molecules),cluster_count=len(clusters),selected_models=len(models),unresolved_records=len(unresolved),unresolved_clusters=[c['cluster_id'] for c in clusters if c['status']!='VALIDATED'],scope='Conservative observed graphs only; no activity or legal claim inference')
         report['status']='COMPLETE' if molecules and not unresolved and not report['unresolved_clusters'] else 'PARTIAL'
         dump(out/'run_report.json',report)
         return report

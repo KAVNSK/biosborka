@@ -10,7 +10,7 @@ from pathlib import Path
 from patentbridge.config import CSPE_DIR
 
 
-def run_cspe(sdf_path: Path, output_dir: Path, threshold: float = 0.5, ocsr: dict | None = None, companion_files: list[Path] | None = None) -> dict:
+def run_cspe(sdf_path: Path, output_dir: Path, threshold: float = 0.6, ocsr: dict | None = None, companion_files: list[Path] | None = None, adaptive_markush: bool = False) -> dict:
     output_dir.mkdir(parents=True, exist_ok=True)
     if any(output_dir.iterdir()):
         raise FileExistsError(f"CSPE output directory must be empty: {output_dir}")
@@ -26,7 +26,7 @@ def run_cspe(sdf_path: Path, output_dir: Path, threshold: float = 0.5, ocsr: dic
         sys.path.insert(0, str(CSPE_DIR))
     from cspe.pipeline import CSPEPipeline
 
-    report = CSPEPipeline(similarity_threshold=threshold, ocsr=ocsr).run(staging, output_dir)
+    report = CSPEPipeline(similarity_threshold=threshold, ocsr=ocsr, adaptive_markush=adaptive_markush).run(staging, output_dir)
     mcs_path = output_dir / "mcs_report.json"
     return {
         "report": report,

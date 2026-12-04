@@ -1,3 +1,3 @@
-"""PatentBridge engine: files to a grounded patent draft, without a user interface."""
+"""PatentBridge: evidence-grounded scientific-to-patent drafting toolkit."""
 
-__version__ = "0.1.0"
+__version__ = "2.2.4"

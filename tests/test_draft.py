@@ -46,14 +46,14 @@ class KeepsNumbers:
 
 
 class DraftTests(unittest.TestCase):
-    def test_model_text_with_a_new_number_is_dropped(self):
+    def test_public_draft_does_not_use_model_numbers_or_disclose_exact_ic50(self):
         draft = write_draft(BUNDLE, "ru", SLOTS, provider=AddsNumber())
         self.assertNotIn("12345", draft["summary"])
-        self.assertIn("18.7", draft["examples"])
+        self.assertNotIn("18.7", draft["examples"])
 
-    def test_model_text_keeps_the_same_numbers(self):
+    def test_public_draft_keeps_deterministic_wording(self):
         draft = write_draft(BUNDLE, "ru", SLOTS, provider=KeepsNumbers())
-        self.assertIn("Формулировка без новых чисел.", draft["summary"])
+        self.assertNotIn("Формулировка без новых чисел.", draft["summary"])
         self.assertEqual(draft["claims_status"], "BLOCKED")
 
     def test_broad_formula_stays_in_the_text_and_in_the_drawing(self):
@@ -86,7 +86,7 @@ class DraftTests(unittest.TestCase):
                 return "Синтез без массы. Реакция Сузуки."
 
         text, source = _procedure_from_rules("LC-MS [M+H]+ 506.2. Выход 40%.", Drops())
-        self.assertEqual(source, "rules")
+        self.assertEqual(source, "source")
         self.assertIn("506.2", text)
 
 

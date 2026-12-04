@@ -31,6 +31,10 @@ from openpyxl.utils import get_column_letter
 
 RDLogger.DisableLog('rdApp.*')
 
+# Explicitly documented in the project notes: these cell-assay records were not run.
+# All other empty source cells remain NOT_REPORTED, not inferred as NOT_TESTED.
+EXPLICIT_NOT_MEASURED = {('cell_proliferation', 4), ('cell_proliferation', 6), ('cell_proliferation', 12)}
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, '..', 'src')
 OUT = os.path.join(HERE, 'out')
@@ -201,9 +205,9 @@ def build_dataset():
                     'match_method': 'explicit_number', 'match_confidence': 'high'}]
         syn = synthesis.get(cid)
         if syn:
-            # подтверждаем связь с запиской синтетика независимо от номера: по расчётной массе
+            # extract_synthesis keyed this procedure by its explicit compound number in the source heading
             aliases.append({'alias': f'Соединение {cid}', 'source_id': 'synth-doc',
-                            'match_method': 'calculated_mass', 'match_confidence': 'high'})
+                            'match_method': 'explicit_number', 'match_confidence': 'high'})
         compounds.append({
             'compound_id': cid,
             'aliases': aliases,
@@ -233,7 +237,8 @@ def build_dataset():
                 'n_replicates': None,          # в источниках не сообщено
                 'concentration_range': None,   # в источниках не сообщено
                 'control': 'ML-323' if assay_id == 'usp1_enzymatic' else None,
-                'status': 'measured' if value is not None else 'not_measured',
+                'status': ('measured' if value is not None else
+                          'not_measured' if (assay_id, cid) in EXPLICIT_NOT_MEASURED else 'not_reported'),
                 'provenance': prov('sdf-activity', sdf_field=fnum, extracted_by='rule'),
             })
 
@@ -261,11 +266,11 @@ def check(ds, rules):
     assays = {a['assay_id']: a for a in ds['assays']}
     comp = {c['compound_id']: c for c in ds['compounds']}
 
-    def add(rid, obj, detail):
+    def add(rid, obj, detail, recommendation=None):
         r = by_id[rid]
         findings.append({'rule_id': rid, 'rule': r['name'], 'severity': r['severity'],
                          'object': obj, 'detail': detail,
-                         'recommendation': r['recommendation'], 'consequence': r['consequence']})
+                         'recommendation': recommendation or r['recommendation'], 'consequence': r['consequence']})
 
     res_by_comp = defaultdict(list)
     for r in ds['results']:
@@ -280,9 +285,13 @@ def check(ds, rules):
     for cid, rs in sorted(res_by_comp.items()):
         if all(r['status'] != 'measured' for r in rs):
             has_syn = (comp.get(cid, {}).get('synthesis') or {}).get('described')
-            tail = 'в Examples можно подать структуру и методику синтеза, без утверждений об активности' if has_syn \
-                else 'нет и методики синтеза: в Examples подавать нечего, остаётся только охват формулой Маркуша'
-            add('R02', f'соединение {cid}', f'нет результатов ни по одной методике; {tail}')
+            if has_syn:
+                tail = 'методика синтеза имеется; в примере допустимо привести только подтверждённую структуру, синтез и аналитику, не приписывая активность'
+                recommendation = 'Оставить структуру и фактически выполненную методику синтеза; не заявлять биологическую активность без измерений.'
+            else:
+                tail = 'методика синтеза также отсутствует; имеется только структурная запись'
+                recommendation = 'Оставить только подтверждённую структуру в описании; не представлять соединение как полученное или биологически активное. Запросить первичную методику синтеза и результаты испытаний.'
+            add('R02', f'соединение {cid}', f'нет результатов ни по одной методике; {tail}', recommendation)
 
     # R03 категория не соответствует числу, R04 одно поле из двух, R05 граница
     bounds = [b['max'] for b in scheme['bins'] if b['max'] is not None]
@@ -320,13 +329,14 @@ def check(ds, rules):
             continue
         no_rep = [r['compound_id'] for r in measured if r['n_replicates'] is None]
         if no_rep:
-            add('R08', f'методика {aid}',
-                f'число повторов не сообщено ни для одного из {len(measured)} измерений '
-                f'(соединения {", ".join(map(str, no_rep))})')
+            detail = (f'число повторов не указано для {len(no_rep)} из {len(measured)} измерений '
+                      f'(соединения {", ".join(map(str, no_rep))})')
+            add('R08', f'методика {aid}', detail)
         no_range = [r['compound_id'] for r in measured if not r['concentration_range']]
         if no_range:
-            add('R09', f'методика {aid}',
-                f'диапазон концентраций не сообщён ни для одного из {len(measured)} измерений')
+            detail = (f'диапазон концентраций не указан для {len(no_range)} из {len(measured)} измерений '
+                      f'(соединения {", ".join(map(str, no_range))})')
+            add('R09', f'методика {aid}', detail)
         no_unit = [r['compound_id'] for r in measured if not r['unit']]
         if no_unit:
             add('R10', f'методика {aid}',

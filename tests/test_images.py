@@ -1,4 +1,5 @@
 import json
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -9,7 +10,8 @@ from patentbridge.draft import background, technical_field
 
 class ImageDecisionTests(unittest.TestCase):
     def test_missing_config_stays_unconfigured(self):
-        self.assertIsNone(prepare_ocsr(Path("ocsr.json")))
+        with tempfile.TemporaryDirectory() as directory:
+            self.assertIsNone(prepare_ocsr(Path(directory) / "missing.json"))
 
     def test_checkpoint_can_sit_in_a_weights_directory(self):
         from patentbridge.images import inspect_ocsr

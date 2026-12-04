@@ -17,13 +17,17 @@ PNG = bytes.fromhex(
 
 class MatrixTests(unittest.TestCase):
     def test_the_organizer_bundle_fills_the_matrix_and_the_detector(self):
-        from patentbridge.page import _evidence_matrix, _gap_rows
+        from patentbridge.page import _evidence_matrix, _gap_rows, _structure_cards
 
         folder = ROOT / "work" / "organizer_full"
         bundle = json.loads((folder / "bundle.json").read_text(encoding="utf-8"))
         findings = json.loads((folder / "findings.json").read_text(encoding="utf-8"))
         matrix = _evidence_matrix(bundle)
         self.assertEqual(len(matrix), 15)
+        cards = _structure_cards(bundle, "organizer")
+        self.assertEqual(cards[0]["formula"][:1], "C")
+        self.assertEqual(cards[0]["enzyme_category"], "A")
+        self.assertEqual(cards[0]["cell_category"], "B")
         self.assertEqual(matrix[0]["enzyme"], "18.7 нМ")
         self.assertEqual(matrix[0]["cell"], "214 нМ")
         row_13 = next(item for item in matrix if item["number"] == "13")

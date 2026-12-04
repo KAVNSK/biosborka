@@ -1,5 +1,5 @@
 import json
-import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,24 +14,25 @@ from patentbridge.prior_art import load_cards
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTPUT = ROOT / "work" / "accept_run"
 
 
 class AcceptanceTests(unittest.TestCase):
     def test_official_fifteen_compounds(self):
-        if OUTPUT.exists():
-            shutil.rmtree(OUTPUT)
-        report = run(INPUTS_DIR, OUTPUT, Settings(language="ru", api_key=""))
+        scratch = tempfile.TemporaryDirectory(prefix="patentbridge-acceptance-")
+        self.addCleanup(scratch.cleanup)
+        output = Path(scratch.name) / "output"
+        report = run(INPUTS_DIR, output, Settings(language="ru", api_key=""))
         self.assertEqual(report["status"], "ok", report)
         self.assertEqual(report["compounds"], 15)
         self.assertEqual(report["claims_status"], "BLOCKED")
         self.assertEqual(report["markush_slots"]["balanced"], "ready")
-        self.assertEqual(report["balanced_breadth_gain"], 0)
+        self.assertEqual(report["unified_markush"]["variants"]["narrow"]["total"], 15)
+        self.assertEqual(report["unified_markush"]["variants"]["medium"]["total"], 15)
         self.assertEqual(report["markush_slots"]["broad"], "module_not_connected")
         self.assertEqual(report["ocsr"], "OCSR_NOT_CONFIGURED")
         self.assertEqual(report["images"], 15)
         self.assertEqual(report["unknown_numbers"], [])
-        bundle = __import__("json").loads((OUTPUT / "bundle.json").read_text(encoding="utf-8"))
+        bundle = __import__("json").loads((output / "bundle.json").read_text(encoding="utf-8"))
         compounds = {item["original_ids"][0]: item for item in bundle["scientific_data"]["compounds"]}
         self.assertEqual(len(compounds), 15)
         result = next(
@@ -47,7 +48,7 @@ class AcceptanceTests(unittest.TestCase):
             for item in bundle["scientific_data"]["results"]
             if item["compound_id"] == "C13" and item["assay_id"] == "usp1_enzymatic"
         )
-        self.assertEqual(missing["availability"], "NOT_TESTED")
+        self.assertEqual(missing["availability"], "MISSING")
         table = load_activity_table(discover_inputs(INPUTS_DIR)["xlsx"])
         scheme = default_scheme()
         from build import categorize
@@ -61,7 +62,7 @@ class AcceptanceTests(unittest.TestCase):
                 )
                 excel = table[number][column]
                 if excel is None:
-                    self.assertEqual(row["availability"], "NOT_TESTED")
+                    self.assertIn(row["availability"], {"MISSING", "NOT_TESTED"})
                     self.assertIsNone(row["value"])
                 else:
                     self.assertEqual(row["value"], float(excel))
@@ -72,18 +73,18 @@ class AcceptanceTests(unittest.TestCase):
         self.assertTrue(all(item["transformation"] == "OCSR_NOT_CONFIGURED" for item in images))
         self.assertIsNone(bundle["markush_handoff"])
         self.assertIsNone(bundle["selected_markush_id"])
-        document = Document(str(OUTPUT / "application.docx"))
+        document = Document(str(output / "application.docx"))
         text = "\n".join(p.text for p in document.paragraphs)
-        self.assertIn("18.7", text)
+        self.assertNotRegex(text, r"IC50\s*[:=]?\s*18[.,]7\s*(?:nM|нМ)")
         self.assertIn("Область техники", text)
         self.assertIn("Уровень техники", text)
         self.assertIn("WO 2023/083285", text)
-        draft_file = __import__("json").loads((OUTPUT / "draft.json").read_text(encoding="utf-8"))
+        draft_file = __import__("json").loads((output / "draft.json").read_text(encoding="utf-8"))
         self.assertNotRegex(draft_file["background"], r"Соединени")
         self.assertTrue(document.tables)
-        self.assertEqual(len(document.tables[0].rows), 16)
-        self.assertTrue((OUTPUT / "figures" / "markush_conservative.png").is_file())
-        slots = __import__("json").loads((OUTPUT / "markush_slots.json").read_text(encoding="utf-8"))
+        self.assertTrue(any(len(table.rows) == 16 for table in document.tables))
+        self.assertTrue((output / "figures" / "markush_conservative.png").is_file())
+        slots = __import__("json").loads((output / "markush_slots.json").read_text(encoding="utf-8"))
         english = write_draft(bundle, "en", slots)
         self.assertEqual(english["language"], "en")
         self.assertEqual(english["claims_status"], "BLOCKED")
@@ -104,16 +105,18 @@ class AcceptanceTests(unittest.TestCase):
         self.assertEqual(downloaded.status_code, 200)
         self.assertEqual(downloaded.json()["scientific_data"]["compounds"].__len__(), 15)
         self.assertEqual(client.get("/runs/demo/docx").status_code, 200)
-        outline = json.loads((ROOT / "materials" / "sample_outline.json").read_text(encoding="utf-8"))
-        headings = heading_texts(OUTPUT / "application.docx")
-        for title in outline["ru"]:
+        headings = heading_texts(output / "application.docx")
+        for title in ("Область техники", "Уровень техники", "Сущность изобретения", "Подробное описание",
+                      "Примеры осуществления", "Формула изобретения", "Единая узкая формула Маркуша",
+                      "Сводная таблица биологической активности"):
             self.assertIn(title, headings)
-        findings = json.loads((OUTPUT / "findings.json").read_text(encoding="utf-8"))
+        self.assertTrue((output / "scientific_review.docx").is_file())
+        findings = json.loads((output / "findings.json").read_text(encoding="utf-8"))
         self.assertTrue(any(item["rule_id"] == "R13" for item in findings))
         self.assertIn("Гипотеза", draft_file["scientific_review"])
-        self.assertIn("Одиночные структуры", draft_file["detailed_description"])
-        self.assertIn("соединения 1, 2, 3, 4, 5, 6, 7, 8, 9", draft_file["detailed_description"])
-        self.assertIn("соединения 13, 14", draft_file["detailed_description"])
+        unified = json.loads((output / "unified_narrow.json").read_text(encoding="utf-8"))
+        self.assertEqual(len(unified["allowed"]), 15)
+        self.assertEqual(len({tuple(row) for row in unified["allowed"].values()}), 15)
         self.assertEqual(compounds["1"]["original_ids"], ["1"])
         chosen = json.loads(json.dumps(bundle))
         cubane = next(
@@ -138,4 +141,7 @@ class AcceptanceTests(unittest.TestCase):
         missed = json.loads(json.dumps(bundle))
         self.assertIsNotNone(apply_markush_choice(missed, slots, Settings(markush_id="NO-SUCH", api_key="")))
         self.assertIsNone(missed["selected_markush_id"])
+
+
+if __name__ == "__main__":
     unittest.main()

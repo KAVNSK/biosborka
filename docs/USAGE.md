@@ -19,7 +19,7 @@ python -m patentbridge run --input inputs --output work/run1
 
 В папке исходников четыре файла рядом: SDF с `Compound_No`, Excel с IC50, записка со словом «биолог» и записка со словом «синтет».
 
-Смотреть `work/run1/application.docx`. Пока пункт формулы закрыт, в резюме так и написано. Открыть единственную узкую формулу:
+Откройте `work/run1/application.docx`. Статус русского пункта виден в отчёте. Если семейный кандидат один, его можно подтвердить командой:
 
 ```bash
 python -m patentbridge run --input inputs --output work/run2 --accept-formula
@@ -31,7 +31,7 @@ python -m patentbridge run --input inputs --output work/run2 --accept-formula
 python -m patentbridge run --input inputs --output work/run2 --formula M-F002
 ```
 
-Свои границы IC50: `--scheme моя_схема.json`. Английский текст: `--language en`. Полный отчёт в консоль: `--json`.
+Свои границы IC50: `--scheme моя_схема.json`. Английский пункт из единой узкой схемы: `--language en`. Полный отчёт: `--json`. Поиск и импорт публикаций описаны в [PCT_AND_SEARCH.md](PCT_AND_SEARCH.md).
 
 Папка результата должна быть новой и не лежать внутри исходников. Повтор в ту же папку останавливается до расчёта химии.
 

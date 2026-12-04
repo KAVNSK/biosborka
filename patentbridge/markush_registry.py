@@ -37,7 +37,7 @@ class ConservativeMarkush:
                 continue
             covered = _covered_ids(model, by_mol)
             accepted.append(_copy_model(model, self.slot, covered, validation))
-        report = {"slot": self.slot, "status": "ready", "models": accepted}
+        report = {"slot": self.slot, "status": "ready" if accepted else "no_validated_model", "models": accepted}
         if not accepted:
             report["message"] = "Узкая формула не получена: ни одна модель не прошла точную проверку."
         return report
@@ -58,7 +58,7 @@ class BalancedMarkush:
         refusals.extend(_uncovered_clusters(clusters or [], covered, refusals))
         return {
             "slot": self.slot,
-            "status": "ready",
+            "status": "ready" if built else "no_validated_model",
             "models": built,
             "refusals": refusals,
             "breadth_gain": sum(item["breadth_gain"] for item in built),

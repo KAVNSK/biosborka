@@ -12,12 +12,18 @@ V = MarkushValidator()
 def heavy(s):
     return Chem.MolFromSmiles(s).GetNumHeavyAtoms()
 
-def common_decomposition(records, engine, multi=False):
+def common_decomposition(records, engine, multi=False, cache=None):
     by_id = {}
     for r in records:
-        grouped = defaultdict(list)
-        for c in engine.decompose(r['canonical_smiles']):
-            grouped[c['core_key']].append(c)
+        cache_key = (multi, r['canonical_smiles'])
+        if cache is not None and cache_key in cache:
+            grouped = cache[cache_key]
+        else:
+            grouped = defaultdict(list)
+            for c in engine.decompose(r['canonical_smiles']):
+                grouped[c['core_key']].append(c)
+            if cache is not None:
+                cache[cache_key] = grouped
         by_id[r['molecule_id']] = grouped
     keys = set.intersection(*(set(g) for g in by_id.values()))
     for key in sorted(keys, key=lambda k: (-sum(map(heavy,k)),k)):
@@ -39,11 +45,11 @@ def common_decomposition(records, engine, multi=False):
 def registry(values, prefix):
     return {s:f'{prefix}{i}' for i,s in enumerate(sorted(set(values)),1)}
 
-def candidates(cluster_id, records):
+def candidates(cluster_id, records, cache=None):
     if len(records)<2: return []
     out=[]
     for multi,engine in [(False,LinkerEngine()),(True,MultiRegionEngine())]:
-        d=common_decomposition(records,engine,multi)
+        d=common_decomposition(records,engine,multi,cache)
         if not d: continue
         first=next(iter(d.values()))
         model=dict(cluster_id=cluster_id,markush_type='CONSERVATIVE',strategy='MULTI_REGION' if multi else 'VARIABLE_LINKER',fragment_a=first['fragment_a'],fragment_b=first['fragment_b'],source_molecules=list(d))

@@ -13,6 +13,7 @@ ROLE4_DIR = ROOT / "vendor" / "role4"
 CSPE_DIR = ROOT / "vendor" / "CSPE"
 PROMPTS_DIR = ROOT / "vendor" / "prompts" / "PatentBridge_Prompts_v0.2"
 SCHEME_PATH = Path(__file__).resolve().parent / "data" / "activity_scheme.json"
+EXPERT_SCHEME_PATH = SCHEME_PATH.with_name("expert_activity_scheme.json")
 
 
 def load_env(path: Path | None = None) -> None:
@@ -47,6 +48,11 @@ class Settings:
     technical_problem: str = ""
     technical_result: str = ""
     temperature: float = 0.0
+    similarity_threshold: float = 0.6
+    adaptive_markush: bool = False
+    claims_attestations_path: Path | None = None
+    trusted_reviewers_path: Path | None = None
+    prior_art_results_path: Path | None = None
 
     def resolved_key(self) -> str | None:
         if self.api_key == "":

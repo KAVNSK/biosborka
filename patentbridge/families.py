@@ -11,7 +11,7 @@ FAMILY_THRESHOLD = 0.55
 CORE_FRACTION_LIMIT = 0.5
 
 
-def refine_families(molecules: list[dict], cspe_dir: Path | None = None) -> dict:
+def refine_families(molecules: list[dict], cspe_dir: Path | None = None, threshold: float = FAMILY_THRESHOLD) -> dict:
     """Cluster at 0.55, then pull out compounds and inner families that shrink the ends."""
 
     _FORMULAS.clear()
@@ -27,7 +27,7 @@ def refine_families(molecules: list[dict], cspe_dir: Path | None = None) -> dict
         return {"models": [], "clusters": [], "mcs": []}
     fingerprints = FingerprintEngine().generate_batch([item["canonical_smiles"] for item in indexed])
     matrix = SimilarityEngine().similarity_matrix(fingerprints)
-    groups = ClusteringEngine().cluster(matrix, FAMILY_THRESHOLD)
+    groups = ClusteringEngine().cluster(matrix, threshold)
     pieces = []
     for indexes in groups:
         members = [indexed[index] for index in indexes]

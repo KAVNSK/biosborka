@@ -33,20 +33,32 @@
     table { width: 100%; border-collapse: collapse; }
     th, td { text-align: left; vertical-align: top; padding: 0.35rem 0.5rem; border-bottom: 1px solid #d7d1c6; }
     #structure-detail { margin-top: 0.6rem; }
+    pre { white-space: pre-wrap; font: inherit; margin: 0.4rem 0 0.8rem; }
     .slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.6rem; }
     .slots div { background: #fff; border: 1px solid #d7d1c6; border-radius: 8px; padding: 0.6rem; }
     .error { color: #8a1f1f; }
     a { color: #243628; }
     #help { margin-top: 2.5rem; }
     #help li { margin: 0.35rem 0; }
+    .workspace-nav button[aria-pressed="true"] { background: #174c78; color: white; }
+    .workspace-nav button:disabled { opacity: .48; cursor: default; }
+
+    body {background:#eef3f8;color:#172b40} main{max-width:78rem} h1{font-size:2rem;color:#173c61} fieldset,.card{border-color:#d4e0eb;border-radius:12px} button{background:#174c78} a{color:#174c78} .workspace-nav{display:flex;gap:12px;flex-wrap:wrap;padding:14px 0} .workspace-nav a{padding:8px 12px;background:white;border-radius:8px;text-decoration:none} .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px} .metrics div{background:white;padding:16px;border:1px solid #d4e0eb;border-radius:10px} .metrics strong{display:block;font-size:1.4rem} .download-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px} .download-grid a{background:white;border:1px solid #d4e0eb;padding:14px;border-radius:8px;overflow-wrap:anywhere} @media(max-width:650px){.row,.slots{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
 <main>
-  <h1>PatentBridge</h1>
-  <p>Черновик заявки из четырёх файлов. Химию считает RDKit.</p>
+  <h1>PatentBridge <small>2.2.4</small></h1>
+  <nav class="workspace-nav" aria-label="Экраны проекта">
+    <button type="button" class="secondary" data-screen-target="materials">Материалы</button>
+    <button type="button" class="secondary" data-screen-target="structures" disabled>Структуры</button>
+    <button type="button" class="secondary" data-screen-target="formulas" disabled>Маркуш</button>
+    <button type="button" class="secondary" data-screen-target="review" disabled>Проверка</button>
+    <button type="button" class="secondary" data-screen-target="documents" disabled>Документы</button>
+  </nav>
+  <p>Подготовка патентной заявки из экспериментальных данных. Экспертное одобрение обязательно перед подачей.</p>
 
-  <form id="job">
+  <form id="job" data-screen="materials">
     <fieldset>
       <legend>Файлы</legend>
       <label class="file" for="sdf">Структуры, SDF<br><input id="sdf" name="sdf" type="file" accept=".sdf" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
@@ -55,6 +67,10 @@
       <label class="file" for="synth">Записка синтетика<br><input id="synth" name="synth" type="file" accept=".docx" required><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
     </fieldset>
 
+    <fieldset><legend>Дополнительные материалы (необязательно)</legend>
+      <label>Результаты патентного поиска <input type="file" name="prior_art_results" accept=".json"></label>
+      <p>Загрузите JSON из команды prior-art-import или prior-art-search. С ключом DeepSeek публичные выдержки получают рекомендации в разделе «Проверка».</p>
+      <div class="row"><label>hERG: результаты<input type="file" name="herg_xlsx" accept=".xlsx"></label><label>hERG: методика<input type="file" name="herg_docx" accept=".docx"></label><label>PK: результаты<input type="file" name="pk_xlsx" accept=".xlsx"></label><label>PK: методика<input type="file" name="pk_docx" accept=".docx"></label><label>LC-MS: методика<input type="file" name="lcms_docx" accept=".docx"></label><label>Задание руководителя<input type="file" name="project_brief" accept=".docx"></label></div></fieldset>
     <fieldset>
       <legend>Как считать</legend>
       <label for="language">Язык черновика</label>
@@ -76,23 +92,23 @@
           <input id="limit_c" name="limit_c" type="number" value="10000" min="0" step="any" required>
         </div>
       </div>
-      <p>Всё выше третьего числа — категория D. Граница входит в нижнюю категорию.</p>
-      <label class="check"><input id="compress" name="compress" type="checkbox" checked> Сжать методики</label>
+      <p>Всё выше третьего числа — вне заданных категорий. Граница входит в нижнюю категорию.</p>
+      <label class="check"><input name="adaptive" type="checkbox" checked> Адаптивное построение формул Маркуша</label>
       <label for="api_key">Ключ DeepSeek</label>
       <input id="api_key" name="api_key" type="password" autocomplete="off">
       <p id="key-note"></p>
       <label for="problem">Задача изобретения</label>
       <textarea id="problem" name="technical_problem" rows="2"></textarea>
-      <label for="result">Технический результат</label>
-      <textarea id="result" name="technical_result" rows="2"></textarea>
-      <p>Этого нет ни в записках, ни в таблице. Пустые поля так и оставят в заявке: задача и результат не заданы.</p>
+      <label for="technical-result">Технический результат</label>
+      <textarea id="technical-result" name="technical_result" rows="2"></textarea>
+      <p>Этого нет ни в записках, ни в таблице. При отсутствии пользовательского текста используются предусмотренные проектом формулировки; их необходимо проверить.</p>
     </fieldset>
 
     <details>
       <summary>Распознавание картинок и широкая формула</summary>
       <fieldset>
         <legend>Распознавание</legend>
-        <p>Пустой блок прогон не меняет. На файлах со SDF граф берётся из SDF. Интерпретатор — это путь к python.exe на этом компьютере: браузер сам путь не передаёт.</p>
+        <p>Пустой блок использует настройки распознавания сервера, если они заданы. Для своей конфигурации укажите пути к python.exe на компьютере, где работает сервис.</p>
         <label for="molscribe_python">Интерпретатор MolScribe</label>
         <input id="molscribe_python" name="molscribe_python" type="text" placeholder="C:\molscribe_env\python.exe">
         <label class="file" for="checkpoint">Файл весов MolScribe<br><input id="checkpoint" name="checkpoint" type="file" accept=".pth"><span class="pick">Выбрать файл</span><span class="chosen">файл не выбран</span></label>
@@ -103,7 +119,7 @@
       </fieldset>
       <fieldset>
         <legend>Широкая формула</legend>
-        <p>Пустые строки выключают широкий вариант. Новая структура в пункт формулы не входит.</p>
+        <p>Здесь можно задать дополнительные замены для семейных формул. Для общей формулы сервис отдельно проверяет поддерживаемые классы замен.</p>
         <div id="classes"></div>
         <button class="secondary" type="button" id="add-class">Ещё строка</button>
       </fieldset>
@@ -119,16 +135,16 @@
     <h2>Инструкция</h2>
     <ol>
       <li>Четыре файла кладутся каждый в своё окно: структуры, таблица, записка биолога, записка синтетика. Имя файла роли не играет.</li>
-      <li>Язык и пороги можно не трогать. Русский черновик и границы 50, 1000 и 10000 нМ уже стоят. Категория D — всё, что выше третьего числа. Граница входит в нижнюю категорию.</li>
-      <li>Сжатие методик ходит в DeepSeek. Число, которого не было в файлах, в текст не попадает. Если правка модели это нарушает, в заявке остаётся текст из файлов. Без ключа модель не вызывается.</li>
-      <li>«Собрать» занимает больше минуты и само создаёт папку результата.</li>
+      <li>Язык и пороги можно не трогать. Русский черновик и границы 50, 1000 и 10000 нМ уже стоят. Выше третьего числа — вне заданных категорий. Граница входит в нижнюю категорию.</li>
+      <li>При наличии ключа DeepSeek готовит отдельные замечания к черновику с привязкой к источникам. Он не меняет текст DOCX автоматически. Химические графы проверяет RDKit; черновик строится по исходным данным.</li>
+      <li>Нажмите «Собрать». После расчёта откроются экраны «Структуры», «Маркуш», «Проверка» и «Документы». Распознавание нескольких рисунков на CPU может занять несколько минут.</li>
       <li>Формулу выбирают на карточке после расчёта. До этого пункт формулы закрыт. Химия второй раз не считается.</li>
       <li>DOCX скачивается с этой же страницы.</li>
     </ol>
     <h2>Пояснения</h2>
     <ul>
-      <li>На файлах организаторов три узкие формулы: соединения 1–9, пара 13 и 14, кубан 10, 11 и 15. Соединение 12 остаётся отдельным примером: в бензольном кольце стоит азот, и из-за него общие края девятки сжимаются.</li>
-      <li>В DOCX попадают рисунок выбранной формулы и картинки только тех соединений, которые в неё входят.</li>
+      <li>Сервис ищет одну общую схему для набора и отдельно показывает семейные кандидаты.</li>
+      <li>В DOCX приводятся структурные формулы и примеры исходных соединений; выбор модели не подтверждает патентоспособность.</li>
       <li>Пустые распознавание и широкая формула прогон не портят. Граф из SDF картинка не заменяет. Если графа нет, а есть только картинка, страница просит проверить SMILES. Пока он не принят, соединение в формулу не входит. Замена из широкого класса в пункт формулы не входит.</li>
     </ul>
   </section>
@@ -138,6 +154,19 @@ const form = document.querySelector("#job");
 const status = document.querySelector("#status");
 const result = document.querySelector("#result");
 const classes = document.querySelector("#classes");
+const screenButtons = [...document.querySelectorAll("[data-screen-target]")];
+let activeScreen = "materials";
+
+function showScreen(name) {
+  const selected = screenButtons.find((button) => button.dataset.screenTarget === name);
+  if (!selected || selected.disabled) return;
+  activeScreen = name;
+  document.querySelectorAll("[data-screen]").forEach((panel) => { panel.hidden = panel.dataset.screen !== name; });
+  screenButtons.forEach((button) => button.setAttribute("aria-pressed", String(button === selected)));
+}
+
+screenButtons.forEach((button) => button.addEventListener("click", () => showScreen(button.dataset.screenTarget)));
+showScreen("materials");
 
 function addClassRow() {
   const row = document.createElement("div");
@@ -161,11 +190,23 @@ document.querySelectorAll(".file input").forEach((input) => {
 fetch("/ui/key").then((response) => response.json()).then((body) => {
   document.querySelector("#key-note").textContent = body.saved
     ? "Ключ уже сохранён. Пустое поле его не стирает."
-    : "Ключа пока нет. Без него методики не сжимаются.";
+    : "Если хотите использовать DeepSeek, введите ключ. Без ключа модель не вызывается.";
 });
 
 function escapeText(value) {
   return String(value).replace(/[&<>"]/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]));
+}
+
+function publicSource(url, label) {
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol === "https:" && !parsed.username && !parsed.password) {
+      return `<a href="${escapeText(parsed.href)}" target="_blank" rel="noopener noreferrer">${escapeText(label)}</a>`;
+    }
+  } catch (error) {
+    // Bibliographic imports can omit the source URL.
+  }
+  return escapeText(label);
 }
 
 function show(view) {
@@ -181,36 +222,59 @@ function show(view) {
       : "<p>Модель структуру не прочитала.</p>";
     const alt = item.model_smiles_alt ? `<p>Вторая модель прочитала: <code>${escapeText(item.model_smiles_alt)}</code></p>` : "";
     const value = item.prefill ? ` value="${escapeText(item.prefill)}"` : "";
-    return `<article class="card" data-number="${escapeText(item.number)}"><h2>Соединение ${escapeText(item.number)}: только картинка</h2>${picture}${model}${alt}<label>SMILES после проверки<input class="fix" type="text"${value}></label><p><button type="button" class="accept-image">Принять структуру</button></p></article>`;
+    const action = item.existing_smiles
+      ? `<p>Сверьте рисунок со структурой из SDF. В расчёте сохранён граф <code>${escapeText(item.existing_smiles)}</code>.</p>`
+      : `<label>SMILES после проверки<input class="fix" type="text"${value}></label><p><button type="button" class="accept-image">Принять структуру</button></p>`;
+    return `<article class="card" data-number="${escapeText(item.number)}"><h3>Соединение ${escapeText(item.number)}</h3>${picture}${model}${alt}${action}</article>`;
   }).join("");
   const cards = (view.formulas || []).map((card) => {
     const image = card.figure ? `<img src="${escapeText(card.figure)}" alt="Формула ${escapeText(card.id)}">` : "";
-    return `<article class="card">${image}<p>${escapeText(card.text)}</p><button type="button" class="take" data-id="${escapeText(card.id)}">Взять эту</button></article>`;
+    const action = view.claims_profile === "PCT_EN" ? "" : `<button type="button" class="take" data-id="${escapeText(card.id)}">Взять эту</button>`;
+    return `<article class="card">${image}<p>${escapeText(card.text)}</p>${action}</article>`;
   }).join("");
   const reviewBlock = reviews
-    ? `<section><h2>Проверьте картинки без графа</h2><p>Пока SMILES не принят, соединение в формулу не входит. Принятие заново собирает формулы, и уже выбранный пункт закрывается.</p>${reviews}</section>`
+    ? `<section><h2>Проверьте рисунки структур</h2><p>Если для рисунка нет графа из SDF, подтвердите или исправьте SMILES. После подтверждения формулы пересчитываются.</p>${reviews}</section>`
     : "";
   const narrowImage = view.narrow_figure ? `<img src="${escapeText(view.narrow_figure)}" alt="Узкая формула">` : "";
   const broadImage = view.broad_figure ? `<img src="${escapeText(view.broad_figure)}" alt="Широкая формула">` : "";
+  const approvalPanel = view.selected_markush_id
+    ? (view.selected_markush_approval === "APPROVED"
+      ? `<p class="success">Выбранная формула ${escapeText(view.selected_markush_id)} одобрена отдельным действием.</p>`
+      : `<p>Выбран кандидат ${escapeText(view.selected_markush_id)}. Выбор сам по себе не означает одобрение.</p><button type="button" class="approve-formula" data-id="${escapeText(view.selected_markush_id)}">Одобрить выбранную формулу</button>`)
+    : "";
   const evidenceRows = (view.evidence || []).map((row) => `<tr><td>${escapeText(row.source)}</td><td>${escapeText(row.where)}</td><td>${escapeText(row.text)}</td></tr>`).join("");
+  const structureRows = (view.structures || []).map((row) => `<tr><td>${escapeText(row.number)}</td><td>${escapeText(row.formula || "")}</td><td>${escapeText(row.mass || "")}</td><td>${escapeText(row.enzyme || "")}</td><td>${escapeText(row.enzyme_category || "")}</td><td>${escapeText(row.cell || "")}</td><td>${escapeText(row.cell_category || "")}</td></tr>`).join("");
   const matrixRows = (view.matrix || []).map((row) => `<tr><td>${escapeText(row.number)}</td><td>${escapeText(row.structure)}</td><td>${escapeText(row.synthesis)}</td><td>${escapeText(row.enzyme)}</td><td>${escapeText(row.cell)}</td><td>${escapeText(row.open)}</td></tr>`).join("");
+  const draftBlocks = (view.draft_sections || []).map((section) => `<details><summary>${escapeText(section.title)}</summary><pre>${escapeText(section.text || "")}</pre></details>`).join("");
   const detectorRows = (view.detector || []).map((row) => `<tr><td>${escapeText(row.rule)}</td><td>${escapeText(row.severity)}</td><td>${escapeText(row.object)}</td><td>${escapeText(row.detail)}</td><td>${escapeText(row.recommendation)}</td></tr>`).join("");
+  const recommendations = (view.prior_art_model?.recommendations || []).map((row) =>
+    `<li><strong>${publicSource(row.url, row.publication_id)}</strong> (${escapeText(row.locator)}). ${escapeText(row.next_step)}</li>`).join("");
+  const hits = (view.prior_art_hits || []).map((hit) =>
+    `<li>${publicSource(hit.source_urls?.[0], hit.publication_id)} — ${escapeText(hit.title || "")} (${escapeText(hit.publication_date || "дата не указана")})</li>`).join("");
   result.innerHTML = `
-    <section>
-      <h2>Материалы</h2>
-      <p>Статус: ${escapeText(view.status)}. Соединений: ${escapeText(view.compounds)}. Пункт формулы ${escapeText(view.claims)}.</p>
+    <section data-screen="structures">
+      <h2>Результаты обработки</h2><div class="metrics"><div>Структуры<strong>${escapeText(view.compounds)}</strong></div><div>Проверка<strong>${escapeText(view.status)}</strong></div><div>Формулы<strong>${escapeText((view.formulas || []).length)}</strong></div><div>Экспорт для подачи<strong>${view.claims_export_ready ? "Разрешён проверкой" : "Не одобрен"}</strong></div></div>
+      <p>Статус: ${escapeText(view.status)}. Соединений: ${escapeText(view.compounds)}. Химия: ${escapeText(view.cspe_status || "—")}. Распознавание: ${escapeText(view.ocsr || "—")}. Модель: ${escapeText(view.provider || "none")}; проверка черновика: ${escapeText(view.model_review_status || "—")}, замечаний: ${escapeText(view.model_review_items || 0)}${view.provider_errors_count ? ` (${escapeText(view.provider_errors_count)} ошибок вызова)` : ""}. Пункт формулы ${escapeText(view.claims)}.</p>
       <p>${escapeText(view.procedures)}</p>
       ${errors}
-    </section>
-    <section>
       <h2>Структуры</h2>
       ${reviewBlock}
       ${pictures ? `<div class="structures">${pictures}</div>` : ""}
       <div id="structure-detail"></div>
+      ${structureRows ? `<div class="scroll"><table><thead><tr><th>Номер</th><th>Формула</th><th>Масса</th><th>IC50 фермент</th><th>Класс</th><th>IC50 клетка</th><th>Класс</th></tr></thead><tbody>${structureRows}</tbody></table></div>` : ""}
       <p>Картинки соединений нарисованы из принятого графа. Картинка из Excel сама граф не заменяет.</p>
     </section>
-    <section>
-      <h2>Формулы</h2>
+    <section data-screen="formulas">
+      <h2>Единая формула Маркуша и семейства</h2>
+      <div class="download-grid">
+        ${Object.entries(view.unified_artifacts || {}).map(([mode, url]) => {
+          const label = {narrow:"Узкая", medium:"Средняя", broad:"Широкая"}[mode];
+          const stats = (view.unified_markush?.variants || {})[mode] || {};
+          return `<a href="${escapeText(url)}">${label}: ${escapeText(stats.total || 0)} структур, ${escapeText(stats.hypotheses || 0)} гипотез · PNG</a>`;
+        }).join("")}
+      </div>
+      ${view.unified_markush?.status === "NO_SHARED_TEMPLATE_FOUND" ? "<p>Общая схема для всего набора не найдена. Доступны исходные структуры и семейные кандидаты.</p>" : ""}
+      <h3>Семейные кандидаты для пунктов формулы</h3>
       <div class="slots">
         <div><strong>Узкая</strong>${narrowImage}<p>Формул: ${escapeText((view.formulas || []).length)}. Пункт ${escapeText(view.claims)}.</p><p>${escapeText(view.examples || "")}</p></div>
         <div><strong>Средняя</strong><p>${escapeText(view.medium || "")}</p></div>
@@ -218,21 +282,31 @@ function show(view) {
       </div>
       ${refusals}
       ${cards}
+      ${approvalPanel}
     </section>
-    <section>
+    <section id="review-screen" data-screen="review">
       <h2>Матрица свидетельств</h2>
       <div class="scroll"><table><thead><tr><th>Соединение</th><th>Структура</th><th>Синтез</th><th>IC50 фермент</th><th>IC50 клетка</th><th>Не разобрано</th></tr></thead><tbody>${matrixRows}</tbody></table></div>
       <h2>Детектор пробелов</h2>
       ${detectorRows ? `<div class="scroll"><table><thead><tr><th>Правило</th><th>Вес</th><th>Объект</th><th>Пробел</th><th>Что сделать</th></tr></thead><tbody>${detectorRows}</tbody></table></div>` : "<p>Правила пробелов замечаний не дали.</p>"}
       <details><summary>Все записи свидетельств</summary><div class="scroll"><table><thead><tr><th>Источник</th><th>Где</th><th>Запись</th></tr></thead><tbody>${evidenceRows}</tbody></table></div></details>
+      <h2>Предшествующий уровень техники</h2>
+      ${view.prior_art_status === "IMPORT_ERROR" ? '<p class="error">Отчёт поиска не распознан. Загрузите JSON из prior-art-import или prior-art-search.</p>' : hits ? `<ul>${hits}</ul>` : "<p>Внешние находки не загружены.</p>"}
+      ${recommendations ? `<h3>Что проверить в найденных документах</h3><ul>${recommendations}</ul>` : ""}
     </section>
-    <section>
-      <h2>Заявка</h2>
-      <p>Пункт формулы ${escapeText(view.claims)}. Выбор карточки химию заново не считает.</p>
-      <p><a href="${escapeText(view.docx)}">Скачать DOCX</a></p>
+    <section id="export-screen" data-screen="documents">
+      <h2>Документы</h2>
+      <p>Пункт формулы ${escapeText(view.claims)}. ${view.claims_profile === "PCT_EN" ? "Английский пункт построен из единой узкой схемы." : "Выбор карточки химию заново не считает."} Черновику нужна научная и патентная проверка человеком.</p>
+      ${draftBlocks}
+      <div class="download-grid"><a href="${escapeText(view.docx)}">Скачать проект патентной заявки · DOCX</a>${Object.entries(view.artifacts || {}).map(([name,url]) => `<a href="${escapeText(url)}">${escapeText(name === "scientific_review.docx" ? "Внутренний научный отчёт · DOCX" : name)}</a>`).join("")}</div>
     </section>`;
+  screenButtons.forEach((button) => { button.disabled = false; });
+  showScreen(activeScreen);
   result.querySelectorAll(".take").forEach((button) => {
     button.addEventListener("click", () => choose(button.dataset.id));
+  });
+  result.querySelectorAll(".approve-formula").forEach((button) => {
+    button.addEventListener("click", () => approveFormula(button.dataset.id));
   });
   result.querySelectorAll(".accept-image").forEach((button) => {
     button.addEventListener("click", () => {
@@ -252,8 +326,9 @@ function showStructure(item) {
   const lines = [
     "Соединение " + item.number,
     "SMILES: " + item.smiles,
-    "Ферментный IC50: " + item.enzyme,
-    "Клеточный IC50: " + item.cell
+    "Формула: " + (item.formula || "—") + ", масса " + (item.mass || "—"),
+    "Ферментный IC50: " + item.enzyme + ", класс " + (item.enzyme_category || "нет"),
+    "Клеточный IC50: " + item.cell + ", класс " + (item.cell_category || "нет")
   ];
   lines.forEach((line) => {
     const paragraph = document.createElement("p");
@@ -266,15 +341,18 @@ form.addEventListener("submit", async (event) => {
   event.preventDefault();
   const button = document.querySelector("#submit");
   button.disabled = true;
-  status.textContent = "Химия считается. С моделью это больше минуты.";
+  status.textContent = "Выполняется обработка. Не закрывайте вкладку.";
   result.innerHTML = "";
+  screenButtons.slice(1).forEach((item) => { item.disabled = true; });
   try {
     const response = await fetch("/ui/runs", { method: "POST", body: new FormData(form) });
     const body = await response.json();
     if (!response.ok) throw new Error(body.detail || "Прогон не собран.");
     form.dataset.runId = body.run_id;
-    status.textContent = "";
+    status.textContent = "Обработка завершена. Статус проверки: " + body.view.status;
     show(body.view);
+    showScreen("structures");
+    document.querySelector(".workspace-nav")?.scrollIntoView({behavior:"smooth"});
   } catch (error) {
     status.textContent = error.message;
   } finally {
@@ -299,11 +377,11 @@ async function acceptImage(number, smiles) {
 }
 
 async function choose(markushId) {
-  status.textContent = "Открываю пункт формулы.";
+  status.textContent = "Выбираю кандидата; одобрение не выполняется.";
   const response = await fetch(`/ui/runs/${form.dataset.runId}/formula`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ markush_id: markushId })
+    body: JSON.stringify({ markush_id: markushId, approve: false })
   });
   const body = await response.json();
   if (!response.ok) {
@@ -313,6 +391,24 @@ async function choose(markushId) {
   status.textContent = "";
   show(body.view);
 }
+async function approveFormula(markushId) {
+  const confirmed = window.confirm(`Одобрить формулу ${markushId}? Это отдельное решение и оно не заменяет патентно-правовую экспертизу.`);
+  if (!confirmed) return;
+  status.textContent = "Одобряю выбранную формулу и повторно проверяю пункт.";
+  const response = await fetch(`/ui/runs/${form.dataset.runId}/formula`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ markush_id: markushId, approve: true })
+  });
+  const body = await response.json();
+  if (!response.ok) {
+    status.textContent = body.detail || "Формула не одобрена.";
+    return;
+  }
+  status.textContent = "";
+  show(body.view);
+}
+
 </script>
 </body>
 </html>

@@ -17,7 +17,7 @@ class NotesTests(unittest.TestCase):
         self.assertTrue(_new_numbers(answer, source))
         text, origin = _procedure_from_rules(source, Echo())
         self.assertEqual(text, source)
-        self.assertEqual(origin, "rules")
+        self.assertEqual(origin, "source")
 
     def test_rules_keep_nonempty_text(self):
         self.assertEqual(maybe_fill_procedure("Методика есть.", Echo()), "Методика есть.")

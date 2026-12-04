@@ -1,0 +1,111 @@
+{
+  "version": "0.2.0",
+  "priority": [
+    "BLOCK",
+    "REVIEW",
+    "WARN",
+    "ALLOW"
+  ],
+  "rules": [
+    {
+      "id": "CV-01",
+      "description": "IDs, номера 1..N, предыдущие родители; альтернативная множественная зависимость"
+    },
+    {
+      "id": "CV-02",
+      "description": "Выбранный APPROVED Markush; соответствие формулы подтверждает химический модуль"
+    },
+    {
+      "id": "CV-03",
+      "description": "Сохранение всех ограничений; проверка внешним модулем"
+    },
+    {
+      "id": "CV-04",
+      "description": "Строгое подмножество для конечных независимых переменных; иначе внешняя проверка"
+    },
+    {
+      "id": "CV-05",
+      "description": "Принадлежность конкретных соединений по covered_compound_ids; для суженного Claim нужна отдельная проверка"
+    },
+    {
+      "id": "CV-06",
+      "description": "Поддержка каждого существенного признака исходными документами и описанием"
+    },
+    {
+      "id": "CV-07",
+      "description": "Биологический факт требует связанной проверенной assertion пункта 3"
+    },
+    {
+      "id": "CV-08",
+      "description": "Прогноз или гипотеза не равны измерению"
+    },
+    {
+      "id": "CV-09",
+      "description": "Расширение с неустановленной поддержкой требует REVIEW"
+    },
+    {
+      "id": "CV-10",
+      "description": "Согласованность разделов и текста с объектом; внешняя проверка"
+    },
+    {
+      "id": "RU-01",
+      "description": "Альтернативная множественная зависимость; проверка каждой ветви"
+    },
+    {
+      "id": "RU-02",
+      "description": "Вложенная множественная зависимость: REVIEW с учетом исключения п.67 и 62(3)"
+    },
+    {
+      "id": "RU-03",
+      "description": "Ссылки между объектами не равны зависимости; правовая форма проверяется отдельно"
+    },
+    {
+      "id": "RU-04",
+      "description": "Несколько независимых пунктов: единство изобретения и допустимое сочетание"
+    },
+    {
+      "id": "RU-05",
+      "description": "Медицинское применение только при явном раскрытии в проектных документах; иначе Review Report"
+    },
+    {
+      "id": "RU-06",
+      "description": "Способ получения: связь с раскрытой процедурой, существенные операции и условия; проверка текста отдельно"
+    }
+  ],
+  "candidate_sources": [
+    "researcher preference",
+    "disclosed subformula",
+    "observed combinations",
+    "comparable biology (ranking only)"
+  ],
+  "markers": {
+    "EN": [
+      "preferred",
+      "more preferably",
+      "in particular",
+      "lead compound"
+    ],
+    "RU": [
+      "предпочтительный",
+      "более предпочтительно",
+      "в частности",
+      "соединение-лидер"
+    ],
+    "ZH": [
+      "优选",
+      "更优选",
+      "特别是",
+      "先导化合物"
+    ]
+  },
+  "operations": [
+    "RESTRICT_VARIABLE",
+    "FIX_VARIABLE",
+    "RESTRICT_COMBINATION",
+    "SELECT_DISCLOSED_SUBFORMULA",
+    "SELECT_COMPOUNDS"
+  ],
+  "note": "Rules are descriptive; validator implements a subset, not a general legal engine.",
+  "jurisdiction": "RU",
+  "language": "ru"
+}

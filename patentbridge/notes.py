@@ -32,7 +32,7 @@ def read_docx(path: Path) -> str:
 def split_synthesis(text: str) -> dict[int, str]:
     """Split a notebook on 'Соединение N' or 'Образец N'. Lower case in the body does not start a section."""
 
-    parts = re.split(r"(?:Соединени[ея]|Образец)\s*№?\s*(\d+)", text)
+    parts = re.split(r"(?m)^(?:Соединени[ея]|Образец)\s*№?\s*(\d+)\b[ \t]*[.:]?[ \t]*", text)
     found = {}
     for index in range(1, len(parts) - 1, 2):
         found[int(parts[index])] = parts[index + 1].strip()
@@ -43,7 +43,7 @@ def lcms_mass(block: str) -> float | None:
     """Last protonated mass in the block. Notebooks write it as [M+H]+ or as m/z (M+H)."""
 
     patterns = (
-        re.compile(r"\[M\+H\][⁺+]?\D{0,4}\s*([0-9]+[,.][0-9]+)"),
+        re.compile(r"(?:\[M\+H\]|\(M\+H\))\s*[⁺+]?\s*[:=]?\s*([0-9]+[,.][0-9]+)", re.I),
         re.compile(r"m/z\s*([0-9]+[,.][0-9]+)\s*(?:\(|\[)?\s*M\+H", re.IGNORECASE),
     )
     found = []

@@ -14,48 +14,41 @@ def write_draft(bundle: dict, language: str, markush_slots: list[dict], provider
     draft["technical_problem"] = (problem or "").strip()
     draft["technical_result"] = (result or "").strip()
     draft["technical_field"] = technical_field(bundle, language)
-    draft["background"] = background(cards or [], provider, language)
-    if language == "en":
-        source = _review(bundle, "ru")
-        translated = _translate_review(source, provider) if provider is not None else None
-        draft["scientific_review"] = translated or (
-            "Laboratory remarks are stored in findings.json.\n" + _hypothesis_line(bundle, "en")
-        )
-    used_model = False
-    if provider is not None:
-        polished = _polish(draft, provider, language)
-        if polished and _same_numbers(draft, polished):
-            draft = polished
-            used_model = True
+    # Publication text is deterministic. The former LLM polishing step could
+    # disclose protected IC50 values, drop experimental details, or invent
+    # reaction names; source-grounded prose is preferred over non-repeatable
+    # stylistic edits in a patent draft.
+    draft["background"] = background(cards or [], None, language)
+    draft["scientific_review"] = _review(bundle, language)
+    draft["abstract"] = _abstract(bundle, language)
+    draft["application_title"] = _application_title(language)
+    draft["technical_problem"] = _technical_problem(bundle, language, problem)
+    draft["technical_result"] = _technical_result(bundle, language, result)
+    draft["drawings_description"] = _drawings_description(bundle, markush_slots, language)
     draft["claims_status"] = "BLOCKED" if bundle.get("selected_markush_id") is None else "DRAFT"
-    draft["polished"] = used_model
-    note = _breadth_lines(markush_slots, language)
-    if note:
-        draft["detailed_description"] = draft["detailed_description"].rstrip() + "\n" + "\n".join(note)
+    draft["polished"] = False
     return draft
 
 
 def rewrite_formula_text(draft: dict, bundle: dict, slots: list[dict]) -> dict:
-    """Replace the formula paragraph and the claim. Procedures already in the draft stay."""
+    """Update the formula subsection without erasing the methods or examples."""
 
     language = draft.get("language") or "ru"
     if language == "en":
-        description = _slot_lines(slots, "en")
-        description.extend(_aim_lines(language, draft.get("technical_problem", ""), draft.get("technical_result", ""), bundle))
-        empty = "No valid narrow Markush was produced for this run."
+        empty = "No validated narrow Markush formula was generated for this run."
     else:
-        description = _slot_lines(slots, "ru")
-        description.append("Задача изобретения и технический результат не заданы: отдельного источника для них нет.")
         empty = "Валидная узкая формула Маркуша для этого прогона не получена."
     narrow = next(item for item in slots if item["slot"] == "conservative")
+    formula_lines = ["\nКандидаты формулы Маркуша (не утверждены):" if language != "en" else "\nMarkush formula candidates (not approved):"]
     if narrow["models"]:
         for model in narrow["models"]:
-            description.append(_model_sentence(model, language, bundle))
+            formula_lines.append(_model_sentence(model, language, bundle))
     else:
-        description.append(empty)
-    description.extend(_breadth_lines(slots, language))
+        formula_lines.append(empty)
+    formula_lines.extend(_breadth_lines(slots, language))
     updated = dict(draft)
-    updated["detailed_description"] = "\n".join(description)
+    # Existing detailed description already contains the same model definitions and full methods.
+    # Do not truncate it when a model is selected.
     updated["claims"] = _claims_text(bundle, language)
     updated["claims_status"] = "BLOCKED" if bundle.get("selected_markush_id") is None else "DRAFT"
     return updated
@@ -88,91 +81,281 @@ def numbers_outside_bundle(text: str, bundle: dict, extra_texts: list[str] | Non
     return unknown
 
 
+
+def validate_draft_numbers(draft, bundle, claim_package=None, extra_texts=None):
+    """Audit scientific numbers separately from verified claim numbering.
+
+    Only the leading number and exact parent/reference list derived from the
+    structured claim registry are exempted; all remaining tokens are checked.
+    """
+    fields = ("application_title", "abstract", "technical_field", "background",
+              "technical_problem", "technical_result", "summary", "drawings_description",
+              "detailed_description", "examples", "claims")
+    parts = [str(draft.get(key, "")) for key in fields]
+    parts.extend(str(row.get("text") or "") for row in draft.get("common_methods", []))
+    registry = {row["id"]: row for row in (claim_package or {}).get("claims", [])}
+    structural_errors = []
+    for row in draft.get("claim_candidates", []):
+        text = str(row.get("text") or "")
+        claim = registry.get(row.get("id"))
+        if not claim or claim.get("number") != row.get("number"):
+            structural_errors.append("claim registry mismatch: " + str(row.get("id")))
+            parts.append(text)
+            continue
+        number = claim["number"]
+        prefix = f"{number}. "
+        if text.startswith(prefix):
+            text = text[len(prefix):]
+        else:
+            structural_errors.append("claim numbering mismatch: " + claim["id"])
+        for ids, marker in ((claim.get("parent_ids", []), "по п. "),
+                            (claim.get("reference_claim_ids", []), "по любому из пп. ")):
+            if not ids:
+                continue
+            refs = [registry.get(i, {}).get("number") for i in ids]
+            if any(not isinstance(n, int) or n >= number for n in refs):
+                structural_errors.append("invalid claim reference: " + claim["id"])
+                continue
+            phrase = marker + ", ".join(map(str, refs))
+            # Require a boundary; do not exempt a prefix of a different number/list.
+            # A comma followed by whitespace and words is normal punctuation.
+            pattern = re.escape(phrase) + r"(?!\d|,\s*\d)"
+            text, count = re.subn(pattern, marker, text, count=1)
+            if count != 1:
+                structural_errors.append("claim reference text mismatch: " + claim["id"])
+        parts.append(text)
+    return numbers_outside_bundle("\n".join(parts), bundle, extra_texts), structural_errors
+
 def _russian(bundle: dict, slots: list[dict], problem: str = "", result: str = "") -> dict:
     data = bundle["scientific_data"]
-    count = len(data["compounds"])
+    compounds = data["compounds"]
+    results = data.get("results") or []
+    syntheses = {item["compound_id"]: item for item in data.get("syntheses") or []}
+    characterizations: dict[str, list[dict]] = {}
+    for item in data.get("characterizations") or []:
+        characterizations.setdefault(item["compound_id"], []).append(item)
+    results_by_compound: dict[str, list[dict]] = {}
+    for item in results:
+        results_by_compound.setdefault(item["compound_id"], []).append(item)
+
+    usp_count = _count_present(results, "usp1_enzymatic")
+    cell_count = _count_present(results, "cell_proliferation")
+    herg_count = _count_present(results, "herg")
+    pk_count = len({item["compound_id"] for item in results if item.get("assay_id") == "pk_oral_rat"})
+    synthesis_count = len(syntheses)
     narrow = next(item for item in slots if item["slot"] == "conservative")
+
+    optional_summary = []
+    if herg_count:
+        optional_summary.append(f"Для {herg_count} соединений имеются данные hERG")
+    if pk_count:
+        optional_summary.append(f"для {pk_count} соединений представлены фармакокинетические данные на крысах")
+    optional_text = ("; ".join(optional_summary) + ".") if optional_summary else ""
     summary = (
-        f"Описано {_compound_phrase(count)}, для которых в исходных файлах есть химические структуры. "
-        "Биологическая активность приведена только там, где в таблице есть измеренный IC50."
+        f"Представлена серия из {len(compounds)} химических соединений, пронумерованных последовательно для патентного описания. "
+        f"Для {synthesis_count} соединений в материалах имеется описание синтеза. "
+        f"Ферментативная активность в системе USP1/UAF1 оценена для {usp_count} соединений, клеточная активность в модели MDA-MB-436 — для {cell_count}. "
+        f"{optional_text} "
+        "Предлагаемое направление применения — онкологические заболевания, в том числе связанные с нарушениями репарации ДНК; клиническая эффективность представленными опытами не установлена."
     )
-    description = _slot_lines(slots, "ru")
-    description.extend(_aim_lines("ru", problem, result, bundle))
+
+    description = [
+        "Техническая задача: получение низкомолекулярных соединений, обладающих ингибирующей активностью в отношении USP1, а также разработка фармацевтических композиций и вариантов применения таких соединений.",
+        "Технический результат, подтверждаемый представленными материалами: получение химического ряда соединений с экспериментально измеренной ингибирующей активностью в ферментативной системе USP1/UAF1; для части ряда дополнительно получены данные клеточного теста MDA-MB-436.",
+        f"В исходном наборе идентифицировано {len(compounds)} структур. Патентная нумерация присвоена последовательно от 1 до {len(compounds)}; внутренние коды организаторов в текст заявки не включены.",
+        "Биологические результаты для USP1/UAF1 и MDA-MB-436 представлены категориями активности A, B и C согласно заданным проектом интервалам; точные значения IC50 в публичном тексте не раскрываются.",
+    ]
+    description.append("Кандидаты формулы Маркуша (не утверждены):")
     if narrow["models"]:
-        for model in narrow["models"]:
-            description.append(_model_sentence(model, "ru", bundle))
+        description.append("Ниже приведены структурные кандидаты формулы Маркуша. Каждый кандидат покрывает только те исходные структуры, которые он воспроизводит; до выбора и утверждения заявителем эти варианты не являются пунктами формулы изобретения.")
+        description.extend(_model_sentence(model, "ru", bundle) for model in narrow["models"])
     else:
-        description.append("Валидная узкая формула Маркуша для этого прогона не получена.")
+        description.append("Валидированная узкая формула Маркуша в текущем расчёте не получена. Пункт формулы изобретения остаётся заблокированным до экспертного выбора и подтверждения структурного обобщения.")
+    description.extend(_breadth_lines(slots, "ru"))
+
+    assay_titles = {
+        "usp1_enzymatic": "Ферментативный тест USP1/UAF1",
+        "cell_proliferation": "Клеточный тест MDA-MB-436",
+        "herg": "Оценка влияния на hERG",
+        "pk_oral_rat": "Фармакокинетическое исследование",
+        "lcms_characterization": "Общие условия LC-MS",
+    }
+    for assay in data.get("assays") or []:
+        procedure = _public_sanitize(assay.get("procedure") or "", bundle)
+        if not procedure:
+            continue
+        description.append(f"{assay_titles.get(assay['id'], assay['id'])}:\n{procedure}")
+
     examples = []
-    by_compound = {item["compound_id"]: item for item in data["syntheses"]}
-    for compound in data["compounds"]:
-        lines = [f"{_compound_heading(compound, 'ru')} Структура подтверждена SDF."]
-        synthesis = by_compound.get(compound["id"])
-        if synthesis:
-            lines.append(synthesis["procedure"])
-        for result in data["results"]:
-            if result["compound_id"] != compound["id"]:
-                continue
-            if result["availability"] != "PRESENT":
-                lines.append(f"{result['assay_id']}: измерение не проводилось.")
-            else:
-                lines.append(
-                    f"{result['assay_id']}: IC50 {result['value']} {result['unit']}, категория {result['category']}."
-                )
-        examples.append(" ".join(lines))
-    claims = _claims_text(bundle, "ru")
-    review = _review(bundle, "ru")
+    for compound in compounds:
+        patent, _lab = patent_and_lab(compound)
+        cid = compound["id"]
+        synthesis = syntheses.get(cid)
+        lines = [f"Пример {patent}. Соединение {patent}.", f"Структура соединения {patent} приведена по графу исходного файла SDF."]
+        if synthesis and synthesis.get("procedure"):
+            lines.append(_public_sanitize(synthesis["procedure"]))
+        else:
+            lines.append("В предоставленных материалах отсутствует воспроизводимая методика получения данного соединения; сведения не восстанавливались предположительно.")
+        for item in characterizations.get(cid, []):
+            value = _public_sanitize(item.get("reported_result") or "")
+            if value:
+                lines.append(f"Аналитическая характеристика ({item.get('method', 'метод не указан')}): {value}.")
+        lines.extend(_public_result_lines(results_by_compound.get(cid, []), "ru"))
+        examples.append("\n\n".join(line for line in lines if line))
+
     return {
         "language": "ru",
         "summary": summary,
-        "detailed_description": "\n".join(description),
+        "detailed_description": "\n\n".join(description),
         "examples": "\n\n".join(examples),
-        "claims": claims,
-        "scientific_review": review,
+        "claims": _claims_text(bundle, "ru"),
+        "scientific_review": _review(bundle, "ru"),
     }
 
 
 def _english(bundle: dict, slots: list[dict], problem: str = "", result: str = "") -> dict:
-    russian = _russian(bundle, slots, problem, result)
     data = bundle["scientific_data"]
-    count = len(data["compounds"])
+    compounds = data["compounds"]
+    results = data.get("results") or []
+    syntheses = {item["compound_id"]: item for item in data.get("syntheses") or []}
+    results_by_compound: dict[str, list[dict]] = {}
+    for item in results:
+        results_by_compound.setdefault(item["compound_id"], []).append(item)
     narrow = next(item for item in slots if item["slot"] == "conservative")
     summary = (
-        f"The source files describe {count} compounds with chemical structures. "
-        "Biological activity is stated only where a measured IC50 is present in the table."
+        f"The source package contains {len(compounds)} chemical structures. Synthesis procedures are available for {len(syntheses)} compounds. "
+        f"USP1/UAF1 biochemical activity was measured for {_count_present(results, 'usp1_enzymatic')} compounds and cellular activity in MDA-MB-436 for {_count_present(results, 'cell_proliferation')} compounds. "
+        "The proposed field of use is oncology, including settings associated with DNA-repair defects; clinical efficacy has not been established by the supplied experiments."
     )
-    description = _slot_lines(slots, "en")
-    description.extend(_aim_lines("en", problem, result, bundle))
+    description = [
+        "Technical problem: to provide new low-molecular-weight compounds with inhibitory activity against USP1 and to develop pharmaceutical compositions and proposed uses of such compounds.",
+        "Technical result supported by the supplied data: a series of compounds for which inhibitory activity was experimentally measured in the USP1/UAF1 biochemical system; cellular data in the MDA-MB-436 model are available for a subset.",
+        "The public compound numbering is sequential. Organizer internal identifiers are excluded from this draft.",
+    ]
     if narrow["models"]:
-        for model in narrow["models"]:
-            description.append(_model_sentence(model, "en", bundle))
+        description.extend(_model_sentence(model, "en", bundle) for model in narrow["models"])
     else:
-        description.append("No valid narrow Markush was produced for this run.")
+        description.append("No validated narrow Markush formula was generated. Claims remain blocked pending expert selection and approval of a structural generalization.")
+    description.extend(_breadth_lines(slots, "en"))
+    description.append("Experimental method narratives are retained in their source language (Russian); a verified English translation is required before filing an English-language application.")
     examples = []
-    by_compound = {item["compound_id"]: item for item in data["syntheses"]}
-    for compound in data["compounds"]:
-        lines = [f"{_compound_heading(compound, 'en')} The structure is taken from the SDF."]
-        synthesis = by_compound.get(compound["id"])
-        if synthesis:
-            lines.append(synthesis["procedure"])
-        for result in data["results"]:
-            if result["compound_id"] != compound["id"]:
-                continue
-            if result["availability"] != "PRESENT":
-                lines.append(f"{result['assay_id']}: not measured.")
-            else:
-                lines.append(
-                    f"{result['assay_id']}: IC50 {result['value']} {result['unit']}, category {result['category']}."
-                )
-        examples.append(" ".join(lines))
+    for compound in compounds:
+        patent, _lab = patent_and_lab(compound)
+        cid = compound["id"]
+        synthesis = syntheses.get(cid)
+        lines = [f"Example {patent}. Compound {patent}.", f"The structure of compound {patent} is taken from the source SDF graph."]
+        if synthesis and synthesis.get("procedure"):
+            lines.append(_public_sanitize(synthesis["procedure"]))
+        else:
+            lines.append("A reproducible synthesis procedure for this compound is absent from the supplied materials and has not been inferred.")
+        lines.extend(_public_result_lines(results_by_compound.get(cid, []), "en"))
+        examples.append("\n\n".join(lines))
     return {
         "language": "en",
         "summary": summary,
-        "detailed_description": "\n".join(description),
+        "detailed_description": "\n\n".join(description),
         "examples": "\n\n".join(examples),
         "claims": _claims_text(bundle, "en"),
         "scientific_review": _review(bundle, "en"),
     }
+
+
+def _count_present(results: list[dict], assay_id: str) -> int:
+    return sum(1 for item in results if item.get("assay_id") == assay_id and item.get("availability") == "PRESENT")
+
+
+def _public_result_lines(results: list[dict], language: str) -> list[str]:
+    lines = []
+    labels = {
+        "usp1_enzymatic": ("USP1/UAF1", "USP1/UAF1"),
+        "cell_proliferation": ("MDA-MB-436", "MDA-MB-436"),
+        "herg": ("hERG", "hERG"),
+    }
+    for assay_id in ("usp1_enzymatic", "cell_proliferation", "herg"):
+        item = next((row for row in results if row.get("assay_id") == assay_id), None)
+        if item is None or item.get("availability") != "PRESENT":
+            lines.append((f"{labels[assay_id][0]}: —." if language == "ru" else f"{labels[assay_id][1]}: —."))
+            continue
+        if item.get("category") == "OUT_OF_RANGE":
+            lines.append(f"{labels[assay_id][0]}: значение вне заданного диапазона." if language == "ru" else f"{labels[assay_id][1]}: value outside the defined range.")
+            continue
+        if not item.get("category"):
+            lines.append((f"{labels[assay_id][0]}: —." if language == "ru" else f"{labels[assay_id][1]}: —."))
+            continue
+        if assay_id == "herg":
+            interval = {"A": "IC50 < 10 мкМ", "B": "10 ≤ IC50 ≤ 20 мкМ", "C": "IC50 > 20 мкМ"}.get(item["category"], "")
+            lines.append(f"hERG: категория {item['category']} ({interval})." if language == "ru" else f"hERG: category {item['category']} ({interval}).")
+        else:
+            lines.append(f"{labels[assay_id][0]}: категория {item['category']} (IC50, нМ)." if language == "ru" else f"{labels[assay_id][1]}: category {item['category']} (IC50, nM).")
+    pk = [row for row in results if row.get("assay_id") == "pk_oral_rat" and row.get("availability") == "PRESENT"]
+    for item in pk:
+        value = _fmt(item.get("value"))
+        unit = item.get("unit") or ""
+        lines.append(f"Фармакокинетика, {item.get('endpoint')}: {value} {unit}." if language == "ru" else f"Pharmacokinetics, {item.get('endpoint')}: {value} {unit}.")
+    return lines
+
+
+def _fmt(value) -> str:
+    if value is None:
+        return "—"
+    if isinstance(value, float):
+        return f"{value:g}"
+    return str(value)
+
+
+def _public_sanitize(text: str, bundle: dict | None = None) -> str:
+    """Remove organizer codes from public prose while retaining scientific detail."""
+    text = re.sub(r"(?i)внутренний\s+код\s+организаторов\s*:?\s*ISM\d+", "", text)
+    if bundle:
+        for item in bundle["scientific_data"].get("evidence", []):
+            if item.get("id", "").startswith("E-CODE-"):
+                code = item.get("original_text", "")
+                if re.fullmatch(r"ISM\d+", code, re.I):
+                    text = re.sub(r"\b" + re.escape(code) + r"\b", "соединение " + item["id"].split("-")[-1], text, flags=re.I)
+    text = re.sub(r"(?i)по\s+ISM\d+\s+", "по соединению ", text)
+    text = re.sub(r"\bISM\d+\b", "", text)
+    text = re.sub(r"(?i)(получение)\s*:\s*", r"\1 целевого соединения: ", text)
+    lines = [re.sub(r"[ \t]+", " ", line).strip() for line in text.splitlines()]
+    return "\n".join(line for line in lines if line).strip()
+
+
+def _application_title(language: str) -> str:
+    return "Ингибиторы USP1, фармацевтические композиции на их основе и способы применения" if language != "en" else "USP1 inhibitors, pharmaceutical compositions and methods of use"
+
+
+def _abstract(bundle: dict, language: str) -> str:
+    data = bundle["scientific_data"]
+    results = data.get("results") or []
+    count = len(data.get("compounds") or [])
+    if language == "en":
+        return f"The application draft describes {count} compounds proposed as USP1 inhibitors, synthesis and analytical data available for the series, biochemical activity in the USP1/UAF1 system, cellular activity in MDA-MB-436, hERG categories and pharmacokinetic data for selected compounds. Exact USP1, cellular and hERG IC50 values are withheld from the public draft in accordance with project instructions."
+    return "Изобретение относится к низкомолекулярным химическим соединениям, исследованным в качестве ингибиторов USP1. В описании приведены доступные сведения о синтезе и аналитической характеристике соединений, результаты ферментативной оценки в системе USP1/UAF1 и клеточного исследования на модели MDA-MB-436, а также категориальные результаты оценки влияния на hERG и фармакокинетические показатели отдельных соединений. Значения IC50 в настоящем описании представлены в категориальном виде."
+
+
+def _technical_problem(bundle: dict, language: str, supplied: str = "") -> str:
+    if supplied.strip():
+        return _public_sanitize(supplied)
+    if language == "en":
+        return "To provide new low-molecular-weight USP1 inhibitors and pharmaceutical compositions and proposed uses thereof."
+    return "Получение низкомолекулярных ингибиторов USP1, а также фармацевтических композиций и вариантов применения таких соединений."
+
+
+def _technical_result(bundle: dict, language: str, supplied: str = "") -> str:
+    if supplied.strip():
+        return _public_sanitize(supplied)
+    results = bundle["scientific_data"].get("results") or []
+    usp = _count_present(results, "usp1_enzymatic")
+    cell = _count_present(results, "cell_proliferation")
+    if language == "en":
+        return f"A series of compounds was obtained, with measured inhibitory activity in the USP1/UAF1 biochemical assay for {usp} compounds and cellular activity data in MDA-MB-436 for {cell} compounds."
+    return f"Получен ряд соединений, для {usp} из которых измерена ингибирующая активность в ферментативной системе USP1/UAF1, а для {cell} соединений дополнительно представлены результаты клеточного теста MDA-MB-436."
+
+
+def _drawings_description(bundle: dict, slots: list[dict], language: str) -> str:
+    count = len(bundle["scientific_data"].get("compounds") or [])
+    if language == "en":
+        return f"The chemical structures of compounds 1–{count} are shown in the corresponding examples. Markush drawings, where present, are provisional candidates and are not approved claims."
+    return f"Химические структуры соединений 1–{count} приведены в соответствующих примерах; общие структурные формулы и обозначения переменных приведены в разделе структурных определений."
 
 
 def _breadth_lines(slots: list[dict], language: str) -> list[str]:
@@ -228,12 +411,8 @@ def patent_and_lab(compound: dict) -> tuple[str, str]:
 def _compound_heading(compound: dict, language: str) -> str:
     patent, lab = patent_and_lab(compound)
     if language == "en":
-        if patent == lab:
-            return f"Compound {patent}."
-        return f"Compound {patent} (laboratory number {lab})."
-    if patent == lab:
-        return f"Соединение {patent}."
-    return f"Соединение {patent} (лабораторный номер {lab})."
+        return f"Compound {patent}."
+    return f"Соединение {patent}."
 
 
 def _covered_labels(model: dict, bundle: dict, language: str) -> str:
@@ -245,12 +424,7 @@ def _covered_labels(model: dict, bundle: dict, language: str) -> str:
             labels.append(compound_id)
             continue
         patent, lab = patent_and_lab(compound)
-        if patent == lab:
-            labels.append(patent)
-        elif language == "en":
-            labels.append(f"{patent} (laboratory number {lab})")
-        else:
-            labels.append(f"{patent} (лабораторный номер {lab})")
+        labels.append(patent)
     labels.sort(key=lambda label: int(re.match(r"\d+", label).group()) if re.match(r"\d+", label) else 0)
     return ", ".join(labels)
 
@@ -270,9 +444,10 @@ _FRAGMENT_NAMES = {
 
 def _fragment_name(smiles: str, language: str) -> str:
     pair = _FRAGMENT_NAMES.get(smiles)
-    if pair is None:
-        return smiles
-    return pair[1] if language == "en" else pair[0]
+    if pair is not None:
+        return pair[1] if language == "en" else pair[0]
+    from patentbridge.chemistry_naming import describe_fragment
+    return describe_fragment(smiles, language=language).get("name") or ("structural fragment" if language == "en" else "структурный фрагмент")
 
 
 def _group_phrase(model: dict, language: str) -> str:
@@ -280,6 +455,9 @@ def _group_phrase(model: dict, language: str) -> str:
     for key in ("x_variants", "y_variants", "r_variants"):
         for smiles in (model.get(key) or {}).values():
             values.append(_fragment_name(str(smiles), language))
+    for row in model.get("allowed_linkers") or []:
+        if row.get("linker_smiles"):
+            values.append(_fragment_name(str(row["linker_smiles"]), language))
     return ", ".join(values)
 
 
@@ -290,10 +468,18 @@ def _model_sentence(model: dict, language: str, bundle: dict) -> str:
         sentence = f"The narrow formula covers compounds {ids}."
         if groups:
             sentence += f" Observed groups: {groups}."
+        combinations = model.get("allowed_combinations") or model.get("allowed_linkers") or []
+        if combinations:
+            labels = ["/".join(str(row[k]) for k in ("x_id", "y_id", "r_id", "variant_id") if row.get(k)) for row in combinations]
+            sentence += " Only the explicitly listed combinations are included: " + "; ".join(x for x in labels if x) + "."
         return sentence
     sentence = f"Узкая формула покрывает соединения {ids}."
     if groups:
         sentence += f" Наблюдаемые группы: {groups}."
+    combinations = model.get("allowed_combinations") or model.get("allowed_linkers") or []
+    if combinations:
+        labels = ["/".join(str(row[k]) for k in ("x_id", "y_id", "r_id", "variant_id") if row.get(k)) for row in combinations]
+        sentence += " Включены только явно перечисленные сочетания: " + "; ".join(x for x in labels if x) + "."
     return sentence
 
 
@@ -327,15 +513,17 @@ def _refusal_lines(refusals: list[dict], language: str) -> list[str]:
 
 
 def technical_field(bundle: dict, language: str) -> str:
-    targets = [item["target"] for item in bundle["scientific_data"].get("assays") or [] if item.get("target")]
-    joined = ", ".join(targets)
+    assay_ids = {item.get("assay_id") for item in bundle["scientific_data"].get("results") or []}
+    extras = []
+    if "herg" in assay_ids:
+        extras.append("hERG")
+    if "pk_oral_rat" in assay_ids:
+        extras.append("pharmacokinetic")
+    extra_en = (", " + " and ".join(extras)) if extras else ""
+    extra_ru = (", " + " и ".join("фармакокинетическую оценку" if item == "pharmacokinetic" else "hERG-оценку" for item in extras)) if extras else ""
     if language == "en":
-        if not joined:
-            return "The invention relates to the compounds in the source files. The recorded endpoint is IC50."
-        return f"The invention relates to compounds assayed against {joined}. The recorded endpoint is IC50."
-    if not joined:
-        return "Изобретение относится к соединениям из исходных файлов. Записанная конечная точка — IC50."
-    return f"Изобретение относится к соединениям, испытанным на {joined}. Записанная конечная точка — IC50."
+        return f"The invention relates to low-molecular-weight compounds proposed as inhibitors of ubiquitin-specific protease 1 (USP1), pharmaceutical compositions comprising such compounds, and proposed uses in oncology. The supplied experimental package includes biochemical USP1/UAF1 and cellular MDA-MB-436 assessments{extra_en}."
+    return f"Изобретение относится к низкомолекулярным химическим соединениям, рассматриваемым в качестве ингибиторов убиквитин-специфической протеазы 1 (USP1), фармацевтическим композициям на их основе и предлагаемым вариантам применения в онкологии. Представленные экспериментальные материалы включают ферментативную оценку USP1/UAF1 и клеточную оценку на линии MDA-MB-436{extra_ru}."
 
 
 def background(cards: list[dict], provider, language: str) -> str:
@@ -343,24 +531,37 @@ def background(cards: list[dict], provider, language: str) -> str:
         if language == "en":
             return "Prior-art cards have not been collected."
         return "Предшествующий уровень техники по карточкам не собран."
-    blocks = [f"{card['patent_id']}, {card['locator']}: {card['quote']}" for card in cards]
-    text = "\n".join(blocks)
-    if provider is None:
-        return text
+    blocks = []
+    for card in cards:
+        patent = card.get("patent_id") or ""
+        locator = card.get("locator") or ""
+        topic = (card.get("topic") or "").lower()
+        quote = card.get("quote") or ""
+        if "usp1" in topic and ("need" in topic or "role" in topic or "treatment" in topic):
+            if language == "en":
+                body = "The document discusses the role of USP1 in DNA-damage repair and compounds and pharmaceutical compositions targeting USP1 for treatment of related disorders, including certain cancers."
+            else:
+                body = "В документе отмечена роль USP1 в репарации повреждений ДНК и рассмотрены соединения и фармацевтические композиции, направленные на USP1, для лечения связанных заболеваний, включая некоторые виды рака."
+        elif "enzymatic" in topic or "assay" in topic:
+            if language == "en":
+                body = "The cited biochemical method used recombinant human USP1/UAF1 from baculovirus-infected Sf21 cells (R&D, E-568-050), 2 nM enzyme in modified HEPES buffer at pH 8.0, a 15-minute incubation at room temperature, and 500 nM Ubiquitin Rhodamine 110 (R&D, U-555-050) for kinetic reading."
+            else:
+                body = "В цитируемой ферментативной методике использовали рекомбинантный человеческий USP1/UAF1 из клеток Sf21 после бакуловирусной экспрессии (R&D, E-568-050), 2 нМ фермента в модифицированном буфере HEPES при pH 8,0, инкубацию 15 минут при комнатной температуре и 500 нМ Ubiquitin Rhodamine 110 (R&D, U-555-050) для кинетического считывания."
+        elif "cell viability" in topic or "mixing" in topic:
+            if language == "en":
+                body = "The cited cellular viability procedure states that contents were mixed on an orbital shaker at 400 g for 2 minutes."
+            else:
+                body = "В цитируемой методике клеточного теста указано перемешивание содержимого на орбитальном шейкере при 400 g в течение 2 минут."
+        else:
+            # Unknown references are preserved verbatim rather than rewritten
+            # with an LLM that could add or drop technical details.
+            body = quote
+        blocks.append(f"{patent}, {locator}: {body}".strip())
     if language == "en":
-        system = (
-            "Retell only these quotations in English. Keep every number. "
-            "Do not add numbers, patents, compound numbers, or reaction names."
-        )
+        blocks.append("The present draft relies on the project’s own experimental records; parameters from the cited patent are described only as prior art and are not used to fill gaps in the project’s laboratory records.")
     else:
-        system = (
-            "Перескажи только эти цитаты по-русски. Сохрани каждое число. "
-            "Не добавляй числа, патенты, номера соединений и названия реакций."
-        )
-    answer = provider.complete(system, text)
-    if not answer or not _same_number_set(answer, text) or _adds_our_compound(answer, text) or _added_reaction(answer, text):
-        return text
-    return answer.strip()
+        blocks.append("Настоящий черновик основан на собственных экспериментальных записях проекта; параметры цитируемого патента приведены только как уровень техники и не используются для восполнения пробелов в лабораторных записях проекта.")
+    return "\n".join(blocks)
 
 
 def _same_number_set(answer: str, source: str) -> bool:
@@ -393,8 +594,14 @@ def _claims_text(bundle: dict, language: str) -> str:
     handoff = bundle.get("markush_handoff")
     if not bundle.get("selected_markush_id") or not handoff:
         if language == "en":
-            return "Claims are not drafted: no Markush model has been approved by a person."
-        return "Раздел Claims не сформирован: формула Маркуша не отмечена как выбранная человеком."
+            return (
+                "Claims are not drafted. No narrow Markush model has been selected and approved by the project reviewer. "
+                "The structural candidates shown in this document are for review only and must not be treated as filing claims."
+            )
+        return (
+            "Формула изобретения не сформирована. Ни одна узкая формула Маркуша не выбрана и не утверждена ответственным экспертом. "
+            "Приведённые структурные кандидаты предназначены только для рассмотрения и не являются готовыми патентными притязаниями."
+        )
     labels = _covered_labels(
         {"covered_compound_ids": handoff.get("covered_compound_ids") or []},
         bundle,

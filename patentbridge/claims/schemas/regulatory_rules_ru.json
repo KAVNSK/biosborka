@@ -1,0 +1,362 @@
+{
+  "version": "0.3.0",
+  "jurisdiction": "RU",
+  "language": "ru",
+  "source_pdf": "prikaz-minekonomrazvitiya-107-21022023.pdf",
+  "pdf_sha256": "d466b8061ff34689081ab5e1b7640af4c4407840baad74607e06dc140044d3b0",
+  "pdf_edition": "2024-11-10",
+  "verified_online_edition": "2026-02-09",
+  "checked_on": "2026-11-27",
+  "amendment_94": "Изменяет приложение 1 п.2(3) и приложение 2 п.56(1) абз.8 (депонирование); не затрагивает выбранные правила малых молекул.",
+  "sources": {
+    "consolidated": "https://www.consultant.ru/document/cons_doc_LAW_445029/",
+    "description": "https://www.consultant.ru/document/cons_doc_LAW_445029/184c56064ad243d048ef7619ab86b540f139e114/",
+    "claims": "https://www.consultant.ru/document/cons_doc_LAW_445029/6272190512810b14af67dfc4b59ab1b6565a10af/",
+    "general": "https://www.consultant.ru/document/cons_doc_LAW_445029/baaaf81682568ab3b73e004b6317e3720de0d49f/",
+    "abstract": "https://www.consultant.ru/document/cons_doc_LAW_445029/7e7e4b5e598d5f47bbed3ab3ab67fb7ad60fd3ad/",
+    "amendment": "https://www.consultant.ru/document/cons_doc_LAW_527661/a2f58b6d2f2c16755047e538a5e5ecc2071fce37/"
+  },
+  "rules": [
+    {
+      "id": "NR01",
+      "legal_reference": "прил. 2, п. 1, 33",
+      "pdf_pages": "140,148",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Комплект национальной заявки включает описание, формулу, реферат, заявление и необходимые графические материалы; описание имеет МПК, название и обязательные разделы.",
+      "implementation": "Четыре блока хакатона не равны комплекту для подачи; проверить карту экспорта. Заявление не генерируется без данных."
+    },
+    {
+      "id": "NR02",
+      "legal_reference": "прил. 2, п. 2, 63–65",
+      "pdf_pages": "140,165",
+      "scope": "CLAIM",
+      "targets": [
+        "MULTI_INDEPENDENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Единый изобретательский замысел и допустимое сочетание независимых объектов.",
+      "implementation": "Эксперт: особые технические признаки, связь объектов, технический результат; одинаковая мишень сама по себе не доказательство."
+    },
+    {
+      "id": "NR03",
+      "legal_reference": "прил. 2, п. 3, 5–6, 10",
+      "pdf_pages": "140–142",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Русский язык, понятная терминология, единые обозначения и единицы; общепринятые химические символы и связи.",
+      "implementation": "Сверить термины, определения R, изображения, исходные единицы и нормализацию. Не переводить символы элементов."
+    },
+    {
+      "id": "NR04",
+      "legal_reference": "прил. 2, п. 8–9",
+      "pdf_pages": "141–142",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "A4, поля 25 мм слева и 20 мм с остальных сторон для текстовых документов; черный шрифт, интервал 1,5, высота заглавных букв от 2,1 мм; отдельные документы и нумерация.",
+      "implementation": "№2 проверяет фактический DOCX/PDF; отчет не является частью патентной заявки."
+    },
+    {
+      "id": "NR05",
+      "legal_reference": "прил. 2, п. 33, 36–40",
+      "pdf_pages": "148–149",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Название, индекс МПК, область техники; название соответствует сути и заявлению.",
+      "implementation": "Не придумывать индекс МПК или заявителя; неизвестное — запрос пользователю."
+    },
+    {
+      "id": "NR06",
+      "legal_reference": "прил. 2, п. 41",
+      "pdf_pages": "149–150",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Уровень техники: аналоги, прототип, библиография и относящиеся к задаче недостатки.",
+      "implementation": "При отсутствии проверенных данных отметить пробел; чужие результаты не превращать в свои."
+    },
+    {
+      "id": "NR07",
+      "legal_reference": "прил. 2, п. 42, 43(1–8,14)",
+      "pdf_pages": "150–153",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Раскрытие технической задачи, технического результата и существенных признаков каждого изобретения.",
+      "implementation": "Связать с исходным раскрытием; не заявлять улучшение без сравнительной опоры."
+    },
+    {
+      "id": "NR08",
+      "legal_reference": "прил. 2, п. 35, 43(9), 62(5)",
+      "pdf_pages": "148,152,162–163",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Описание не заменяется ссылкой на источник; существенные признаки раскрываются в тексте.",
+      "implementation": "Ссылка Evidence ID для внутренней прослеживаемости не заменяет раскрытие; исключения для ссылок на описание/графику проверяет эксперт."
+    },
+    {
+      "id": "NR09",
+      "legal_reference": "прил. 2, п. 45, 62(12)",
+      "pdf_pages": "153,163",
+      "scope": "CLAIM",
+      "targets": [
+        "COMPOUND_GENUS",
+        "COMPOUND_SUBGENUS",
+        "COMPOUND_SPECIFIC"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Химическое соединение установленной структуры характеризуется структурой и названием или обозначением.",
+      "implementation": "Сверить точное представление, атомы, связи и переменные с утвержденным Маркушем; назначение в структурном пункте может отсутствовать."
+    },
+    {
+      "id": "NR10",
+      "legal_reference": "прил. 2, п. 52, 55(1)",
+      "pdf_pages": "156,158",
+      "scope": "CLAIM",
+      "targets": [
+        "COMPOUND_SPECIFIC"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Подтверждение осуществления индивидуального соединения: структура, методы подтверждения, физико-химические характеристики, получение и пригодность для назначения.",
+      "implementation": "Запросить недостающие сведения; нет биологии не равно запрет любого структурного пункта, но не означает готовность раскрытия биоактивного вещества."
+    },
+    {
+      "id": "NR11",
+      "legal_reference": "прил. 2, п. 53(1–2), 55(7), 62(7–8)",
+      "pdf_pages": "156–157,159,162–163",
+      "scope": "CLAIM",
+      "targets": [
+        "COMPOUND_GENUS",
+        "COMPOUND_SUBGENUS"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Общие понятия и альтернативы требуют достаточного раскрытия; для ряда соединений — общая схема получения и достаточные примеры для химически различных радикалов; назначение подтверждается на некоторых представителях с различными радикалами.",
+      "implementation": "Эксперт по химии/биологии оценивает применимость схемы к ряду и единый технический результат. Не требовать синтеза каждой молекулы, но не принимать покрытие за доказательство осуществимости."
+    },
+    {
+      "id": "NR12",
+      "legal_reference": "прил. 2, п. 55(3,7)",
+      "pdf_pages": "158–159",
+      "scope": "CLAIM",
+      "targets": [
+        "BIOACTIVE_COMPOUND",
+        "BIOLOGICAL_USE"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Для биоактивных соединений указывают количественную активность, при необходимости избирательность и другие показатели.",
+      "implementation": "Оценка уровня раскрытия ряда, а не требование результата для каждого аналога; категории без числовой расшифровки не превращать в числа."
+    },
+    {
+      "id": "NR13",
+      "legal_reference": "прил. 2, п. 43(12), 55(4), 58",
+      "pdf_pages": "152,158,161",
+      "scope": "CLAIM",
+      "targets": [
+        "THERAPEUTIC_USE"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Медицинское назначение требует достоверных релевантных данных; для применения учитываются дозы и режимы согласно п.58(2).",
+      "implementation": "Проверить конкретное показание, модель, пригодность объекта, дозы/режимы и источники; не выдумывать. Клинические исследования не универсальная предпосылка."
+    },
+    {
+      "id": "NR14",
+      "legal_reference": "прил. 2, п. 46, 55(11), 62(14)",
+      "pdf_pages": "153–154,159,163–164",
+      "scope": "CLAIM",
+      "targets": [
+        "COMPOSITION"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Композиция раскрывается через ингредиенты, содержание и способ получения, с учетом допустимых форм обобщения.",
+      "implementation": "Проверить раскрытие состава, примеры, количественные пределы; не смешивать дозу лечения с признаками состава."
+    },
+    {
+      "id": "NR15",
+      "legal_reference": "прил. 2, п. 50, 57, 62(21)",
+      "pdf_pages": "155,160–161,164",
+      "scope": "CLAIM",
+      "targets": [
+        "PROCESS"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Способ характеризуется действиями, порядком, релевантными условиями и материальными средствами; пример подтверждает осуществимость.",
+      "implementation": "Не выводить диапазон из единственной точки; проверить заявленные стадии, условия, результат. Глаголы типа «нагревают»."
+    },
+    {
+      "id": "NR16",
+      "legal_reference": "прил. 2, п. 62(2–5)",
+      "pdf_pages": "162–163",
+      "scope": "CLAIM",
+      "targets": [
+        "ALL"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Формула основана на описании, существенные признаки ясны и достаточны для заявленного технического результата.",
+      "implementation": "По каждому существенному признаку проверить поддержку, текст и соответствие исходным данным; PASS требует проверяющего."
+    },
+    {
+      "id": "NR17",
+      "legal_reference": "прил. 2, п. 66(1,3–4), 67–69",
+      "pdf_pages": "165–167",
+      "scope": "CLAIM",
+      "targets": [
+        "ALL"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Один пункт — одно предложение; номера последовательны; зависимости сохраняют признаки, множественные ссылки альтернативны, вложенность с учетом исключения.",
+      "implementation": "Код проверяет граф и номера до фильтрации; эксперт проверяет юридический текст и исключения."
+    },
+    {
+      "id": "NR18",
+      "legal_reference": "прил. 2, п. 62(22), 58(1)",
+      "pdf_pages": "164,161",
+      "scope": "CLAIM",
+      "targets": [
+        "BIOLOGICAL_USE",
+        "THERAPEUTIC_USE"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Формула применения по назначению указывает применение продукта или способа по определенному назначению.",
+      "implementation": "Не копировать зарубежную форму метода лечения; проверить выбранный объект и назначение."
+    },
+    {
+      "id": "NR19",
+      "legal_reference": "прил. 2, п. 77–80",
+      "pdf_pages": "168",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Реферат — самостоятельное сокращенное изложение, не определяет объем охраны.",
+      "implementation": "Не путать с Summary; составлять из согласованного описания и независимых пунктов."
+    },
+    {
+      "id": "NR20",
+      "legal_reference": "прил. 2, п. 80",
+      "pdf_pages": "168",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "RECOMMENDATION",
+      "method": "COMPUTED",
+      "failure_action": "WARN",
+      "requirement": "Рекомендуемый объем реферата до 1000 печатных знаков.",
+      "implementation": "Подсчет длины текста; превышение — предупреждение, не юридический запрет."
+    },
+    {
+      "id": "NR21",
+      "legal_reference": "прил. 2, п. 53(3–4), 55(6)",
+      "pdf_pages": "157–159",
+      "scope": "CLAIM",
+      "targets": [
+        "RANGE_OR_KNOWN_FORM"
+      ],
+      "obligation": "MANDATORY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Интервалы существенных параметров требуют поддержки по диапазону и методов измерения; формы/производные известных веществ — раскрытия новых свойств.",
+      "implementation": "Применимость определяет эксперт; при неизвестности REVIEW. Не создавать автоматические интервалы."
+    },
+    {
+      "id": "PP01",
+      "legal_reference": "решение пользователя Q2; не нормативный пункт",
+      "pdf_pages": "—",
+      "scope": "CLAIM",
+      "targets": [
+        "THERAPEUTIC_USE"
+      ],
+      "obligation": "PROJECT_POLICY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Медицинское применение только при раскрытии в проектных документах.",
+      "implementation": "Иначе предложение в Review Report; не подменять раскрытие внешней литературой."
+    },
+    {
+      "id": "PP02",
+      "legal_reference": "решения Q3,Q4,Q5; не нормативный пункт",
+      "pdf_pages": "—",
+      "scope": "CLAIM",
+      "targets": [
+        "ALL"
+      ],
+      "obligation": "PROJECT_POLICY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Проверки должны быть подтверждены проверяющим; согласованный Маркуш не расширять.",
+      "implementation": "До согласования интерфейсов не присваивать PASS автоматически; новый вариант требует утверждения."
+    },
+    {
+      "id": "PP03",
+      "legal_reference": "проектная политика доказательств; не нормативный пункт",
+      "pdf_pages": "—",
+      "scope": "DOCUMENT",
+      "targets": [
+        "DOCUMENT"
+      ],
+      "obligation": "PROJECT_POLICY",
+      "method": "ATTESTATION",
+      "failure_action": "REVIEW",
+      "requirement": "Не выдумывать факты; отделять внешние сведения, прогнозы и гипотезы.",
+      "implementation": "Review Report отдельно; исходный эталон не использовать для заполнения неизвестных результатов USP1."
+    }
+  ]
+}

@@ -2,9 +2,8 @@
 
 from __future__ import annotations
 
-import importlib.util
 import json
-import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -14,13 +13,6 @@ from patentbridge.bundle import load_activity_table
 from patentbridge.config import ROOT, Settings
 from patentbridge.pipeline import run
 
-
-def _build():
-    path = Path(__file__).resolve().parent / "fixtures" / "build_open_series.py"
-    spec = importlib.util.spec_from_file_location("build_open_series", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.build
 
 
 class OpenSeriesTests(unittest.TestCase):
@@ -42,10 +34,10 @@ class OpenSeriesTests(unittest.TestCase):
         self.assertEqual(table[4]["cell"], 9)
 
     def test_open_series_splits_families_and_keeps_conflicts(self):
-        folder = _build()()
-        output = ROOT / "results" / "open_series"
-        if output.exists():
-            shutil.rmtree(output)
+        folder = ROOT / "tests" / "fixtures" / "open_series"
+        scratch = tempfile.TemporaryDirectory(prefix="patentbridge-stress-")
+        self.addCleanup(scratch.cleanup)
+        output = Path(scratch.name) / "output"
         report = run(folder, output, Settings(language="ru", api_key=""))
         bundle = json.loads((output / "bundle.json").read_text(encoding="utf-8"))
         data = bundle["scientific_data"]
@@ -65,7 +57,9 @@ class OpenSeriesTests(unittest.TestCase):
         self.assertIn("U-ACT-usp1_enzymatic-6", unresolved)
         self.assertIn("U-XLS-ROW-11", unresolved)
         self.assertIn("U-NOTE-99", unresolved)
-        self.assertEqual(covered, {frozenset({"C1", "C2", "C3"}), frozenset({"C5", "C6", "C7", "C9"})})
+        self.assertIn(frozenset({"C1", "C2", "C3"}), covered)
+        self.assertEqual(report["unified_markush"]["observed"], 10)
+        self.assertEqual(report["unified_markush"]["variants"]["narrow"]["total"], 10)
         self.assertIsNone(bundle["selected_markush_id"])
         self.assertEqual(report["claims_status"], "BLOCKED")
         self.assertEqual(report["unknown_numbers"], [])

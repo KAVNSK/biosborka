@@ -14,3 +14,37 @@ weights/*
 *.pth
 results/*
 !results/README.md
+
+# Local comparison checkouts. The maintained application is at the repository root.
+/PatentBridge_final/
+/PatentBridge_Streamlit_GUI (1)/
+/Материалы Химрар2/
+/predefense/
+/poster/photo_2026-12-03_19-14-26.jpg
+/poster/main.tex
+/.pytest_cache/
+/.ruff_cache/
+/.mypy_cache/
+/.coverage
+/htmlcov/
+/build/
+/dist/
+/node_modules/
+*.egg-info/
+.env.*
+!.env.example
+/patentbridge/patentbridge/
+/patentbridge/vendor/
+/patentbridge/tests/
+/patentbridge/inputs/
+/patentbridge/expert_inputs/
+/patentbridge/materials/
+/patentbridge/examples/
+/patentbridge/docs/
+/patentbridge/weights/
+/patentbridge/.env.example
+/patentbridge/CHANGELOG_v2.2.md
+/patentbridge/README.md
+/patentbridge/VERSION
+/patentbridge/ocsr.json.example
+/patentbridge/requirements.txt
